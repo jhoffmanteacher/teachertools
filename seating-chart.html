@@ -1,0 +1,1001 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seating Chart — 24 chairs, 3 pods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#101820;
+    --slate:#1D2833;
+    --slate-2:#27333F;
+    --paper:#FBFAF7;
+    --ink:#16202A;
+    --muted:#93A4B2;
+    --brass:#D4A24C;
+    --rosewood:#A85E45;
+    --line:rgba(255,255,255,.10);
+    --font-ui:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-name:"Barlow Condensed","Arial Narrow",-apple-system,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:#E8EEF3;
+    font-family:var(--font-ui);
+    font-size:14px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1440px;margin:0 auto;padding:20px 18px 56px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
+    padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .titleblock h1{
+    font-family:var(--font-name);font-weight:700;font-size:34px;letter-spacing:.02em;
+    margin:0;line-height:1;text-transform:uppercase;
+  }
+  .titleblock p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .idfields{display:flex;gap:8px;flex-wrap:wrap}
+  input.field{
+    background:var(--slate);border:1px solid var(--line);color:#E8EEF3;
+    font-family:var(--font-ui);font-size:13px;padding:8px 10px;border-radius:6px;min-width:120px;
+  }
+  input.field:focus,textarea:focus,select:focus,button:focus-visible{
+    outline:2px solid var(--brass);outline-offset:1px;
+  }
+
+  /* ---------- controls ---------- */
+  .panel{background:var(--slate);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+  .panel h2{
+    font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--brass);margin:0 0 10px
+  }
+  .cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.15fr);gap:16px;align-items:start}
+  textarea{
+    width:100%;min-height:118px;resize:vertical;background:#141D26;border:1px solid var(--line);
+    color:#E8EEF3;border-radius:6px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;
+  }
+  .hint{color:var(--muted);font-size:12px;margin:8px 0 0}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button{
+    font-family:var(--font-ui);font-size:13px;font-weight:500;cursor:pointer;
+    background:var(--slate-2);color:#E8EEF3;border:1px solid var(--line);
+    padding:8px 12px;border-radius:6px;transition:background .12s ease,border-color .12s ease;
+  }
+  button:hover{background:#32404E;border-color:rgba(212,162,76,.5)}
+  button.primary{background:var(--brass);color:#171008;border-color:var(--brass);font-weight:700}
+  button.primary:hover{background:#E0B160}
+  .toggles{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;
+    padding-top:12px;border-top:1px solid var(--line)}
+  label.ctl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+  select{background:var(--slate-2);border:1px solid var(--line);color:#E8EEF3;
+    font-family:var(--font-ui);font-size:12.5px;padding:6px 8px;border-radius:6px}
+  input[type=range]{accent-color:var(--brass);width:104px}
+  .count{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+  .count b{color:var(--brass);font-weight:600}
+
+  /* ---------- roster bench ---------- */
+  .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin-top:4px}
+  .chip{
+    font-family:var(--font-name);font-size:17px;font-weight:600;letter-spacing:.01em;
+    background:#141D26;border:1px solid var(--line);border-radius:5px;padding:4px 9px;cursor:pointer;
+  }
+  .chip:hover{border-color:var(--brass)}
+  .chip.sel{background:var(--brass);color:#171008;border-color:var(--brass)}
+  .empty-note{color:var(--muted);font-size:12.5px;font-style:italic}
+
+  /* ---------- chart ---------- */
+  .chart{
+    background:var(--paper);color:var(--ink);border-radius:10px;padding:26px 30px 22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06);
+    aspect-ratio:11/8.5;max-width:1440px;margin:0 auto;
+    display:flex;flex-direction:column;
+  }
+  .chart .room-fit{flex:0 0 auto}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+  .chart-head .who{font-family:var(--font-name);text-transform:uppercase;font-weight:700;
+    font-size:32px;letter-spacing:.03em;line-height:1}
+  .chart-head .when{font-family:var(--font-mono);font-size:13px;color:#5C6B78;letter-spacing:.06em}
+
+  .room-fit{width:100%;margin:auto;overflow:hidden}
+  .room{display:flex;flex-direction:column;gap:10px;padding-top:8px;
+    width:1040px;transform-origin:top left}
+  .board{
+    position:relative;height:34px;display:flex;align-items:center;justify-content:center;
+  }
+  .board svg{position:absolute;inset:0;width:100%;height:100%}
+  .board span{
+    position:relative;font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;
+    text-transform:uppercase;color:#5C6B78;background:var(--paper);padding:0 12px;
+  }
+  .pods{display:flex;justify-content:center;align-items:center;gap:24px;
+    padding:26px 0 26px;flex-wrap:nowrap}
+  .pod{display:flex;flex-direction:column;gap:6px;transition:transform .2s ease}
+  .row{display:flex;gap:5px}
+  .seat{
+    width:74px;height:74px;border:1.5px solid #C9C2B4;border-radius:5px;
+    background:#fff;position:relative;display:flex;align-items:center;justify-content:center;
+    padding:6px 4px;cursor:pointer;user-select:none;transition:border-color .12s,box-shadow .12s;
+  }
+  .seat:hover{border-color:var(--rosewood)}
+  .seat.sel{border-color:var(--rosewood);box-shadow:0 0 0 2px rgba(168,94,69,.28)}
+  .seat.dragover{border-color:var(--rosewood);background:#FBF2EE}
+  .seat.vacant{border-style:dashed;background:#F6F4EF}
+  .seat .nm{
+    font-family:var(--font-name);font-weight:600;line-height:1.0;text-align:center;
+    font-size:26px;letter-spacing:.005em;overflow-wrap:break-word;width:100%;
+  }
+
+  .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .histrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .histrow:last-child{border-bottom:0}
+  .histrow .when{font-family:var(--font-mono);font-size:12px;color:#E8EEF3;min-width:150px}
+  .histrow .what{font-size:12.5px;color:var(--muted);flex:1}
+  .histrow .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--brass);border:1px solid rgba(212,162,76,.45);border-radius:3px;padding:2px 6px}
+  .histrow button{padding:5px 10px;font-size:12.5px}
+  .addseat,.delseat{
+    font-family:var(--font-ui);cursor:pointer;line-height:1;padding:0;
+    border:1px dashed #B9B1A1;background:#F6F4EF;color:#7A7062;border-radius:4px;
+  }
+  .addseat{width:22px;height:74px;font-size:16px;align-self:center}
+  .addseat:hover{border-color:var(--rosewood);color:var(--rosewood);background:#FBF2EE}
+  .delseat{
+    position:absolute;top:-7px;right:-7px;width:20px;height:20px;font-size:14px;
+    border-style:solid;border-color:var(--rosewood);color:var(--rosewood);background:#fff;border-radius:50%;
+  }
+  .delseat:hover{background:var(--rosewood);color:#fff}
+  .overflow{margin-top:10px;font-family:var(--font-name);font-size:20px;color:var(--rosewood)}
+  .overflow b{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:#6D7A85;font-weight:600;display:block;margin-bottom:3px}
+
+  @media (max-width:820px){
+    .cols{grid-template-columns:1fr}
+    .pods{flex-wrap:wrap;gap:22px}
+    .chart{aspect-ratio:auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---------- print ---------- */
+  @page{size:letter landscape;margin:.3in}
+  @media print{
+    html,body{height:100%}
+    body{background:#fff;color:#000}
+    .wrap{max-width:none;padding:0;height:100%}
+    header.top,.panel,.noprint{display:none!important}
+    .chart{background:#fff;border-radius:0;padding:0;box-shadow:none;
+      aspect-ratio:auto;max-width:none;height:100%;page-break-inside:avoid}
+    .chart-head{border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:10px}
+    .seat{border-color:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .addseat,.delseat{display:none!important}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="titleblock">
+      <h1>Seating Chart</h1>
+      <p>24 chairs &middot; pods A, B, C left to right &middot; two rows of four each, B set forward</p>
+    </div>
+    <div class="idfields noprint">
+      <input class="field" id="fClass" placeholder="Class name" value="Guitar">
+      <select class="field" id="periodSel" style="min-width:130px"></select>
+      <button id="bAddPeriod">+ Period</button>
+      <span class="count" id="saveState" style="align-self:center"></span>
+    </div>
+  </header>
+
+  <section class="panel noprint">
+    <div class="cols">
+      <div>
+        <h2>Roster</h2>
+        <textarea id="roster" spellcheck="false" placeholder="Paste from Infinite Campus — one student per line.&#10;&#10;Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam"></textarea>
+        <p class="hint">Handles <b>Last, First</b> or <b>First Last</b>, tab or comma columns, and numbered lists.</p>
+        <div class="btnrow">
+          <button class="primary" id="bFill">Fill seats</button>
+          <button id="bUpload">Upload roster</button>
+          <button id="bShuffle">Shuffle</button>
+          <button id="bClear">Clear seats</button>
+          <input type="file" id="rosterFile" accept=".pdf,.csv,.txt,.tsv" hidden>
+        </div>
+        <p class="hint" id="upStatus"></p>
+      </div>
+      <div>
+        <h2>Waiting to be seated <span class="count" id="cnt"></span></h2>
+        <div class="bench" id="bench"></div>
+        <p class="hint" id="howto">Click a name, then click a seat. Click two seats to swap them. Drag works too.</p>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label class="ctl">Names
+        <select id="nameStyle">
+          <option value="firstInitial">First + last initial</option>
+          <option value="first">First only</option>
+          <option value="full">Full name</option>
+          <option value="lastFirst">Last, First</option>
+        </select>
+      </label>
+      <label class="ctl">View
+        <select id="view">
+          <option value="bottom">Board at bottom — what you see</option>
+          <option value="top">Board at top — room map</option>
+        </select>
+      </label>
+      <label class="ctl">U angle
+        <input type="range" id="angle" min="0" max="22" value="8" step="1">
+        <span class="count" id="angleVal">8&deg;</span>
+      </label>
+      <label class="ctl">Pod B forward
+        <input type="range" id="depth" min="0" max="60" value="22" step="2">
+        <span class="count" id="depthVal">22</span>
+      </label>
+      <button id="bEdit">Add or remove chairs</button>
+      <span style="flex:1"></span>
+      <button id="bPrint">Print</button>
+      <button id="bHistory">Previous versions</button>
+    </div>
+
+    <div class="history" id="historyPanel" hidden>
+      <h2>Previous versions &mdash; <span id="histWho"></span></h2>
+      <div id="histList"></div>
+      <div class="btnrow">
+        <button id="bExport">Save all versions to a file</button>
+        <button id="bImport">Open a saved file</button>
+        <input type="file" id="fileIn" accept=".json" hidden>
+        <span class="count" id="fileMsg" style="align-self:center"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="chart" id="chart">
+    <div class="chart-head">
+      <div class="who" id="chartWho">Guitar &mdash; Period 1</div>
+      <div class="when" id="chartWhen"></div>
+    </div>
+    <div class="room-fit" id="roomFit"><div class="room" id="room"></div></div>
+    <div class="overflow" id="overflow"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEF_PODS = 3, DEF_ROWS = 2, DEF_COLS = 4;
+  var nextId = 1, edit = false;
+
+  function newPods(){
+    var pods = [];
+    for(var p = 0; p < DEF_PODS; p++){
+      var rows = [];
+      for(var r = 0; r < DEF_ROWS; r++){
+        var cells = [];
+        for(var c = 0; c < DEF_COLS; c++) cells.push(nextId++);
+        rows.push(cells);
+      }
+      pods.push(rows);
+    }
+    return pods;
+  }
+
+  var state = {
+    students: [],        // [{first,last,full}]
+    pods: null,          // [pod][row] -> array of chair ids
+    assign: {},          // chair id -> student index
+    nameStyle: "firstInitial",
+    view: "bottom",
+    angle: 8,
+    depth: 22
+  };
+  state.pods = newPods();
+  var selSeat = null, selBench = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- roster parsing ---------- */
+  function nameish(s){ return /^[A-Za-zÀ-ÿ'’\-\.\s]+$/.test(s) && /[A-Za-zÀ-ÿ]/.test(s); }
+
+  function parseLine(line){
+    var s = line.trim();
+    if(!s) return null;
+    s = s.replace(/^\d+\s*[\.\)\-:]\s*/, "");        // strip "1. " / "12) "
+    if(s.indexOf("\t") > -1){                         // tab columns
+      var t = s.split("\t").map(function(x){return x.trim();}).filter(Boolean);
+      s = (t.length >= 2 && nameish(t[0]) && nameish(t[1])) ? t[0] + ", " + t[1] : t[0];
+    }
+    var parts = s.split(",").map(function(x){return x.trim();});
+    if(parts.length >= 2 && nameish(parts[0]) && nameish(parts[1])){
+      return mk(parts[1], parts[0]);                  // Last, First
+    }
+    s = parts[0];
+    var w = s.split(/\s+/).filter(Boolean);
+    if(!w.length) return null;
+    if(w.length === 1) return mk(w[0], "");
+    return mk(w[0], w.slice(1).join(" "));            // First Last
+  }
+  function mk(first, last){
+    var cap = function(x){ return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
+    return { first: cap(first), last: last.split(/\s+/).map(cap).join(" "),
+             full: (cap(first) + " " + last.split(/\s+/).map(cap).join(" ")).trim() };
+  }
+  function parseRoster(text){
+    return text.split(/\r?\n/).map(parseLine).filter(Boolean);
+  }
+
+  /* ---------- display names ---------- */
+  function label(i){
+    var s = state.students[i];
+    if(!s) return "";
+    var style = state.nameStyle;
+    if(style === "full") return s.full;
+    if(style === "lastFirst") return s.last ? s.last + ", " + s.first : s.first;
+    if(style === "first"){
+      var dupe = state.students.some(function(o,j){ return j !== i && o.first === s.first; });
+      if(!dupe) return s.first;
+    }
+    return s.last ? s.first + " " + s.last.charAt(0) + "." : s.first;
+  }
+
+  /* ---------- chairs ---------- */
+  // canonical: board at TOP, pod 0 = page left, row 0 = front, col 0 = left
+  function allIds(){
+    var out = [];
+    state.pods.forEach(function(rows){ rows.forEach(function(c){ out = out.concat(c); }); });
+    return out;
+  }
+  function seatCount(){ return allIds().length; }
+  // reading order as the teacher sees it: pods left to right, front row first
+  function orderIds(){
+    var out = [];
+    for(var p = state.pods.length - 1; p >= 0; p--)
+      for(var r = 0; r < state.pods[p].length; r++)
+        out = out.concat(state.pods[p][r].slice().reverse());
+    return out;
+  }
+  function studentAt(id){
+    return state.assign.hasOwnProperty(id) ? state.assign[id] : null;
+  }
+  function seatOf(studentIdx){
+    var ids = allIds();
+    for(var i = 0; i < ids.length; i++) if(state.assign[ids[i]] === studentIdx) return ids[i];
+    return null;
+  }
+  function addSeat(pi, ri, where){
+    var flip = state.view === "bottom";
+    var arr = state.pods[pi][ri];
+    if((where === "start") === flip) arr.push(nextId++); else arr.unshift(nextId++);
+    render();
+  }
+  function removeSeat(id){
+    state.pods.forEach(function(rows){
+      rows.forEach(function(cells){
+        var i = cells.indexOf(id);
+        if(i > -1) cells.splice(i, 1);
+      });
+    });
+    delete state.assign[id];
+    if(selSeat === id) selSeat = null;
+    render();
+  }
+
+  function layout(){
+    var flip = state.view === "bottom";
+    var out = [];
+    for(var i = 0; i < state.pods.length; i++){
+      var pi = flip ? (state.pods.length - 1 - i) : i;
+      var rows = [];
+      for(var r = 0; r < state.pods[pi].length; r++){
+        var ri = flip ? (state.pods[pi].length - 1 - r) : r;
+        var cells = state.pods[pi][ri].slice();
+        if(flip) cells.reverse();
+        rows.push({ ri: ri, cells: cells });
+      }
+      var base = (pi - 1) * -1;                 // left pod +1, center 0, right -1
+      out.push({ pi: pi, rows: rows, deg: base * state.angle,
+                 ty: (pi === 1 ? state.depth : 0) * (flip ? 1 : -1) });
+    }
+    return out;
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var room = $("room");
+    room.innerHTML = "";
+
+    var board = document.createElement("div");
+    board.className = "board";
+    board.innerHTML = '<svg viewBox="0 0 800 34" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M8,' + (state.view === "bottom" ? "8 Q400,30 792,8" : "26 Q400,4 792,26") +
+      '" fill="none" stroke="#C9C2B4" stroke-width="1.5"/></svg>' +
+      '<span>Front of room &middot; board</span>';
+
+    var pods = document.createElement("div");
+    pods.className = "pods";
+
+    layout().forEach(function(p){
+      var pod = document.createElement("div");
+      pod.className = "pod";
+      pod.style.transform = "translateY(" + p.ty + "px) rotate(" + p.deg + "deg)";
+
+      var body = document.createElement("div");
+      p.rows.forEach(function(rw){
+        var row = document.createElement("div");
+        row.className = "row";
+        if(edit) row.appendChild(addBtn(p.pi, rw.ri, "start"));
+        rw.cells.forEach(function(id){ row.appendChild(seatEl(id)); });
+        if(edit) row.appendChild(addBtn(p.pi, rw.ri, "end"));
+        body.appendChild(row);
+      });
+
+      pod.appendChild(body);
+      pods.appendChild(pod);
+    });
+
+    if(state.view === "bottom"){ room.appendChild(pods); room.appendChild(board); }
+    else { room.appendChild(board); room.appendChild(pods); }
+
+    renderBench();
+    $("chartWho").textContent = ($("fClass").value || "Class") + " — " + current;
+    $("chartWhen").textContent = new Date().toLocaleDateString(undefined,
+      { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+    autosize();
+    fit();
+    persist();
+  }
+
+  function addBtn(pi, ri, where){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "addseat";
+    b.textContent = "+";
+    b.title = "Add a chair to this row";
+    b.setAttribute("aria-label","Add a chair to this row");
+    b.addEventListener("click", function(e){ e.stopPropagation(); addSeat(pi, ri, where); });
+    return b;
+  }
+
+  function seatEl(id){
+    var d = document.createElement("div");
+    var sIdx = studentAt(id);
+    d.className = "seat" + (sIdx === null ? " vacant" : "") + (selSeat === id ? " sel" : "");
+    d.setAttribute("tabindex","0");
+    d.setAttribute("role","button");
+
+    if(sIdx !== null){
+      var nm = document.createElement("div");
+      nm.className = "nm";
+      nm.textContent = label(sIdx);
+      d.appendChild(nm);
+      d.setAttribute("aria-label", state.students[sIdx].full);
+      d.setAttribute("draggable","true");
+      d.addEventListener("dragstart", function(e){
+        selSeat = id; e.dataTransfer.setData("text/plain", String(id));
+      });
+    } else {
+      d.setAttribute("aria-label","Empty chair");
+    }
+
+    if(edit){
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "delseat";
+      x.innerHTML = "&times;";
+      x.title = "Remove this chair";
+      x.setAttribute("aria-label","Remove this chair");
+      x.addEventListener("click", function(e){ e.stopPropagation(); removeSeat(id); });
+      d.appendChild(x);
+    }
+
+    d.addEventListener("dragover", function(e){ e.preventDefault(); d.classList.add("dragover"); });
+    d.addEventListener("dragleave", function(){ d.classList.remove("dragover"); });
+    d.addEventListener("drop", function(e){
+      e.preventDefault(); d.classList.remove("dragover");
+      var from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if(!isNaN(from)) swap(from, id); else if(selBench !== null) place(selBench, id);
+    });
+    d.addEventListener("click", function(){ tapSeat(id); });
+    d.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tapSeat(id); }
+      if(e.key === "Backspace" || e.key === "Delete"){ e.preventDefault(); delete state.assign[id]; render(); }
+    });
+    return d;
+  }
+
+  function tapSeat(id){
+    if(selBench !== null){ place(selBench, id); selBench = null; return; }
+    if(selSeat === null){ if(studentAt(id) !== null) selSeat = id; render(); return; }
+    if(selSeat === id){ selSeat = null; render(); return; }
+    swap(selSeat, id);
+  }
+  function swap(a, b){
+    var A = studentAt(a), B = studentAt(b);
+    if(B === null) delete state.assign[a]; else state.assign[a] = B;
+    if(A === null) delete state.assign[b]; else state.assign[b] = A;
+    selSeat = null; render();
+  }
+  function place(studentIdx, id){
+    var at = seatOf(studentIdx);
+    if(at !== null) delete state.assign[at];
+    state.assign[id] = studentIdx;
+    selSeat = null; render();
+  }
+
+  function renderBench(){
+    var bench = $("bench"); bench.innerHTML = "";
+    var unseated = [], seatedSet = {};
+    Object.keys(state.assign).forEach(function(k){ seatedSet[state.assign[k]] = true; });
+    state.students.forEach(function(s,i){ if(!seatedSet[i]) unseated.push(i); });
+
+    if(!state.students.length){
+      bench.innerHTML = '<span class="empty-note">Paste a roster above, then choose Fill seats.</span>';
+    } else if(!unseated.length){
+      bench.innerHTML = '<span class="empty-note">Everyone has a seat.</span>';
+    } else {
+      unseated.forEach(function(i){
+        var c = document.createElement("button");
+        c.className = "chip" + (selBench === i ? " sel" : "");
+        c.textContent = label(i);
+        c.title = state.students[i].full;
+        c.addEventListener("click", function(){ selBench = (selBench === i ? null : i); selSeat = null; render(); });
+        c.setAttribute("draggable","true");
+        c.addEventListener("dragstart", function(e){ selBench = i; e.dataTransfer.setData("text/plain",""); });
+        bench.appendChild(c);
+      });
+    }
+
+    var seated = Object.keys(state.assign).length;
+    $("cnt").innerHTML = "&mdash; <b>" + seated + "</b>/" + seatCount() + " seated" +
+      (unseated.length ? " &middot; " + unseated.length + " waiting" : "");
+
+    var ov = $("overflow");
+    if(unseated.length){
+      ov.innerHTML = "<b>Not seated (" + unseated.length + ")</b>" +
+        unseated.map(function(i){ return label(i); }).join("  &middot;  ");
+    } else { ov.innerHTML = ""; }
+  }
+
+  var NAME_MAX = 40, NAME_MIN = 11;
+  function autosize(){
+    var names = document.querySelectorAll(".seat .nm");
+    Array.prototype.forEach.call(names, function(nm){
+      var seat = nm.parentNode;
+      var maxW = seat.clientWidth - 8;
+      var maxH = seat.clientHeight - 10;
+      var size = NAME_MAX;
+      nm.style.fontSize = size + "px";
+      while(size > NAME_MIN && (nm.scrollWidth > maxW || nm.scrollHeight > maxH)){
+        size -= 1;
+        nm.style.fontSize = size + "px";
+      }
+    });
+  }
+
+  var DESIGN_W = 1010;
+  function fit(){
+    var box = $("roomFit"), room = $("room");
+    var k = (box.clientWidth || DESIGN_W) / DESIGN_W;
+    if(!(k > 0.1)) k = 1;
+    room.style.transform = "scale(" + k + ")";
+    box.style.height = Math.ceil(room.offsetHeight * k) + "px";
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("beforeprint", function(){
+    var room = $("room");
+    room.style.transform = "translateX(10px) scale(.98)";
+    $("roomFit").style.height = Math.ceil(room.offsetHeight * .98) + "px";
+  });
+  window.addEventListener("afterprint", fit);
+
+  /* ---------- actions ---------- */
+  function readRoster(){
+    state.students = parseRoster($("roster").value);
+    state.assign = {};
+  }
+  function fill(order){
+    var idx = state.students.map(function(_,i){ return i; });
+    if(order === "shuffle"){
+      for(var i = idx.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+      }
+    }
+    state.assign = {};
+    var ids = orderIds();
+    for(var k = 0; k < Math.min(idx.length, ids.length); k++) state.assign[ids[k]] = idx[k];
+    selSeat = selBench = null;
+    render();
+  }
+
+  $("bFill").addEventListener("click", function(){ readRoster(); fill("order"); });
+  $("bShuffle").addEventListener("click", function(){
+    if(!state.students.length) readRoster();
+    fill("shuffle");
+  });
+  $("bClear").addEventListener("click", function(){
+    state.assign = {}; selSeat = selBench = null; render();
+  });
+  $("nameStyle").addEventListener("change", function(e){ state.nameStyle = e.target.value; render(); });
+  $("view").addEventListener("change", function(e){ state.view = e.target.value; render(); });
+  $("angle").addEventListener("input", function(e){
+    state.angle = +e.target.value; $("angleVal").innerHTML = state.angle + "&deg;"; render();
+  });
+  $("depth").addEventListener("input", function(e){
+    state.depth = +e.target.value; $("depthVal").textContent = state.depth; render();
+  });
+  $("fClass").addEventListener("input", function(){ render(); });
+  $("bEdit").addEventListener("click", function(){
+    edit = !edit;
+    $("bEdit").textContent = edit ? "Done with chairs" : "Add or remove chairs";
+    $("bEdit").classList.toggle("primary", edit);
+    selSeat = selBench = null;
+    render();
+  });
+  $("bPrint").addEventListener("click", function(){ window.print(); });
+
+  /* ---------- saved charts ---------- */
+  var STORE_KEY = "guitar-class:seating-charts:v1";
+  var charts = { "Period 4": null, "Period 7": null };
+  var versions = {};                 // period name -> [{t, sig, snap}], newest first
+  var current = "Period 4";
+  var VERSION_GAP = 90000, MAX_VERSIONS = 12;
+  var LS_OK = (function(){
+    try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
+    catch(e){ return false; }
+  })();
+  var HOST_OK = !!(window.storage && window.storage.set);
+  var NO_SAVE = "changes are not being saved here";
+  var saveTimer = null, booting = true;
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function snapshot(){
+    return clone({ cls: $("fClass").value, roster: $("roster").value,
+      students: state.students, pods: state.pods, assign: state.assign, nextId: nextId,
+      nameStyle: state.nameStyle, view: state.view, angle: state.angle, depth: state.depth });
+  }
+  function applySnapshot(d){
+    d = d || {};
+    if(d.cls !== undefined) $("fClass").value = d.cls;
+    $("roster").value = d.roster || "";
+    state.students = d.students || [];
+    if(d.pods && d.pods.length){
+      state.pods = d.pods;
+      state.assign = d.assign || {};
+      var mx = 0;
+      allIds().forEach(function(i){ if(i > mx) mx = i; });
+      nextId = Math.max(d.nextId || 0, mx + 1);
+    } else {
+      state.pods = newPods();
+      state.assign = {};
+      if(d.seats && d.seats.length === 24){          // charts saved before chairs were editable
+        var legacy = [], n = 0;
+        for(var p = 2; p >= 0; p--)
+          for(var r = 0; r < 2; r++)
+            for(var c = 3; c >= 0; c--) legacy[n++] = p*8 + r*4 + c;
+        var ids = orderIds();
+        for(var k = 0; k < ids.length; k++){
+          var st = d.seats[legacy[k]];
+          if(st !== null && st !== undefined) state.assign[ids[k]] = st;
+        }
+      }
+    }
+    if(d.nameStyle) state.nameStyle = d.nameStyle;
+    if(d.view) state.view = d.view;
+    if(d.angle !== undefined) state.angle = d.angle;
+    if(d.depth !== undefined) state.depth = d.depth;
+    $("nameStyle").value = state.nameStyle;
+    $("view").value = state.view;
+    $("angle").value = state.angle; $("angleVal").innerHTML = state.angle + "&deg;";
+    $("depth").value = state.depth; $("depthVal").textContent = state.depth;
+    selSeat = selBench = null;
+    status("");
+    render();
+  }
+  function fillPeriodSel(){
+    var sel = $("periodSel");
+    sel.innerHTML = "";
+    Object.keys(charts).forEach(function(n){
+      var o = document.createElement("option");
+      o.value = n; o.textContent = n;
+      sel.appendChild(o);
+    });
+    sel.value = current;
+  }
+  function persist(){
+    if(booting) return;
+    charts[current] = snapshot();
+    noteVersion();
+    var payload = JSON.stringify({ charts: charts, current: current, versions: versions });
+    if(!LS_OK && !HOST_OK){ $("saveState").textContent = NO_SAVE; return; }
+    $("saveState").textContent = "saving\u2026";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      if(LS_OK){
+        try{
+          localStorage.setItem(STORE_KEY, payload);
+          $("saveState").textContent = "saved";
+          return;
+        }catch(err){
+          LS_OK = false;
+          $("saveState").textContent = err && err.name === "QuotaExceededError"
+            ? "storage full \u2014 delete an old period"
+            : NO_SAVE;
+          if(!HOST_OK) return;
+        }
+      }
+      try{
+        window.storage.set(STORE_KEY, payload, false)
+          .then(function(){ $("saveState").textContent = "saved"; })
+          .catch(function(){ HOST_OK = false; $("saveState").textContent = NO_SAVE; });
+      }catch(err){
+        HOST_OK = false; $("saveState").textContent = NO_SAVE;
+      }
+    }, 400);
+  }
+
+  function sig(sn){
+    return JSON.stringify([sn.cls, sn.roster, sn.assign, sn.pods,
+                           sn.nameStyle, sn.view, sn.angle, sn.depth]);
+  }
+  function noteVersion(){
+    var list = versions[current] = versions[current] || [];
+    var snap = charts[current], s = sig(snap), now = Date.now(), top = list[0];
+    if(top && top.sig === s) return;
+    if(top && (now - top.t) < VERSION_GAP) list[0] = { t: now, sig: s, snap: snap };
+    else list.unshift({ t: now, sig: s, snap: snap });
+    if(list.length > MAX_VERSIONS) list.length = MAX_VERSIONS;
+    if(!$("historyPanel").hidden) renderHistory();
+  }
+  function stamp(t){
+    return new Date(t).toLocaleString(undefined,
+      { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+  }
+  function describe(sn){
+    var chairs = 0;
+    (sn.pods || []).forEach(function(rows){ rows.forEach(function(c){ chairs += c.length; }); });
+    var seated = Object.keys(sn.assign || {}).length;
+    return seated + " of " + chairs + " chairs filled";
+  }
+  function renderHistory(){
+    var list = versions[current] || [];
+    $("histWho").textContent = current;
+    var box = $("histList");
+    box.innerHTML = "";
+    if(list.length < 2){
+      box.innerHTML = '<span class="empty-note">No earlier versions yet. ' +
+        'Every change you make here is saved as one, so you can always come back.</span>';
+      return;
+    }
+    list.forEach(function(v, i){
+      var row = document.createElement("div");
+      row.className = "histrow";
+      var when = document.createElement("span");
+      when.className = "when"; when.textContent = stamp(v.t);
+      var what = document.createElement("span");
+      what.className = "what"; what.textContent = describe(v.snap);
+      row.appendChild(when); row.appendChild(what);
+      if(i === 0){
+        var tag = document.createElement("span");
+        tag.className = "tag"; tag.textContent = "now";
+        row.appendChild(tag);
+      } else {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = "Go back to this";
+        b.addEventListener("click", function(){ restoreVersion(i); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
+  function restoreVersion(i){
+    var list = versions[current] || [], v = list[i];
+    if(!v) return;
+    charts[current] = snapshot();
+    noteVersion();
+    applySnapshot(clone(v.snap));
+    renderHistory();
+  }
+  $("bExport").addEventListener("click", function(){
+    charts[current] = snapshot();
+    noteVersion();
+    var payload = JSON.stringify({ charts: charts, current: current, versions: versions }, null, 1);
+    var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    var name = "seating-charts-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".json";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    var periods = Object.keys(charts).length;
+    $("fileMsg").textContent = "Saved " + periods + (periods === 1 ? " period" : " periods") + " to " + name;
+  });
+  $("bImport").addEventListener("click", function(){ $("fileIn").click(); });
+  $("fileIn").addEventListener("change", function(e){
+    var f = e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var d = JSON.parse(r.result);
+        if(!d || !d.charts || !Object.keys(d.charts).length) throw new Error("shape");
+        charts = d.charts;
+        versions = d.versions || {};
+        current = (d.current && charts.hasOwnProperty(d.current)) ? d.current : Object.keys(charts)[0];
+        fillPeriodSel();
+        applySnapshot(charts[current]);
+        renderHistory();
+        var n = Object.keys(charts).length;
+        $("fileMsg").textContent = "Opened " + n + (n === 1 ? " period" : " periods") + " from " + f.name;
+      }catch(err){
+        $("fileMsg").textContent = "That file isn't a saved chart file.";
+      }
+    };
+    r.readAsText(f);
+  });
+
+  $("bHistory").addEventListener("click", function(){
+    var p = $("historyPanel");
+    p.hidden = !p.hidden;
+    $("bHistory").classList.toggle("primary", !p.hidden);
+    if(!p.hidden) renderHistory();
+  });
+
+  $("periodSel").addEventListener("change", function(e){
+    charts[current] = snapshot();
+    current = e.target.value;
+    applySnapshot(charts[current]);
+    persist();
+    if(!$("historyPanel").hidden) renderHistory();
+  });
+  $("bAddPeriod").addEventListener("click", function(){
+    var n = window.prompt("Name for the new chart", "Period ");
+    if(n === null) return;
+    n = n.trim();
+    if(!n) return;
+    if(!charts.hasOwnProperty(n)){
+      charts[current] = snapshot();
+      charts[n] = null;
+    }
+    current = n;
+    fillPeriodSel();
+    applySnapshot(charts[n]);
+    persist();
+  });
+
+  function adopt(raw){
+    var d = raw ? JSON.parse(raw) : null;
+    if(d && d.charts && Object.keys(d.charts).length){
+      charts = d.charts;
+      current = (d.current && charts.hasOwnProperty(d.current)) ? d.current : Object.keys(charts)[0];
+      versions = d.versions || {};
+    }
+  }
+  function boot(){
+    var start = function(msg){
+      fillPeriodSel();
+      applySnapshot(charts[current]);
+      booting = false;
+      $("saveState").textContent = msg;
+    };
+    if(LS_OK){
+      try{ adopt(localStorage.getItem(STORE_KEY)); }catch(err){ LS_OK = false; }
+      start(LS_OK ? "saved" : NO_SAVE);
+      return;
+    }
+    if(HOST_OK){
+      Promise.resolve()
+        .then(function(){ return window.storage.get(STORE_KEY, false); })
+        .then(function(r){ adopt(r && r.value); start("saved"); })
+        .catch(function(){ start(""); });
+      return;
+    }
+    start(NO_SAVE);
+  }
+
+  /* ---------- roster upload ---------- */
+  var PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function status(msg){ $("upStatus").textContent = msg || ""; }
+
+  function loadPdfJs(){
+    return new Promise(function(res, rej){
+      if(window.pdfjsLib) return res(window.pdfjsLib);
+      var s = document.createElement("script");
+      s.src = PDF_BASE + "pdf.min.js";
+      s.onload = function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_BASE + "pdf.worker.min.js";
+        res(window.pdfjsLib);
+      };
+      s.onerror = function(){ rej(new Error("no-pdfjs")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function pdfToLines(buf){
+    return loadPdfJs().then(function(pdfjsLib){
+      return pdfjsLib.getDocument({data: buf}).promise;
+    }).then(function(pdf){
+      var pages = [];
+      for(var p = 1; p <= pdf.numPages; p++) pages.push(p);
+      return pages.reduce(function(chain, p){
+        return chain.then(function(acc){
+          return pdf.getPage(p).then(function(page){ return page.getTextContent(); })
+            .then(function(tc){ return acc.concat(rowsFrom(tc)); });
+        });
+      }, Promise.resolve([]));
+    });
+  }
+
+  function rowsFrom(tc){
+    var rows = {};
+    tc.items.forEach(function(it){
+      if(!it.str || !it.str.trim()) return;
+      var y = Math.round(it.transform[5] / 3) * 3;
+      (rows[y] = rows[y] || []).push({ x: it.transform[4], w: it.width || it.str.length * 5, s: it.str.trim() });
+    });
+    return Object.keys(rows).map(Number).sort(function(a,b){ return b - a; }).map(function(y){
+      var cells = rows[y].sort(function(a,b){ return a.x - b.x; });
+      var line = "", end = null;
+      cells.forEach(function(c){
+        if(end !== null) line += (c.x - end > 9 ? "\t" : " ");
+        line += c.s;
+        end = c.x + c.w;
+      });
+      return line.trim();
+    });
+  }
+
+  var SKIP = /^(students?|names?|last|first|period|teacher|instructor|course|section|term|grade|page|roster|list|id|no\.?|#|date|school|printed|total|attendance|seat)\b/i;
+  function keepLine(line){
+    if(!/[A-Za-z]{2}/.test(line)) return false;
+    if(/^page\s+\d/i.test(line)) return false;
+    var head = line.split("\t")[0].trim();
+    return !SKIP.test(head);
+  }
+
+  $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
+  $("rosterFile").addEventListener("change", function(e){
+    var f = e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    var isPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+    status("Reading " + f.name + "\u2026");
+
+    var done = function(lines){
+      var kept = lines.map(function(l){ return l.trim(); }).filter(Boolean).filter(keepLine);
+      if(!kept.length){
+        status("No names found in that file. Try pasting the roster text instead.");
+        return;
+      }
+      $("roster").value = kept.join("\n");
+      readRoster(); fill("order");
+      status("Found " + kept.length + " name" + (kept.length === 1 ? "" : "s") +
+             " in " + f.name + ". Check the list above and edit it if anything came through wrong.");
+    };
+
+    if(isPdf){
+      var fr = new FileReader();
+      fr.onload = function(){
+        pdfToLines(new Uint8Array(fr.result)).then(done).catch(function(err){
+          status(err && err.message === "no-pdfjs"
+            ? "The PDF reader couldn't load — you may be offline. Paste the roster text instead."
+            : "That PDF couldn't be read. If it's a scan, the names are images, not text — paste them instead.");
+        });
+      };
+      fr.readAsArrayBuffer(f);
+    } else {
+      var tr = new FileReader();
+      tr.onload = function(){ done(String(tr.result).split(/\r?\n/)); };
+      tr.readAsText(f);
+    }
+  });
+
+  boot();
+})();
+</script>

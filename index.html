@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Tools</title>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     The shelf. It has no content of its own — every card comes from the
+     TEACHER_TOOLS list in tools.js, so adding a tool means editing that
+     one file and nothing else.
+
+     Deliberately dependency-free: no build step, no framework, no CDN
+     scripts. Open it off the filesystem or serve it from GitHub Pages and
+     it behaves the same. The point of the shelf is that a tool generated
+     in one sitting can be dropped in without learning how anything here
+     is wired.
+     ══════════════════════════════════════════════════════════════════════ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#101820;
+    --slate:#1D2833;
+    --slate-2:#27333F;
+    --muted:#93A4B2;
+    --brass:#D4A24C;
+    --line:rgba(255,255,255,.10);
+    --font-ui:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-name:"Barlow Condensed","Arial Narrow",-apple-system,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:#E8EEF3;font-family:var(--font-ui);
+    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:44px 18px 64px}
+
+  header.top{padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  h1{font-family:var(--font-name);font-weight:700;font-size:38px;letter-spacing:.02em;
+    margin:0;line-height:1;text-transform:uppercase}
+  header.top p{margin:10px 0 0;color:var(--muted);font-size:13px;max-width:60ch}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+  a.tool{
+    display:flex;gap:13px;align-items:flex-start;text-decoration:none;color:inherit;
+    background:var(--slate);border:1px solid var(--line);border-radius:10px;padding:15px;
+    transition:background .12s ease,border-color .12s ease,transform .12s ease;
+  }
+  a.tool:hover{background:var(--slate-2);border-color:rgba(212,162,76,.5);transform:translateY(-1px)}
+  a.tool:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+  .mark{
+    flex:0 0 auto;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;
+    justify-content:center;background:rgba(212,162,76,.14);color:var(--brass);
+    font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;
+  }
+  .tool .nm{font-family:var(--font-name);font-size:21px;font-weight:600;letter-spacing:.01em;
+    line-height:1.05;margin:2px 0 0}
+  .tool .bl{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+
+  .empty{background:var(--slate);border:1px dashed var(--line);border-radius:10px;
+    padding:22px;color:var(--muted);font-size:13px;line-height:1.6}
+  .empty code{font-family:var(--font-mono);font-size:12px;color:var(--brass)}
+
+  footer.note{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:12px;line-height:1.6;max-width:70ch}
+  footer.note b{color:#C3CFD9;font-weight:600}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Teacher Tools</h1>
+    <p>Standalone classroom utilities. Each one opens as its own page and works on
+       any computer in the room — nothing to install.</p>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <footer class="note">
+    <b>If this is deployed, these pages are public.</b> Anyone who types the address can
+    open them. That's fine as long as no tool here stores real student data — paste a
+    roster in when you use it, and save the result to your own computer.
+  </footer>
+</div>
+
+<script src="tools.js"></script>
+<script>
+(function(){
+  "use strict";
+  var grid = document.getElementById("grid");
+  var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
+
+  if(!tools.length){
+    grid.className = "";
+    grid.innerHTML = '<div class="empty">No tools yet. Drop an <code>.html</code> file into ' +
+      'this folder and add a line to <code>tools.js</code>.</div>';
+    return;
+  }
+
+  tools.forEach(function(t){
+    var a = document.createElement("a");
+    a.className = "tool";
+    a.href = t.file;
+
+    var mark = document.createElement("span");
+    mark.className = "mark";
+    mark.setAttribute("aria-hidden","true");
+    mark.textContent = t.mark || (t.name || "?").charAt(0).toUpperCase();
+
+    var body = document.createElement("div");
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = t.name || t.file;
+    body.appendChild(nm);
+
+    if(t.blurb){
+      var bl = document.createElement("p");
+      bl.className = "bl";
+      bl.textContent = t.blurb;
+      body.appendChild(bl);
+    }
+
+    a.appendChild(mark);
+    a.appendChild(body);
+    grid.appendChild(a);
+  });
+})();
+</script>
+</html>

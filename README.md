@@ -1,1 +1,67 @@
-# teachertools# teachertools
+# Teacher Tools
+
+A shelf for standalone classroom utilities. Each tool is a single self-contained
+HTML file; `index.html` is the shelf that lists them.
+
+No build step, no framework, no dependencies. Open `index.html` in a browser and
+it works.
+
+## Adding a tool
+
+1. Save the `.html` file into this folder.
+2. Add one entry to the list in `tools.js`:
+
+```js
+{
+  file:  'bell-schedule.html',
+  name:  'Bell schedule',
+  blurb: 'One line about what it does.',
+  mark:  'BS'          // optional two-letter tile mark
+}
+```
+
+3. Commit and push.
+
+That's the whole job. `index.html` builds its cards from that list — you never
+edit it to add a tool.
+
+## ⚠ Do not commit student data
+
+Once this is deployed, **every file in this folder is public.** A static site has
+no login and can't have one; anyone who types the URL sees everything here.
+
+That's fine for tools that ask for a roster at use time — the text you paste stays
+in your browser and is never uploaded. It is not fine for a file with real names,
+grades, or IDs baked into it.
+
+If a tool needs to remember data between sessions, have it save and open a file on
+your own machine. `seating-chart.html` is the pattern: **Save file** writes a
+`.json` to your Downloads, **Open file** reads it back.
+
+If you ever do need something genuinely private, it belongs behind a real login —
+not in this repo.
+
+## Running it locally
+
+Opening `index.html` directly off the filesystem works. If you'd rather serve it
+(some browsers restrict `file://` for certain features):
+
+```bash
+python3 -m http.server 5500
+```
+
+Then visit `http://localhost:5500`.
+
+## Deploying to GitHub Pages
+
+Push the repo, then in the repo's **Settings → Pages**, set the source to your
+default branch, root folder. The shelf lands at
+`https://<user>.github.io/<repo>/`.
+
+## What's here
+
+| File | What it is |
+|---|---|
+| `index.html` | The shelf. Builds its cards from `tools.js` |
+| `tools.js` | The list of tools — the only file you edit to add one |
+| `seating-chart.html` | 24 chairs in 3 pods; paste or upload a roster, drag names into seats, print landscape |
