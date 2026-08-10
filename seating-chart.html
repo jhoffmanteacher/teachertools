@@ -320,10 +320,18 @@
     if(w.length === 1) return mk(w[0], "");
     return mk(w[0], w.slice(1).join(" "));            // First Last
   }
+  var INITIAL = /^[A-Za-zÀ-ÿ]\.?$/;                   // "M" or "M."
   function mk(first, last){
     var cap = function(x){ return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
-    return { first: cap(first), last: last.split(/\s+/).map(cap).join(" "),
-             full: (cap(first) + " " + last.split(/\s+/).map(cap).join(" ")).trim() };
+    var fw = String(first).split(/\s+/).filter(Boolean);
+    var lw = String(last).split(/\s+/).filter(Boolean);
+    // drop middle initials: "Jonathan M" / "Smith, Jonathan M."
+    while(fw.length > 1 && INITIAL.test(fw[fw.length - 1])) fw.pop();
+    // and the space-separated form, where they land at the head of the last name:
+    // "Jonathan M Smith" arrives here as first "Jonathan", last "M Smith"
+    while(lw.length > 1 && INITIAL.test(lw[0])) lw.shift();
+    var f = fw.map(cap).join(" "), l = lw.map(cap).join(" ");
+    return { first: f, last: l, full: (f + " " + l).trim() };
   }
   function parseRoster(text){
     return text.split(/\r?\n/).map(parseLine).filter(Boolean);
