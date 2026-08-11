@@ -205,7 +205,7 @@
       <div>
         <h2>Roster</h2>
         <textarea id="roster" spellcheck="false" placeholder="Paste from Infinite Campus — one student per line.&#10;&#10;Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam"></textarea>
-        <p class="hint">Handles <b>Last, First</b> or <b>First Last</b>, tab or comma columns, and numbered lists.</p>
+        <p class="hint">Handles <b>Last, First</b> or <b>First Last</b>, tab or comma columns, and numbered lists. A name in brackets is the one that gets seated &mdash; <b>Rodriguez, Jonathan (Jon)</b> sits as <b>Jon R.</b></p>
         <div class="btnrow">
           <button class="primary" id="bFill">Fill seats</button>
           <button id="bUpload">Upload roster</button>
@@ -317,26 +317,55 @@
   /* ---------- roster parsing ---------- */
   function nameish(s){ return /^[A-Za-zÀ-ÿ'’\-\.\s]+$/.test(s) && /[A-Za-zÀ-ÿ]/.test(s); }
 
+  /* A name in parentheses is the name the student actually goes by, and it
+     wins: "Rodriguez, Jonathan (Jon)" seats as Jon R. The roster's version is
+     kept on the side and shown when you hover the chair, so the chart still
+     matches the gradebook when you need it to.
+
+     Note this was silently broken before, not merely unhandled — nameish()
+     rejects the brackets, so that line used to fall all the way through and
+     seat the student as "Rodriguez". */
+  var PAREN = /\s*\(([^)]*)\)\s*/;
+  /* Not every parenthetical is a name. Roster exports carry program codes in
+     the same brackets, and a student seated as "IEP W." on a chart projected
+     to the whole class would be a real harm, so these are dropped rather than
+     read as a name. Anything with a digit is dropped by nameish() already. */
+  var NOT_A_NAME = /^(iep|504|ell?|sped|rsp|gate|tag|ese|esl|aide|ta|new)$/i;
+  function pullPreferred(s){
+    var pref = "", m;
+    while((m = PAREN.exec(s))){
+      var inner = m[1].trim();
+      s = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s{2,}/g, " ").trim();
+      if(!pref && nameish(inner) && !NOT_A_NAME.test(inner) && inner.split(/\s+/).length <= 2) pref = inner;
+    }
+    return [s, pref];
+  }
+
   function parseLine(line){
     var s = line.trim();
     if(!s) return null;
     s = s.replace(/^\d+\s*[\.\)\-:]\s*/, "");        // strip "1. " / "12) "
+    // Before the column and comma splitting below, both of which test with
+    // nameish() and would choke on the brackets.
+    var got = pullPreferred(s), pref = got[1];
+    s = got[0];
+    if(!s) return pref ? mk(pref, "") : null;        // the line was only "(Jon)"
     if(s.indexOf("\t") > -1){                         // tab columns
       var t = s.split("\t").map(function(x){return x.trim();}).filter(Boolean);
       s = (t.length >= 2 && nameish(t[0]) && nameish(t[1])) ? t[0] + ", " + t[1] : t[0];
     }
     var parts = s.split(",").map(function(x){return x.trim();});
     if(parts.length >= 2 && nameish(parts[0]) && nameish(parts[1])){
-      return mk(parts[1], parts[0]);                  // Last, First
+      return mk(parts[1], parts[0], pref);            // Last, First
     }
     s = parts[0];
     var w = s.split(/\s+/).filter(Boolean);
-    if(!w.length) return null;
-    if(w.length === 1) return mk(w[0], "");
-    return mk(w[0], w.slice(1).join(" "));            // First Last
+    if(!w.length) return pref ? mk(pref, "") : null;
+    if(w.length === 1) return mk(w[0], "", pref);
+    return mk(w[0], w.slice(1).join(" "), pref);      // First Last
   }
   var INITIAL = /^[A-Za-zÀ-ÿ]\.?$/;                   // "M" or "M."
-  function mk(first, last){
+  function mk(first, last, pref){
     var cap = function(x){ return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
     var fw = String(first).split(/\s+/).filter(Boolean);
     var lw = String(last).split(/\s+/).filter(Boolean);
@@ -346,7 +375,13 @@
     // "Jonathan M Smith" arrives here as first "Jonathan", last "M Smith"
     while(lw.length > 1 && INITIAL.test(lw[0])) lw.shift();
     var f = fw.map(cap).join(" "), l = lw.map(cap).join(" ");
-    return { first: f, last: l, full: (f + " " + l).trim() };
+    var given = "";
+    if(pref){
+      var p = String(pref).split(/\s+/).filter(Boolean).map(cap).join(" ");
+      if(p && p.toLowerCase() !== f.toLowerCase()) given = f;   // "Jonathan (Jon)"
+      if(p) f = p;                                              // "Jonathan (Jonathan)"
+    }
+    return { first: f, last: l, full: (f + " " + l).trim(), given: given };
   }
   function parseRoster(text){
     return text.split(/\r?\n/).map(parseLine).filter(Boolean);
@@ -364,6 +399,14 @@
       if(!dupe) return s.first;
     }
     return s.last ? s.first + " " + s.last.charAt(0) + "." : s.first;
+  }
+  // The long form, for hover and screen readers — the chart itself is
+  // abbreviated, and a student who goes by a different name than the roster
+  // lists still has to be findable in the gradebook.
+  function whoLong(i){
+    var s = state.students[i];
+    if(!s) return "";
+    return s.given ? s.full + " — " + s.given + " on the roster" : s.full;
   }
 
   /* ---------- chairs ---------- */
@@ -499,7 +542,8 @@
       nm.className = "nm";
       nm.textContent = label(sIdx);
       d.appendChild(nm);
-      d.setAttribute("aria-label", state.students[sIdx].full);
+      d.setAttribute("aria-label", whoLong(sIdx));
+      d.setAttribute("title", whoLong(sIdx));
       d.setAttribute("draggable","true");
       d.addEventListener("dragstart", function(e){
         selSeat = id; e.dataTransfer.setData("text/plain", String(id));
@@ -576,7 +620,7 @@
         var c = document.createElement("button");
         c.className = "chip" + (selBench === i ? " sel" : "");
         c.textContent = label(i);
-        c.title = state.students[i].full;
+        c.title = whoLong(i);
         c.addEventListener("click", function(){ selBench = (selBench === i ? null : i); selSeat = null; render(); });
         c.setAttribute("draggable","true");
         c.addEventListener("dragstart", function(e){ selBench = i; e.dataTransfer.setData("text/plain",""); });
