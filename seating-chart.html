@@ -70,6 +70,8 @@
   button:hover{background:#32404E;border-color:rgba(212,162,76,.5)}
   button.primary{background:var(--brass);color:#171008;border-color:var(--brass);font-weight:700}
   button.primary:hover{background:#E0B160}
+  button:disabled{opacity:.4;cursor:default}
+  button:disabled:hover{background:var(--slate-2);border-color:var(--line)}
   .toggles{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;
     padding-top:12px;border-top:1px solid var(--line)}
   label.ctl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
@@ -126,10 +128,17 @@
   .seat.sel{border-color:var(--rosewood);box-shadow:0 0 0 2px rgba(168,94,69,.28)}
   .seat.dragover{border-color:var(--rosewood);background:#FBF2EE}
   .seat.vacant{border-style:dashed;background:#F6F4EF}
+  /* One line, always — autosize() below shrinks the type (and squeezes it a
+     little) until the name fits across the chair. Wrapping is the last
+     resort for a name too long to fit even at the floor size, and even then
+     it breaks between words only: a chart that reads "Christoph / er R." is
+     worse than one that reads small. */
   .seat .nm{
-    font-family:var(--font-name);font-weight:600;line-height:1.0;text-align:center;
-    font-size:26px;letter-spacing:.005em;overflow-wrap:break-word;width:100%;
+    font-family:var(--font-name);font-weight:600;line-height:1.05;text-align:center;
+    font-size:26px;letter-spacing:.005em;width:100%;
+    white-space:nowrap;overflow-wrap:normal;hyphens:none;transform-origin:50% 50%;
   }
+  .seat .nm.wrapped{white-space:normal}
 
   .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .histrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
@@ -209,11 +218,13 @@
       <div>
         <h2>Waiting to be seated <span class="count" id="cnt"></span></h2>
         <div class="bench" id="bench"></div>
-        <p class="hint" id="howto">Click a name, then click a seat. Click two seats to swap them. Drag works too.</p>
+        <p class="hint" id="howto">Click a name, then click a seat. Click two seats to swap them. Drag works too. Changed your mind? <b>Undo</b>, or Ctrl&#8209;Z.</p>
       </div>
     </div>
 
     <div class="toggles">
+      <button id="bUndo" disabled>&#8617; Undo</button>
+      <button id="bRedo" disabled>&#8618; Redo</button>
       <label class="ctl">Names
         <select id="nameStyle">
           <option value="firstInitial">First + last initial</option>
@@ -221,6 +232,9 @@
           <option value="full">Full name</option>
           <option value="lastFirst">Last, First</option>
         </select>
+      </label>
+      <label class="ctl" title="Off: each name gets the biggest type its own chair allows, so short names print larger than long ones.">
+        <input type="checkbox" id="sameSize" checked> Same size for every name
       </label>
       <label class="ctl">View
         <select id="view">
@@ -292,7 +306,8 @@
     nameStyle: "firstInitial",
     view: "bottom",
     angle: 8,
-    depth: 22
+    depth: 22,
+    sameSize: true       // one type size across the whole chart
   };
   state.pods = newPods();
   var selSeat = null, selBench = null;
@@ -376,12 +391,14 @@
     return null;
   }
   function addSeat(pi, ri, where){
+    mark("adding a chair");
     var flip = state.view === "bottom";
     var arr = state.pods[pi][ri];
     if((where === "start") === flip) arr.push(nextId++); else arr.unshift(nextId++);
     render();
   }
   function removeSeat(id){
+    mark("removing a chair");
     state.pods.forEach(function(rows){
       rows.forEach(function(cells){
         var i = cells.indexOf(id);
@@ -455,6 +472,7 @@
       { weekday:"short", month:"short", day:"numeric", year:"numeric" });
     autosize();
     fit();
+    updateUndoUI();
     persist();
   }
 
@@ -511,7 +529,13 @@
     d.addEventListener("click", function(){ tapSeat(id); });
     d.addEventListener("keydown", function(e){
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tapSeat(id); }
-      if(e.key === "Backspace" || e.key === "Delete"){ e.preventDefault(); delete state.assign[id]; render(); }
+      if(e.key === "Backspace" || e.key === "Delete"){
+        e.preventDefault();
+        if(studentAt(id) === null) return;
+        mark("emptying that chair");
+        delete state.assign[id];
+        render();
+      }
     });
     return d;
   }
@@ -524,11 +548,13 @@
   }
   function swap(a, b){
     var A = studentAt(a), B = studentAt(b);
+    mark(A !== null && B !== null ? "that swap" : "moving that name");
     if(B === null) delete state.assign[a]; else state.assign[a] = B;
     if(A === null) delete state.assign[b]; else state.assign[b] = A;
     selSeat = null; render();
   }
   function place(studentIdx, id){
+    mark("seating that name");
     var at = seatOf(studentIdx);
     if(at !== null) delete state.assign[at];
     state.assign[id] = studentIdx;
@@ -569,20 +595,100 @@
     } else { ov.innerHTML = ""; }
   }
 
-  var NAME_MAX = 40, NAME_MIN = 11;
+  /* ---------- fitting a name to its chair ----------
+     Every name gets the largest type that still fits on ONE line. The old
+     version measured a name that was allowed to wrap, so scrollWidth never
+     exceeded the chair and the loop only ever reacted to height — which is
+     why long names sat there on two lines. Names are measured with
+     white-space:nowrap now, so the width is the real width.
+
+     Three steps, in order of how much they cost the reader:
+       1. shrink the type                (down to NAME_MIN)
+       2. squeeze it horizontally        (down to SQUEEZE — Barlow Condensed
+                                          takes a few percent without looking
+                                          it, and even type is easier to read
+                                          across a room than tiny type)
+       3. wrap between words             (last resort, never mid-word)      */
+  var NAME_MAX = 30,     // biggest type any name gets
+      NAME_MIN = 11,     // floor before we start squeezing / wrapping
+      WRAP_MIN = 9,      // floor once a name has been allowed to wrap
+      SQUEEZE  = 0.84,   // narrowest horizontal squeeze before wrapping
+      LINE     = 1.05,   // must match line-height on .seat .nm
+      UNIFORM_SPREAD = 0.7;  // how far one long name may drag the whole chart
+
   function autosize(){
     var names = document.querySelectorAll(".seat .nm");
+    if(!names.length) return;
+    // Every chair is the same size, so read the padding once rather than
+    // forcing a style recalc per name.
+    var cs = getComputedStyle(names[0].parentNode);
+    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var box = function(nm){
+      return [nm.parentNode.clientWidth - padX, nm.parentNode.clientHeight - padY];
+    };
+
+    // Pass 1 — the biggest each name can be on its own.
+    var smallest = NAME_MAX, largest = 0;
     Array.prototype.forEach.call(names, function(nm){
-      var seat = nm.parentNode;
-      var maxW = seat.clientWidth - 8;
-      var maxH = seat.clientHeight - 10;
-      var size = NAME_MAX;
-      nm.style.fontSize = size + "px";
-      while(size > NAME_MIN && (nm.scrollWidth > maxW || nm.scrollHeight > maxH)){
-        size -= 1;
-        nm.style.fontSize = size + "px";
-      }
+      var b = box(nm), got = fitName(nm, b[0], b[1]);
+      if(got < smallest) smallest = got;
+      if(got > largest) largest = got;
     });
+    if(!state.sameSize) return;
+
+    // Pass 2 — put everyone on one size. "Ji K." at 30px beside
+    // "Bartholomew F." at 12px reads as a mistake, so the chart drops to the
+    // size the longest name can hold. The exception is the name that's far
+    // longer than anyone else's: shrinking twenty-three names to suit one
+    // costs more than it buys, so the common size never falls below
+    // UNIFORM_SPREAD of the largest — a name that still doesn't fit there is
+    // left to take its own smaller size alone.
+    var common = Math.max(smallest, Math.floor(largest * UNIFORM_SPREAD));
+    Array.prototype.forEach.call(names, function(nm){
+      var b = box(nm);
+      fitName(nm, b[0], b[1], common);
+    });
+  }
+
+  // Sizes one name and returns the font size it settled on. `cap` holds it to
+  // a size everyone else can match; without one it takes the largest it can.
+  function fitName(nm, maxW, maxH, cap){
+    nm.className = "nm";
+    nm.style.transform = "";
+
+    // Start at the largest size the chair's height allows, then measure.
+    var size = Math.min(cap || NAME_MAX, Math.floor(maxH / LINE));
+    nm.style.fontSize = size + "px";
+    if(nm.scrollWidth <= maxW) return size;            // fits outright
+
+    // Text width is very close to linear in font size, so one ratio jump
+    // lands on the right size without a loop. Only go as small as the point
+    // where a SQUEEZE-sized horizontal squeeze closes the remaining gap.
+    var perPx = nm.scrollWidth / size;                 // width per px of type
+    size = Math.max(NAME_MIN, Math.min(size, Math.floor(maxW / perPx / SQUEEZE)));
+    nm.style.fontSize = size + "px";
+    if(nm.scrollWidth <= maxW) return size;
+
+    var sx = maxW / nm.scrollWidth;
+    if(sx >= SQUEEZE - 0.02){                          // a squeeze is enough
+      nm.style.transform = "scaleX(" + Math.round(sx * 100) / 100 + ")";
+      return size;
+    }
+
+    // Too long for one line even squeezed — let it wrap between words and
+    // shrink until both lines fit.
+    nm.className = "nm wrapped";
+    while(size > WRAP_MIN && (nm.scrollWidth > maxW || nm.scrollHeight > maxH)){
+      size -= 1;
+      nm.style.fontSize = size + "px";
+    }
+    // A single unbreakable word (one very long surname) can still be wider
+    // than the chair. Squeeze that rather than let it spill over the border.
+    if(nm.scrollWidth > maxW){
+      nm.style.transform = "scaleX(" + Math.max(0.7, Math.round(maxW / nm.scrollWidth * 100) / 100) + ")";
+    }
+    return size;
   }
 
   var DESIGN_W = 1010;
@@ -594,6 +700,12 @@
     box.style.height = Math.ceil(room.offsetHeight * k) + "px";
   }
   window.addEventListener("resize", fit);
+  // The first paint can happen before Barlow Condensed arrives, in which case
+  // every name was measured in the fallback face and sized for the wrong
+  // widths. Re-fit once the real font is in.
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ autosize(); fit(); });
+  }
   window.addEventListener("beforeprint", function(){
     var room = $("room");
     room.style.transform = "translateX(10px) scale(.98)";
@@ -621,21 +733,43 @@
     render();
   }
 
-  $("bFill").addEventListener("click", function(){ readRoster(); fill("order"); });
+  $("bFill").addEventListener("click", function(){ mark("filling the seats"); readRoster(); fill("order"); });
   $("bShuffle").addEventListener("click", function(){
+    mark("the shuffle");
     if(!state.students.length) readRoster();
     fill("shuffle");
   });
   $("bClear").addEventListener("click", function(){
+    mark("clearing the seats");
     state.assign = {}; selSeat = selBench = null; render();
   });
-  $("nameStyle").addEventListener("change", function(e){ state.nameStyle = e.target.value; render(); });
-  $("view").addEventListener("change", function(e){ state.view = e.target.value; render(); });
-  $("angle").addEventListener("input", function(e){
-    state.angle = +e.target.value; $("angleVal").innerHTML = state.angle + "&deg;"; render();
+  $("nameStyle").addEventListener("change", function(e){
+    mark("that name change"); state.nameStyle = e.target.value; render();
   });
-  $("depth").addEventListener("input", function(e){
-    state.depth = +e.target.value; $("depthVal").textContent = state.depth; render();
+  $("view").addEventListener("change", function(e){
+    mark("that view change"); state.view = e.target.value; render();
+  });
+  $("sameSize").addEventListener("change", function(e){
+    mark("that type size change"); state.sameSize = e.target.checked; render();
+  });
+  // A slider fires "input" on every pixel of the drag, so one mark per drag
+  // (not per pixel) — otherwise a single nudge would cost twenty undos.
+  // "change" fires once, when the handle is let go, which ends the gesture.
+  function slider(id, what, apply){
+    var dragging = false;
+    $(id).addEventListener("input", function(e){
+      if(!dragging){ mark(what); dragging = true; }
+      apply(+e.target.value);
+      render();
+    });
+    $(id).addEventListener("change", function(){ dragging = false; });
+    $(id).addEventListener("blur", function(){ dragging = false; });
+  }
+  slider("angle", "that angle change", function(v){
+    state.angle = v; $("angleVal").innerHTML = v + "&deg;";
+  });
+  slider("depth", "that pod change", function(v){
+    state.depth = v; $("depthVal").textContent = v;
   });
   $("fClass").addEventListener("input", function(){ render(); });
   $("bEdit").addEventListener("click", function(){
@@ -665,7 +799,8 @@
   function snapshot(){
     return clone({ cls: $("fClass").value, roster: $("roster").value,
       students: state.students, pods: state.pods, assign: state.assign, nextId: nextId,
-      nameStyle: state.nameStyle, view: state.view, angle: state.angle, depth: state.depth });
+      nameStyle: state.nameStyle, view: state.view, angle: state.angle, depth: state.depth,
+      sameSize: state.sameSize });
   }
   function applySnapshot(d){
     d = d || {};
@@ -697,8 +832,10 @@
     if(d.view) state.view = d.view;
     if(d.angle !== undefined) state.angle = d.angle;
     if(d.depth !== undefined) state.depth = d.depth;
+    if(d.sameSize !== undefined) state.sameSize = d.sameSize;
     $("nameStyle").value = state.nameStyle;
     $("view").value = state.view;
+    $("sameSize").checked = state.sameSize;
     $("angle").value = state.angle; $("angleVal").innerHTML = state.angle + "&deg;";
     $("depth").value = state.depth; $("depthVal").textContent = state.depth;
     selSeat = selBench = null;
@@ -749,7 +886,7 @@
 
   function sig(sn){
     return JSON.stringify([sn.cls, sn.roster, sn.assign, sn.pods,
-                           sn.nameStyle, sn.view, sn.angle, sn.depth]);
+                           sn.nameStyle, sn.view, sn.angle, sn.depth, sn.sameSize]);
   }
   function noteVersion(){
     var list = versions[current] = versions[current] || [];
@@ -804,6 +941,7 @@
   function restoreVersion(i){
     var list = versions[current] || [], v = list[i];
     if(!v) return;
+    mark("going back to an earlier version", true);
     charts[current] = snapshot();
     noteVersion();
     applySnapshot(clone(v.snap));
@@ -833,6 +971,7 @@
       try{
         var d = JSON.parse(r.result);
         if(!d || !d.charts || !Object.keys(d.charts).length) throw new Error("shape");
+        mark("opening that file", true);
         charts = d.charts;
         versions = d.versions || {};
         current = (d.current && charts.hasOwnProperty(d.current)) ? d.current : Object.keys(charts)[0];
@@ -906,6 +1045,85 @@
     }
     start(NO_SAVE);
   }
+
+  /* ---------- undo / redo ----------
+     Separate from "Previous versions" below on purpose: that's a timeline of
+     saved charts you can go back to hours later, this is the one-click take-
+     back for the swap you just made. Stacks are per period, kept in memory
+     only — an undo you'd want tomorrow is a version, not an undo.
+
+     What's tracked: the students, the chairs, who's in which chair, and the
+     display settings. The roster box and the class name are only put back for
+     the three actions that rewrite them themselves (loading a file, opening a
+     version, uploading a roster) — those pass text:true. Every other undo
+     leaves the text boxes alone, so an undo can never eat something you just
+     typed there; the boxes have their own Ctrl-Z for that. */
+  var undoStacks = {}, redoStacks = {}, UNDO_MAX = 60;
+
+  function undoSnap(){
+    return clone({ students: state.students, pods: state.pods, assign: state.assign,
+      nextId: nextId, nameStyle: state.nameStyle, view: state.view,
+      angle: state.angle, depth: state.depth, sameSize: state.sameSize,
+      cls: $("fClass").value, roster: $("roster").value });
+  }
+  function applyUndoSnap(d, withText){
+    if(withText){ $("fClass").value = d.cls; $("roster").value = d.roster; }
+    state.students = d.students; state.pods = d.pods; state.assign = d.assign;
+    nextId = d.nextId;
+    state.nameStyle = d.nameStyle; state.view = d.view;
+    state.angle = d.angle; state.depth = d.depth; state.sameSize = d.sameSize;
+    $("nameStyle").value = state.nameStyle;
+    $("view").value = state.view;
+    $("sameSize").checked = state.sameSize;
+    $("angle").value = state.angle; $("angleVal").innerHTML = state.angle + "&deg;";
+    $("depth").value = state.depth; $("depthVal").textContent = state.depth;
+    selSeat = selBench = null;
+    render();
+  }
+  // Call this BEFORE changing anything, with a plain-English name for what's
+  // about to happen — it becomes the Undo button's tooltip.
+  function mark(what, withText){
+    if(booting) return;
+    var u = undoStacks[current] = undoStacks[current] || [];
+    u.push({ what: what, text: !!withText, snap: undoSnap() });
+    if(u.length > UNDO_MAX) u.shift();
+    redoStacks[current] = [];
+  }
+  function undo(){
+    var u = undoStacks[current] || [];
+    if(!u.length) return;
+    var e = u.pop();
+    (redoStacks[current] = redoStacks[current] || []).push({ what: e.what, text: e.text, snap: undoSnap() });
+    applyUndoSnap(e.snap, e.text);
+  }
+  function redo(){
+    var r = redoStacks[current] || [];
+    if(!r.length) return;
+    var e = r.pop();
+    (undoStacks[current] = undoStacks[current] || []).push({ what: e.what, text: e.text, snap: undoSnap() });
+    applyUndoSnap(e.snap, e.text);
+  }
+  function updateUndoUI(){
+    var u = undoStacks[current] || [], r = redoStacks[current] || [];
+    var ub = $("bUndo"), rb = $("bRedo");
+    if(!ub || !rb) return;
+    ub.disabled = !u.length;
+    rb.disabled = !r.length;
+    ub.title = u.length ? "Undo " + u[u.length - 1].what + " (Ctrl-Z)" : "Nothing to undo yet";
+    rb.title = r.length ? "Redo " + r[r.length - 1].what + " (Ctrl-Shift-Z)" : "Nothing to redo";
+  }
+  $("bUndo").addEventListener("click", undo);
+  $("bRedo").addEventListener("click", redo);
+  document.addEventListener("keydown", function(e){
+    if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var k = (e.key || "").toLowerCase();
+    if(k !== "z" && k !== "y") return;
+    // Leave the roster box and the name fields to their own undo.
+    var t = e.target;
+    if(t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+    e.preventDefault();
+    if(k === "y" || e.shiftKey) redo(); else undo();
+  });
 
   /* ---------- roster upload ---------- */
   var PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
@@ -981,6 +1199,7 @@
         status("No names found in that file. Try pasting the roster text instead.");
         return;
       }
+      mark("that roster upload", true);
       $("roster").value = kept.join("\n");
       readRoster(); fill("order");
       status("Found " + kept.length + " name" + (kept.length === 1 ? "" : "s") +
