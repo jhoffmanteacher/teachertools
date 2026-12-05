@@ -43,6 +43,12 @@ const TEACHER_TOOLS = [
     mark:  'NA'
   },
   {
+    file:  'handout-builder.html',
+    name:  'Handout Builder',
+    blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the request that has Claude fill it in.',
+    mark:  'HB'
+  },
+  {
     file:  'sentence-starters.html',
     name:  'Starting with Claude Sentence Frames',
     blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
