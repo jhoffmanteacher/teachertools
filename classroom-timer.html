@@ -116,6 +116,9 @@
   .preset{min-width:76px;white-space:nowrap}
   .preset.on{border-color:var(--accent);background:var(--accent-soft)}
   label.num{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  select{background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
+    font-family:var(--font-ui);font-size:17px;padding:8px 9px;border-radius:6px}
+  select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   input[type=number]{
     width:78px;background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
     font-family:var(--font-ui);font-size:19px;padding:7px 9px;border-radius:6px;
@@ -147,7 +150,7 @@
   .timer.big .digits{font-size:min(28vw,52vh)}
   .timer.big .over{font-size:clamp(19px,3vh,36px)}
   .timer.big .bar{width:min(90vw,1600px);height:clamp(14px,2vh,26px)}
-  .board.allbig .act-big{display:none}
+  .board.allbig .act-big,.board.allbig .act-one,.timer.big .act-one{display:none}
   .board.allbig input.label{font-size:clamp(22px,6cqi,56px)}
   .board.allbig .status{font-size:clamp(20px,4cqi,40px)}
   .board.allbig .digits{font-size:min(28cqi,30vh)}
@@ -175,23 +178,20 @@
     <div class="titleblock">
       <a class="home" href="index.html">&larr; Home</a>
       <h1>Classroom Timer</h1>
-      <p>Big countdowns to project. Run one, or several at once with a note on each. A soft chime plays when time is up.</p>
+      <p>Big countdowns to project. Run one, or several at once with a note on each. When time is up, each timer can chime or read its note aloud.</p>
     </div>
   </header>
 
   <main>
     <div class="toolbar">
       <button type="button" id="addTimer">+ Add a timer</button>
-      <button type="button" id="allBig" hidden>Show all full screen</button>
       <span class="sp"></span>
-      <label class="check"><input type="checkbox" id="soundOn" checked> Chime when time is up</label>
-      <button type="button" id="testBtn">Test the chime</button>
     </div>
 
     <div class="board" id="board" data-n="1"></div>
     <button type="button" id="leaveAll">Leave full screen</button>
 
-    <p class="hint">Keys work on the timer you last clicked: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen, <kbd>Esc</kbd> leave full screen. Your timers and notes stay in this browser.</p>
+    <p class="hint">Keys work on the timer you last clicked: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen (all your timers, when you have more than one), <kbd>Esc</kbd> leave full screen. Your timers and notes stay in this browser. The voice uses your computer's own speech.</p>
   </main>
 </div>
 
@@ -210,6 +210,7 @@
       <button class="act-reset" type="button">Reset</button>
       <button class="act-add" type="button">+1 min</button>
       <button class="act-big" type="button">Full screen</button>
+      <button class="act-one" type="button" hidden>Full screen this timer only</button>
     </div>
     <div class="setup">
       <div class="row presets">
@@ -217,6 +218,17 @@
         <button class="preset" type="button" data-sec="180">3 min</button>
         <button class="preset" type="button" data-sec="300">5 min</button>
         <button class="preset" type="button" data-sec="600">10 min</button>
+      </div>
+      <div class="row sound">
+        <label class="num">When time is up
+          <select class="in-sound" aria-label="Sound when time is up">
+            <option value="chime">Chime</option>
+            <option value="voice">Voice reads the note</option>
+            <option value="both">Chime, then voice</option>
+            <option value="none">No sound</option>
+          </select>
+        </label>
+        <button type="button" class="act-test">Test</button>
       </div>
       <form class="row custom">
         <label class="num"><input type="number" class="in-min" min="0" max="99" step="1" value="5" inputmode="numeric" aria-label="Minutes"> min</label>
@@ -234,7 +246,9 @@
   var KEY = "teachertools:classroom-timer:v1";
   var MAX_TIMERS = 6, MAX_SEC = 5999;
   var $ = function(id){ return document.getElementById(id); };
-  var board = $("board"), soundOn = $("soundOn"), addTimerBtn = $("addTimer"), allBigBtn = $("allBig");
+  var board = $("board"), addTimerBtn = $("addTimer");
+  var SOUNDS = ["chime", "voice", "both", "none"];
+  var oldSoundOff = false;  // v1 had one chime switch for the whole page
 
   /* Each timer keeps an end time on the clock, not a tick count, so a busy or
      hidden tab never drifts.  mode: ready | running | paused | done */
@@ -243,13 +257,14 @@
   var loop = null;
 
   function makeTimer(saved){
-    var t = { label:"", total:300, left:300, endAt:0, mode:"ready" };
+    var t = { label:"", total:300, left:300, endAt:0, mode:"ready", sound: oldSoundOff ? "none" : "chime" };
     if(saved && typeof saved === "object"){
       if(typeof saved.label === "string") t.label = saved.label.slice(0, 60);
       if(typeof saved.total === "number" && saved.total >= 1 && saved.total <= MAX_SEC) t.total = Math.round(saved.total);
       t.left = t.total;
       if(typeof saved.left === "number" && saved.left >= 0 && saved.left <= MAX_SEC) t.left = saved.left;
       if(saved.mode === "paused") t.mode = "paused";
+      if(SOUNDS.indexOf(saved.sound) >= 0) t.sound = saved.sound;
       if((saved.mode === "running" || saved.mode === "done") && typeof saved.endAt === "number"){
         t.endAt = saved.endAt;
         // Time ran out while the page was closed: show it as done, no chime.
@@ -259,6 +274,7 @@
     t.el = $("timerTpl").content.firstElementChild.cloneNode(true);
     t.q = function(sel){ return t.el.querySelector(sel); };
     t.q("input.label").value = t.label;
+    t.q(".in-sound").value = t.sound;
     wire(t);
     return t;
   }
@@ -268,7 +284,7 @@
     var s = null;
     try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
     if(s && typeof s === "object"){
-      if(typeof s.sound === "boolean") soundOn.checked = s.sound;
+      if(s.sound === false) oldSoundOff = true;
       if(Array.isArray(s.timers)) s.timers.slice(0, MAX_TIMERS).forEach(function(x){ timers.push(makeTimer(x)); });
     }
     if(!timers.length) timers.push(makeTimer(null));
@@ -276,9 +292,9 @@
   function save(){
     try{
       localStorage.setItem(KEY, JSON.stringify({
-        v:1, sound:soundOn.checked,
+        v:1,
         timers: timers.map(function(t){
-          return { label:t.label, total:t.total, left:t.left, endAt:t.endAt, mode:t.mode };
+          return { label:t.label, total:t.total, left:t.left, endAt:t.endAt, mode:t.mode, sound:t.sound };
         })
       }));
     }catch(e){}
@@ -324,9 +340,12 @@
     var n = timers.length;
     board.setAttribute("data-n", n);
     board.classList.toggle("many", n > 1);
-    allBigBtn.hidden = n < 2;
     addTimerBtn.disabled = n >= MAX_TIMERS;
-    timers.forEach(function(t){ t.q(".remove").hidden = n < 2; });
+    timers.forEach(function(t){
+      t.q(".remove").hidden = n < 2;
+      t.q(".act-one").hidden = n < 2;
+      if(!anyBig()) t.q(".act-big").textContent = bigLabel();
+    });
   }
 
   // ---------- one timer's controls ----------
@@ -358,7 +377,7 @@
     t.mode = "done";
     t.left = 0;
     save();
-    if(soundOn.checked) chime();
+    announce(t);
     render(t);
   }
   function toggleRun(t){ t.mode === "running" ? pause(t) : start(t); }
@@ -371,6 +390,7 @@
     t.q(".act-reset").addEventListener("click", act(t, function(){ reset(t); }));
     t.q(".act-add").addEventListener("click", act(t, function(){ addMinute(t); }));
     t.q(".act-big").addEventListener("click", function(){ current = t; toggleBig(t); });
+    t.q(".act-one").addEventListener("click", function(){ current = t; if(anyBig()) leaveAll(); bigOnly(t); });
     t.q(".remove").addEventListener("click", function(){ removeTimer(t); });
     t.q(".presets").addEventListener("click", act(t, function(e){
       var b = e.target.closest(".preset");
@@ -387,6 +407,9 @@
         setTime(t, m * 60 + s);
       })();
     });
+    t.q(".in-sound").addEventListener("change", function(e){ t.sound = e.target.value; t.q(".act-test").disabled = t.sound === "none"; save(); });
+    t.q(".act-test").disabled = t.sound === "none";
+    t.q(".act-test").addEventListener("click", function(){ unlockAudio(); lastChime = 0; announce(t); });
     t.q("input.label").addEventListener("input", function(e){ t.label = e.target.value.slice(0, 60); save(); render(t); });
     t.q(".in-min").value = Math.floor(t.total / 60);
     t.q(".in-sec").value = t.total % 60;
@@ -412,8 +435,6 @@
     if(next) next.q("input.label").focus();
   }
   addTimerBtn.addEventListener("click", addTimer);
-  soundOn.addEventListener("change", save);
-  $("testBtn").addEventListener("click", function(){ unlockAudio(); chime(); });
 
   // ---------- full screen ----------
   function bigOne(){ for(var i = 0; i < timers.length; i++) if(timers[i].el.classList.contains("big")) return timers[i]; return null; }
@@ -421,15 +442,20 @@
   function enterFs(el){
     if(el.requestFullscreen){ try{ var p = el.requestFullscreen(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
   }
+  function bigLabel(){ return timers.length < 2 ? "Full screen" : "Full screen (all timers)"; }
   function blurFocus(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
   function leaveAll(){
-    timers.forEach(function(t){ t.el.classList.remove("big"); t.q(".act-big").textContent = "Full screen"; });
+    timers.forEach(function(t){ t.el.classList.remove("big"); t.q(".act-big").textContent = bigLabel(); });
     board.classList.remove("allbig");
     document.body.classList.remove("isbig");
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
   function toggleBig(t){
     if(anyBig()){ leaveAll(); return; }
+    if(timers.length > 1){ showAll(); return; }  // several timers: full screen shows them all
+    bigOnly(t);
+  }
+  function bigOnly(t){
     // The class does the work, so it also works where the browser has no full-screen mode (iPhone).
     t.el.classList.add("big");
     t.q(".act-big").textContent = "Leave full screen";
@@ -437,14 +463,13 @@
     blurFocus();  // so Space starts or pauses instead of pressing this button again
     enterFs(t.el);
   }
-  allBigBtn.addEventListener("click", function(){
-    if(anyBig()) leaveAll();
+  function showAll(){
     board.classList.add("allbig");
     document.body.classList.add("isbig");
     timers.forEach(function(t){ t.q(".act-big").textContent = "Leave full screen"; });
     blurFocus();
     enterFs(document.documentElement);
-  });
+  }
   $("leaveAll").addEventListener("click", leaveAll);
   document.addEventListener("fullscreenchange", function(){
     if(!document.fullscreenElement && anyBig()) leaveAll();
@@ -527,6 +552,23 @@
       bell(t + 0.5, 659.3, 0.22); // E5
       bell(t + 1.0, 523.3, 0.26); // C5
     }catch(e){}
+  }
+
+  // ---------- the voice (the browser's own speech; nothing is sent anywhere) ----------
+  function speak(text){
+    try{
+      if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(e){ return false; }
+  }
+  function announce(t){
+    var words = (t.label.trim() ? t.label.trim() + ". " : "") + "Time is up.";
+    if(t.sound === "chime") chime();
+    else if(t.sound === "voice"){ if(!speak(words)) chime(); }
+    else if(t.sound === "both"){ chime(); setTimeout(function(){ speak(words); }, 1700); }
   }
 
   load();
