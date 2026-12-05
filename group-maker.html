@@ -29,6 +29,12 @@
   group", the teacher picks whether the leftovers make some groups one smaller
   (default: no group goes over the size asked) or one bigger.
   Shuffling uses crypto.getRandomValues (Fisher-Yates).
+
+  Teacher settings (a closed <details> drawer; Jonathan 2026-12-05): per
+  period, hidden A/B/C tags that every shuffle spreads evenly across groups,
+  and never-together pairs. See split(). They live only in the browser and
+  the Save file; nothing on the groups card, projector view or printout hints
+  at them, and the drawer is never saved open.
 -->
 <style>
   :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e3ecfa;--warn:#a4361d;--warn-bg:#fdf0ec;
@@ -121,6 +127,26 @@
   #bExit{display:none}
   body.show #bExit{display:inline-block}
   body.show #bShow{display:none}
+
+  /* Teacher settings drawer: closed on every load, never on the projector or the printout. */
+  details.secret{padding:0}
+  details.secret>summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
+  details.secret>summary::-webkit-details-marker{display:none}
+  details.secret>summary::before{content:"";width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;transition:transform .15s}
+  details.secret[open]>summary::before{transform:rotate(90deg) translateX(2px)}
+  details.secret .inner{padding:0 18px 16px}
+  details.secret h3{font:700 1.08rem/1.2 var(--font-display);margin:14px 0 4px}
+  .taglist{list-style:none;margin:8px 0 0;padding:0;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:5px}
+  .taglist li{display:flex;align-items:center;gap:6px;padding:4px 8px;border-top:1px solid var(--line)}
+  .taglist li:first-child{border-top:0}
+  .taglist .nm{flex:1;min-width:0;font-size:.95rem}
+  .taglist button{min-width:34px;padding:3px 8px;font-size:.88rem;border-color:var(--line);color:var(--muted)}
+  .taglist button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+  .pairs{list-style:none;margin:8px 0 0;padding:0}
+  .pairs li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:.95rem}
+  .pairs button{padding:3px 10px;font-size:.88rem}
+  .pairpick{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+  .pairpick span{color:var(--muted);font-size:.9rem}
 
   #printArea{display:none}
 
@@ -225,6 +251,30 @@
         </div>
       </section>
 
+      <details class="card secret" id="secret">
+        <summary>Teacher settings</summary>
+        <div class="inner">
+          <p class="hint">Only for you. These never show on the groups, the projector or the printout, and this drawer closes each time the page opens.</p>
+          <h3>Mix by tag</h3>
+          <p class="hint">Give students a tag: A, B or C. You decide what each one means. Every shuffle spreads each tag evenly across the groups, and the groups still look random.</p>
+          <ul class="taglist" id="tagList" aria-label="Tags"></ul>
+          <div class="row" style="justify-content:space-between">
+            <span class="hint" id="tagSum"></span>
+            <button type="button" class="quiet" id="bClearTags">Clear tags</button>
+          </div>
+          <h3>Never together</h3>
+          <p class="hint">Pick two students who should never be in the same group.</p>
+          <div class="pairpick">
+            <select id="apA" aria-label="First student"></select>
+            <span>and</span>
+            <select id="apB" aria-label="Second student"></select>
+          </div>
+          <div class="row"><button type="button" id="bApart">Keep apart</button></div>
+          <ul class="pairs" id="apartList"></ul>
+          <p class="status hint" id="secretNote" role="status"></p>
+        </div>
+      </details>
+
       <section class="card" aria-labelledby="hFile">
         <h2 id="hFile">Keep a backup</h2>
         <p class="hint">Your periods are saved in this browser. To move them to another computer, or keep a copy, save a file.</p>
@@ -261,6 +311,8 @@
 
   var STORE_KEY = "teachertools:group-maker:v1";
   var POSTER_KEY = "teachertools:phone-pocket-poster:v1";
+  // Hidden mixing tags (Jonathan 2026-12-05: neutral letters, the teacher decides what they mean).
+  var TAGS = ["A", "B", "C"];
   var $ = function(id){ return document.getElementById(id); };
 
   /* ---------- copied from phone-pocket-poster.html: keep in step ---------- */
@@ -443,13 +495,23 @@
   }
 
   /* ---------- saved state ---------- */
-  function blankPeriod(){ return { label:"", text:"", absent:[], groups:null, made:"" }; }
+  function blankPeriod(){ return { label:"", text:"", absent:[], groups:null, made:"", tags:{}, apart:[] }; }
   var state = { v:1, mode:"size", size:4, count:6, uneven:"smaller", showLast:false, periods:[blankPeriod()], cur:0 };
 
   function clampInt(v, lo, hi, dflt){
     var n = parseInt(v, 10);
     if(isNaN(n)) return dflt;
     return Math.max(lo, Math.min(hi, n));
+  }
+  function cleanTags(t){
+    var out = {};
+    if(t && typeof t === "object") Object.keys(t).forEach(function(k){ if(TAGS.indexOf(t[k]) >= 0) out[k] = t[k]; });
+    return out;
+  }
+  function cleanPairs(a){
+    return (Array.isArray(a) ? a : []).filter(function(x){
+      return Array.isArray(x) && x.length === 2 && typeof x[0] === "string" && typeof x[1] === "string" && x[0] !== x[1];
+    }).map(function(x){ return [x[0], x[1]]; });
   }
   function strList(a){ return Array.isArray(a) ? a.filter(function(x){ return typeof x === "string"; }) : []; }
   function adopt(d){
@@ -463,7 +525,8 @@
     s.periods = (Array.isArray(d.periods) ? d.periods : []).filter(function(p){ return p && typeof p === "object"; }).map(function(p){
       var groups = Array.isArray(p.groups) ? p.groups.filter(Array.isArray).map(strList) : null;
       return { label: String(p.label || ""), text: String(p.text || ""), absent: strList(p.absent),
-               groups: groups && groups.length ? groups : null, made: typeof p.made === "string" ? p.made : "" };
+               groups: groups && groups.length ? groups : null, made: typeof p.made === "string" ? p.made : "",
+               tags: cleanTags(p.tags), apart: cleanPairs(p.apart) };
     });
     if(!s.periods.length) s.periods = [blankPeriod()];
     s.cur = clampInt(d.cur, 0, s.periods.length - 1, 0);
@@ -518,20 +581,116 @@
     for(var i = 0; i < g; i++) sizes.push(base + (i < extra ? 1 : 0));
     return sizes;
   }
+  var pool = new Uint32Array(512), poolAt = pool.length;
   function randInt(n){
-    var a = new Uint32Array(1);
-    window.crypto.getRandomValues(a);
-    return a[0] % n;
+    if(poolAt >= pool.length){ window.crypto.getRandomValues(pool); poolAt = 0; }
+    return pool[poolAt++] % n;
   }
   function shuffle(list){
     var a = list.slice();
     for(var i = a.length - 1; i > 0; i--){ var j = randInt(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function split(keys){
-    var sizes = plan(keys.length), mixed = shuffle(keys), out = [], at = 0;
-    sizes.forEach(function(sz){ out.push(mixed.slice(at, at + sz)); at += sz; });
-    return out;
+  /* The hidden part. tags: { key: "A" | "B" | "C" }, apart: [[key, key], ...].
+     With neither, a plain shuffle. With either:
+       1. Deal: shuffle each tag's students, line them up tag by tag (untagged
+          last), and deal them round-robin into the groups in a shuffled order,
+          skipping full groups. That alone spreads every tag almost evenly.
+       2. Repair: random swaps between two groups, kept when they don't make
+          things worse (cost = 1000 per never-together pair in one group, plus
+          how far each group's count of each tag is from its fair share,
+          squared). Keeping equal-cost swaps keeps mixing the groups, so they
+          still look random.
+       3. Do that from several fresh deals and keep the best.
+     Group sizes never change: plan() decides them, swaps keep them. */
+  function split(keys, tags, apart){
+    var sizes = plan(keys.length), n = keys.length;
+    tags = tags || {};
+    var here = {};
+    keys.forEach(function(k){ here[k] = 1; });
+    var pairs = (apart || []).filter(function(pr){ return here[pr[0]] && here[pr[1]]; });
+    var tagOf = function(k){ return TAGS.indexOf(tags[k]) >= 0 ? tags[k] : ""; };
+    var used = TAGS.filter(function(t){ return keys.some(function(k){ return tagOf(k) === t; }); });
+    if(!used.length && !pairs.length){
+      var mixed = shuffle(keys), out = [], at = 0;
+      sizes.forEach(function(sz){ out.push(mixed.slice(at, at + sz)); at += sz; });
+      return out;
+    }
+    // Work in numbers: student i has tag tg[i] (-1 for none) and partner list pt[i].
+    var idx = {};
+    keys.forEach(function(k, i){ idx[k] = i; });
+    var T = used.length, G = sizes.length;
+    var tg = keys.map(function(k){ return used.indexOf(tagOf(k)); });
+    var total = used.map(function(_, t){ return tg.filter(function(x){ return x === t; }).length; });
+    var pt = keys.map(function(){ return []; });
+    pairs.forEach(function(pr){ pt[idx[pr[0]]].push(idx[pr[1]]); pt[idx[pr[1]]].push(idx[pr[0]]); });
+    var fair = sizes.map(function(sz){ return total.map(function(tot){ return tot * sz / n; }); });
+
+    function deal(){
+      var line = [];
+      used.forEach(function(t, ti){ line = line.concat(shuffle(keys.map(function(_, i){ return i; }).filter(function(i){ return tg[i] === ti; }))); });
+      line = line.concat(shuffle(keys.map(function(_, i){ return i; }).filter(function(i){ return tg[i] < 0; })));
+      var groups = sizes.map(function(){ return []; }), order = shuffle(sizes.map(function(_, i){ return i; })), at = 0;
+      line.forEach(function(i){
+        while(groups[order[at % G]].length >= sizes[order[at % G]]) at++;
+        groups[order[at % G]].push(i);
+        at++;
+      });
+      return groups;
+    }
+    function inGroup(list, grp, g, skip){
+      var c = 0;
+      for(var x = 0; x < list.length; x++) if(list[x] !== skip && grp[list[x]] === g) c++;
+      return c;
+    }
+    // cost = 1000 per never-together pair sharing a group + squared distance from each fair tag share
+    function costOf(groups){
+      var grp = [], c = 0;
+      groups.forEach(function(g, gi){ g.forEach(function(i){ grp[i] = gi; }); });
+      groups.forEach(function(g, gi){
+        var cnt = total.map(function(){ return 0; });
+        g.forEach(function(i){ if(tg[i] >= 0) cnt[tg[i]]++; c += 500 * inGroup(pt[i], grp, gi, -1); });
+        cnt.forEach(function(h, t){ var d = h - fair[gi][t]; c += d * d; });
+      });
+      return c;
+    }
+    function repair(groups){
+      if(G < 2) return groups;
+      var grp = [], cnt = groups.map(function(){ return total.map(function(){ return 0; }); });
+      groups.forEach(function(g, gi){ g.forEach(function(i){ grp[i] = gi; if(tg[i] >= 0) cnt[gi][tg[i]]++; }); });
+      function sq(gi, t, h){ var d = h - fair[gi][t]; return d * d; }
+      for(var it = 0; it < 4000; it++){
+        var gi = randInt(G), gj = randInt(G - 1);
+        if(gj >= gi) gj++;
+        var pa = randInt(groups[gi].length), pb = randInt(groups[gj].length);
+        var a = groups[gi][pa], b = groups[gj][pb], ta = tg[a], tb = tg[b], d = 0;
+        if(ta !== tb){
+          if(ta >= 0) d += sq(gi, ta, cnt[gi][ta] - 1) - sq(gi, ta, cnt[gi][ta]) + sq(gj, ta, cnt[gj][ta] + 1) - sq(gj, ta, cnt[gj][ta]);
+          if(tb >= 0) d += sq(gj, tb, cnt[gj][tb] - 1) - sq(gj, tb, cnt[gj][tb]) + sq(gi, tb, cnt[gi][tb] + 1) - sq(gi, tb, cnt[gi][tb]);
+        }
+        if(pt[a].length || pt[b].length)
+          d += 1000 * (inGroup(pt[a], grp, gj, b) - inGroup(pt[a], grp, gi, a) + inGroup(pt[b], grp, gi, a) - inGroup(pt[b], grp, gj, b));
+        if(d <= 1e-9){
+          groups[gi][pa] = b; groups[gj][pb] = a; grp[a] = gj; grp[b] = gi;
+          if(ta >= 0){ cnt[gi][ta]--; cnt[gj][ta]++; }
+          if(tb >= 0){ cnt[gj][tb]--; cnt[gi][tb]++; }
+        }
+      }
+      return groups;
+    }
+    var best = null, bestCost = Infinity;
+    for(var r = 0; r < 8; r++){
+      var cand = repair(deal()), c = costOf(cand);
+      if(c < bestCost - 1e-9){ best = cand; bestCost = c; }
+      if(c < 1e-9) break;
+    }
+    return shuffle(best).map(function(g){ return shuffle(g.map(function(i){ return keys[i]; })); });
+  }
+  // Never-together pairs that ended up in one group (only when it can't be helped).
+  function clashes(groups, apart){
+    var where = {};
+    groups.forEach(function(g, i){ g.forEach(function(k){ where[k] = i; }); });
+    return (apart || []).filter(function(pr){ return where[pr[0]] !== undefined && where[pr[0]] === where[pr[1]]; });
   }
 
   function makeGroups(){
@@ -549,7 +708,7 @@
     var before = JSON.stringify((p.groups || []).map(function(g){ return g.slice().sort(); }).sort());
     var next;
     for(var t = 0; t < 5; t++){
-      next = split(keys);
+      next = split(keys, p.tags, p.apart);
       if(JSON.stringify(next.map(function(g){ return g.slice().sort(); }).sort()) !== before) break;
     }
     p.groups = next;
@@ -670,8 +829,86 @@
       box.appendChild(groupCards(shownGroups));
       $("stamp").textContent = "Made " + madeText(p.made) + ". Saved in this browser until you reshuffle.";
     }
+    renderSecret(c);
     fitShow();
   }
+
+  /* ---------- teacher settings: tags and never-together pairs ---------- */
+  function renderSecret(c){
+    var p = cur(), byKey = {};
+    c.students.forEach(function(s){ byKey[s.key] = s; });
+
+    var list = $("tagList"), keepTop = list.scrollTop;
+    var keepFocus = list.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
+    list.textContent = "";
+    var counts = {};
+    c.students.forEach(function(s){
+      var li = node("li");
+      li.appendChild(node("span", "nm", shown(s)));
+      [""].concat(TAGS).forEach(function(t){
+        var b = node("button", "", t || "–");
+        b.type = "button";
+        b.setAttribute("aria-label", shown(s) + ": " + (t ? "tag " + t : "no tag"));
+        b.setAttribute("aria-pressed", (p.tags[s.key] || "") === t ? "true" : "false");
+        b.addEventListener("click", function(){
+          if(t) p.tags[s.key] = t; else delete p.tags[s.key];
+          persist(); render();
+        });
+        li.appendChild(b);
+      });
+      var t = p.tags[s.key];
+      if(t) counts[t] = (counts[t] || 0) + 1;
+      list.appendChild(li);
+    });
+    list.hidden = !c.students.length;
+    // A redraw must not jump the list back to the top or lose the keyboard's place.
+    list.scrollTop = keepTop;
+    if(keepFocus) Array.prototype.some.call(list.querySelectorAll("button"), function(b){
+      if(b.getAttribute("aria-label") === keepFocus){ b.focus({ preventScroll: true }); return true; }
+    });
+    var parts = TAGS.filter(function(t){ return counts[t]; }).map(function(t){ return t + ": " + counts[t]; });
+    $("tagSum").textContent = !c.students.length ? "Students show here once you paste a roster."
+      : parts.length ? parts.join(", ") + "." : "No tags yet.";
+    $("bClearTags").hidden = !parts.length;
+
+    // The two pickers keep their choice across a redraw.
+    ["apA", "apB"].forEach(function(id){
+      var sel = $(id), was = sel.value;
+      sel.textContent = "";
+      var o = node("option", "", "Choose…"); o.value = ""; sel.appendChild(o);
+      c.students.forEach(function(s){ var x = node("option", "", shown(s)); x.value = s.key; sel.appendChild(x); });
+      sel.value = byKey[was] ? was : "";
+    });
+
+    var pairs = $("apartList");
+    pairs.textContent = "";
+    p.apart.forEach(function(pr, i){
+      if(!byKey[pr[0]] || !byKey[pr[1]]) return; // not on this roster now; kept in case they come back
+      var li = node("li");
+      li.appendChild(node("span", "", shown(byKey[pr[0]]) + " and " + shown(byKey[pr[1]])));
+      var b = node("button", "quiet", "Remove");
+      b.type = "button";
+      b.addEventListener("click", function(){ p.apart.splice(i, 1); persist(); render(); });
+      li.appendChild(b);
+      pairs.appendChild(li);
+    });
+
+    // Only in this drawer: a pair the last shuffle could not keep apart.
+    var bad = c.groups ? clashes((p.groups || []).map(function(g){ return g.filter(function(k){ return byKey[k] && !c.absent[k]; }); }), p.apart) : [];
+    $("secretNote").textContent = bad.length
+      ? "These could not be kept apart with this many groups: " + bad.map(function(pr){ return shown(byKey[pr[0]]) + " and " + shown(byKey[pr[1]]); }).join("; ") + ". Try more groups."
+      : "";
+  }
+  $("bClearTags").addEventListener("click", function(){ cur().tags = {}; persist(); render(); });
+  $("bApart").addEventListener("click", function(){
+    var a = $("apA").value, b = $("apB").value, p = cur();
+    if(!a || !b || a === b){ $("secretNote").textContent = "Choose two different students."; return; }
+    var dup = p.apart.some(function(pr){ return (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a); });
+    if(!dup) p.apart.push([a, b]);
+    $("apA").value = ""; $("apB").value = "";
+    persist(); render();
+    $("secretNote").textContent = dup ? "That pair is already on the list." : "Saved. The next shuffle keeps them apart.";
+  });
 
   /* ---------- projector view ---------- */
   // Size the names so every group fits on one screen without scrolling.
@@ -986,7 +1223,7 @@
   showPeriod();
 
   // For tests: the parser and the splitter, without touching saved data.
-  window.__groupMaker = { readRoster: readRoster, plan: plan, split: split, setPlan: function(o){ for(var k in o) state[k] = o[k]; } };
+  window.__groupMaker = { readRoster: readRoster, plan: plan, split: split, clashes: clashes, setPlan: function(o){ for(var k in o) state[k] = o[k]; } };
 })();
 </script>
 </body>
