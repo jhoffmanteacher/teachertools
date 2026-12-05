@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   HANDOUT BUILDER: basic handouts for any teacher and any subject. The teacher
-  picks a handout type, downloads its blank Word template, and pastes a request
-  into Claude with that template attached. Claude fills the template and
+  picks a handout type, downloads its blank Word template, and pastes a prompt
+  into Claude with that template attached. Claude interviews the teacher one question at a time (each skippable), then Claude fills the template and
   returns a clean Word file (which also opens as a Google Doc), with an answer
   key, after checking its work against the template.
 
@@ -75,6 +75,8 @@
   button:hover{text-decoration:underline}
   button.done{background:var(--accent);color:var(--surface)}
   textarea{display:block;width:100%;min-height:15em;font:400 .95rem/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical;margin:0 0 10px}
+  .howto li{margin:0 0 8px}
+  .seeprompt summary{cursor:pointer;color:var(--accent);font-weight:700;margin:4px 0 8px}
   .status{min-height:1.4em;color:var(--muted);font-size:.93rem;margin:0}
 
   .previewcol{position:sticky;top:12px}
@@ -133,7 +135,7 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Handout Builder</h1>
-    <p class="intro">Get a clean, ready-to-print handout from Claude, for any subject. Pick a handout type and download its blank Word template. Then paste the request into Claude with the template attached. Claude fills it in, adds an answer key, and gives you back a Word file that also opens as a Google Doc.</p>
+    <p class="intro">Get a clean, ready-to-print handout from Claude, for any subject. Pick a handout type and download its blank Word template. Then paste the prompt into Claude with the template attached. Claude asks you a few quick questions, fills it in, adds an answer key, and gives you back a Word file that also opens as a Google Doc.</p>
   </header>
 
   <div class="layout">
@@ -143,48 +145,32 @@
         <div class="picks" id="picks" role="radiogroup" aria-labelledby="h1s"></div>
       </section>
 
-      <section class="step" aria-labelledby="h2s">
-        <div class="shead"><span class="num">2</span><h2 id="h2s">Your class</h2></div>
-        <div class="fields">
-          <label class="field">Subject
-            <input id="subject" type="text" autocomplete="off" placeholder="e.g., 8th grade science">
-          </label>
-          <label class="field">Topic
-            <input id="topic" type="text" autocomplete="off" placeholder="e.g., the water cycle">
-          </label>
-        </div>
-        <label class="field">Level
-          <small>Any words that fit: a grade, a reading level, or "new to English".</small>
-          <input id="level" type="text" autocomplete="off" placeholder="e.g., grade 7, or 610L–800L">
-        </label>
-        <label class="field">Anything else? (optional)
-          <small>How many questions, what to leave out, a text or video to use.</small>
-          <input id="extra" type="text" autocomplete="off" placeholder="e.g., 6 questions, based on today's video">
-        </label>
-      </section>
-
       <section class="step" aria-labelledby="h3s">
-        <div class="shead"><span class="num">3</span><h2 id="h3s">Download the blank template</h2></div>
+        <div class="shead"><span class="num">2</span><h2 id="h3s">Download the blank template</h2></div>
         <div class="btns">
           <button class="main" id="dlword" type="button">Download Word template</button>
           <button id="copydocs" type="button">Copy for Google Docs</button>
         </div>
-        <p class="note">Claude reads a Word file best, so attach the Word template in step 4. "Copy for Google Docs" is for filling it in yourself: open a new Google Doc (<a href="https://docs.new" target="_blank" rel="noopener">docs.new</a>) and paste. Keep the template to reuse it any time.</p>
+        <p class="note">Claude reads a Word file best, so attach the Word template in step 3. "Copy for Google Docs" is for filling it in yourself: open a new Google Doc (<a href="https://docs.new" target="_blank" rel="noopener">docs.new</a>) and paste. Keep the template to reuse it any time.</p>
         <p class="status" id="st3" role="status"></p>
       </section>
 
       <section class="step" aria-labelledby="h4s">
-        <div class="shead"><span class="num">4</span><h2 id="h4s">Ask Claude to fill it in</h2></div>
-        <textarea id="req" readonly aria-label="Request to paste into Claude"></textarea>
-        <div class="btns"><button class="main" id="copyreq" type="button">Copy request</button></div>
-        <ol>
-          <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and start a new chat (inside your class project, if you have one).</li>
-          <li>Attach the Word template from step 3 with the paperclip or <b>+</b> button.</li>
-          <li>Paste the request and send. If you have notes, a text or slides to use, attach or paste them too.</li>
-          <li>Download the Word file Claude makes. Print it, or keep it as is.</li>
-          <li>Want a Google Doc? Upload that Word file to Google Drive, then open it with Google Docs.</li>
+        <div class="shead"><span class="num">3</span><h2 id="h4s">Paste this prompt into Claude. Claude will interview you about the rest.</h2></div>
+        <ol class="howto">
+          <li><b>Copy the prompt</b> with the button below.</li>
+          <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat (inside your class project, if you have one).</li>
+          <li><b>Attach the template</b> you downloaded in step 2, with the paperclip or <b>+</b> button. Attach any notes, text or slides you want used, too.</li>
+          <li><b>Paste the prompt</b> and send.</li>
+          <li><b>Answer Claude's questions.</b> It asks one at a time: your subject, topic, students' level and a few details. Say "skip" to any of them.</li>
+          <li><b>Download the Word file</b> Claude makes. For a Google Doc, upload it to Google Drive and open it with Google Docs.</li>
         </ol>
+        <div class="btns"><button class="main" id="copyreq" type="button">Copy prompt</button></div>
         <p class="status" id="st4" role="status"></p>
+        <details class="seeprompt">
+          <summary>See the prompt</summary>
+          <textarea id="req" readonly aria-label="Prompt to paste into Claude"></textarea>
+        </details>
       </section>
     </main>
 
@@ -196,7 +182,7 @@
   </div>
 
   <footer>
-    <p>Nothing you type here is saved or sent anywhere. The page never calls Claude: it only writes the request for you to paste.</p>
+    <p>Nothing you type here is saved or sent anywhere. The page never calls Claude: it only writes the prompt for you to paste.</p>
   </footer>
 </div>
 <div id="docsclip" aria-hidden="true"></div>
@@ -245,6 +231,7 @@
         { t: "bul", items: ["[Directions for students: what to read, watch or use, and how to answer.]"] },
         { t: "qs", items: [q(1, "___ is ___ because ___."), q(2, "One example of ___ is ___."), q(3), q(4), q(5, "I think ___ because ___.")] }
       ]),
+      ask: "how many questions, and what they should cover",
       notes: [
         "Order the questions from quick recall to deeper thinking.",
         "Keep a sentence frame only where it helps students start an answer. Delete the frame line where it doesn't.",
@@ -269,8 +256,9 @@
         { t: "rate" },
         { t: "sum" }
       ]),
+      ask: "whether to write the parts myself or use notes or a text I give you, and which key terms to include",
       notes: [
-        "Write the parts as short paragraphs at the level I gave. Bold each key term the first time it appears.",
+        "Write the parts as short paragraphs at my students' level. Bold each key term the first time it appears.",
         "Keep the stop-and-think box after Part 1 and a check-in box after every part. If you add a part, copy a whole part with its check-in.",
         "End with the summary table exactly as it is."
       ] },
@@ -280,12 +268,14 @@
         { t: "org", big: "[Big idea]", det: "[Detail]" },
         { t: "qs", items: [{ q: "[One question that uses the organizer, e.g., How do the details support the big idea?]", f: [], lines: 3 }] }
       ]),
+      ask: "which shape fits: big idea and details, compare and contrast, a sequence, or cause and effect",
       notes: [
         "Label the boxes for the topic. If another shape fits better (compare and contrast, a sequence, or cause and effect), keep the boxes and change only their labels.",
         "Leave the boxes empty for students. Put example answers only in the answer key."
       ] },
     { id: "exit-ticket", name: "Exit ticket", blurb: "Two quick questions and a 1–4 self-rating, two to a page to cut apart.",
       blocks: [ticket(), { t: "cut" }, ticket()],
+      ask: "what students learned today that the questions should check",
       notes: [
         "Keep both tickets on one page, exactly the same, so the page can be cut in half.",
         "Write two short questions a student can answer in a minute or two: one to check understanding, one to apply it."
@@ -295,6 +285,7 @@
         { t: "bul", items: ["[Directions for students, e.g., For each term, write what it means in your own words, give an example, and draw a picture.]"] },
         { t: "vtab", rows: 6 }
       ]),
+      ask: "how many terms, and any terms I want included",
       notes: [
         "Fill in only the Term column, with the most useful terms for this topic. Leave the other columns empty for students.",
         "To change the number of terms, copy or delete whole rows."
@@ -311,6 +302,7 @@
         { t: "bul", items: ["[A sentence with a ____________.]", "[A sentence with a ____________.]", "[A sentence with a ____________.]"] },
         { t: "qs", items: [{ q: "Sum it up: [A question that asks for today's big idea in one sentence.]", f: [], lines: 2 }] }
       ]),
+      ask: "whether to use notes or slides I give you, how many blanks, and whether to include a word bank",
       notes: [
         "Each blank takes one key word or short phrase. Leave the rest of the sentence complete.",
         "Put every missing word in the word bank, in a mixed-up order. If I want no word bank, delete that box."
@@ -560,7 +552,7 @@
     a.download = fileName(cur);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    say("st3", "Downloaded “" + a.download + "”. Attach it to your Claude chat in step 4.");
+    say("st3", "Downloaded “" + a.download + "”. Attach it to your Claude chat in step 3.");
   }
 
   /* ── Google Docs copy (HTML with inline styles) ──────────────────────── */
@@ -648,28 +640,27 @@
   /* ── The request to paste into Claude ────────────────────────────────── */
 
   function request(){
-    var subject = $("subject").value.trim() || "[subject]";
-    var topic = $("topic").value.trim() || "[topic]";
-    var level = $("level").value.trim() || "[level]";
-    var extra = $("extra").value.trim();
     var lines = [
-      "I've attached a blank Word template for a " + cur.name.toLowerCase() + " handout. Use it to make a handout for my " + subject + " class about " + topic + ". My students' level: " + level + "."
-    ];
-    if(extra) lines.push("", "Also: " + extra);
-    lines.push(
+      "I've attached a blank Word template for a " + cur.name.toLowerCase() + " handout. Help me fill it in for my class.",
       "",
-      "How to fill the template:",
+      "First, interview me about the handout. Ask one question at a time and wait for my answer. Where it helps, give a few multiple-choice options. Always end with \"or Skip\", so I can leave that one to you. Ask about:",
+      "1. The subject and grade I teach",
+      "2. The topic",
+      "3. My students' level (a grade, a reading level, or anything else about them)",
+      "4. For this handout: " + cur.ask,
+      "5. Anything else you need to know",
+      "Ask no more than 6 questions in all. If I skip one, make a sensible choice and tell me what you chose.",
+      "",
+      "Then fill the template:",
       "- Keep the template's layout, boxes, tables, fonts and order exactly as they are. Replace only the [bracketed] placeholders. Add or remove a part, question or row only by copying or deleting a whole one, so the formatting matches."
-    );
+    ];
     cur.notes.forEach(function(n){ lines.push("- " + n); });
     lines.push(
       "- Write everything for my students' level. Keep directions to short sentences with plain words.",
-      "- Make sure every fact is correct for " + topic + ".",
+      "- Make sure every fact is correct.",
       "- Add an Answer Key on its own page at the end, with an answer or sample answer for every question, blank and box.",
       "",
       "Before you send it, check your file against the template: same layout, boxes, tables and order; no [brackets] left; room for students to write every answer; and an answer key entry for every item. Fix anything that doesn't match.",
-      "",
-      "If something important is unclear, ask me first, as multiple-choice questions, all at once. Otherwise go ahead.",
       "",
       "Give me the finished handout as a Word (.docx) file named with its title, so I can print it or open it in Google Docs."
     );
@@ -680,13 +671,13 @@
   function copyRequest(){
     var text = request(), btn = $("copyreq");
     function fallback(){
-      var ta = $("req"); ta.focus(); ta.select();
+      var ta = $("req"); ta.closest("details").open = true; ta.focus(); ta.select();
       var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
       done(ok);
     }
     function done(ok){
       flash(btn, ok);
-      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the text above and copy it.");
+      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the prompt below and copy it.");
     }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
     else fallback();
@@ -716,7 +707,6 @@
       cur = t; preview(); refreshRequest(); say("st3", ""); say("st4", "");
     });
   });
-  ["subject", "topic", "level", "extra"].forEach(function(id){ $(id).addEventListener("input", refreshRequest); });
   $("dlword").addEventListener("click", downloadWord);
   $("copydocs").addEventListener("click", copyDocs);
   $("copyreq").addEventListener("click", copyRequest);
