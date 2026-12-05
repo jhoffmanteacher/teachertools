@@ -267,7 +267,7 @@
         <h2 id="hRoster">Roster</h2>
         <div class="periodbar">
           <div>
-            <label class="f" for="periodSel">Saved periods</label>
+            <label class="f" for="periodSel">Class</label>
             <select id="periodSel"></select>
           </div>
           <button type="button" id="bNew">+ New</button>
@@ -275,8 +275,8 @@
         </div>
         <div class="fields" style="margin-top:12px">
           <div class="wide">
-            <label class="f" for="fPeriod">Period</label>
-            <input type="text" id="fPeriod" placeholder="For example 3" autocomplete="off">
+            <label class="f" for="fPeriod">Class name</label>
+            <input type="text" id="fPeriod" placeholder="Period 3" autocomplete="off">
           </div>
         </div>
         <label class="f" for="roster">Students, one per line</label>
@@ -285,7 +285,6 @@
         <div class="row">
           <button type="button" id="bUpload">Upload roster</button>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
-          <span class="hint">CSV, Excel, text or PDF</span>
         </div>
         <div id="posterBox" hidden>
           <label class="f" for="posterSel" style="margin-top:14px">Or copy a roster from the Phone Pocket Poster</label>
@@ -308,7 +307,7 @@
         <div class="inner">
           <p class="hint">Only for you. These never show on the groups, the projector or the printout, and this drawer closes each time the page opens.</p>
           <h3>Mix by tag</h3>
-          <p class="hint">Give students a tag to ensure heterogeneous groups. Tags are A, B or C, and you decide what each one means. Every shuffle spreads each tag evenly across the groups, and the groups still look random.</p>
+          <p class="hint">Tag students A, B or C. Each tag is spread across the groups.</p>
           <ul class="taglist" id="tagList" aria-label="Tags"></ul>
           <div class="row" style="justify-content:space-between">
             <span class="hint" id="tagSum"></span>
@@ -1094,11 +1093,12 @@
   }
   function periodName(p, i){
     var l = p.label.trim();
-    return l ? "Period " + l.replace(/^period\s*/i, "") : "Untitled " + (i + 1);
+    if(!l) return "Untitled " + (i + 1);
+    return /^\d+$/.test(l) ? "Period " + l : l;
   }
   function groupsTitle(){
     var l = cur().label.trim();
-    return l ? "Period " + l.replace(/^period\s*/i, "") + " groups" : "Groups";
+    return l ? periodName(cur(), state.cur) + " groups" : "Groups";
   }
   function madeText(iso){
     if(!iso) return "";
@@ -1200,7 +1200,7 @@
         box.appendChild(warn);
       }
       box.appendChild(groupCards(c.groups, true));
-      $("stamp").textContent = "Made " + madeText(p.made) + ". Drag a name to move it to another group (on a touch screen, press and hold first). Saved in this browser until you reshuffle.";
+      $("stamp").textContent = "Made " + madeText(p.made) + ". Drag a name to move it.";
     }
     renderSecret(c);
     fitShow();
@@ -1571,7 +1571,7 @@
         if(!d || d.app !== "group-maker") throw new Error("not ours");
         adopt(d.data);
         persist(); showSettings(); showPeriod();
-        $("fileStatus").textContent = "Opened " + f.name + ": " + state.periods.length + " period" + (state.periods.length === 1 ? "" : "s") + ".";
+        $("fileStatus").textContent = "Opened " + f.name + ": " + state.periods.length + " class" + (state.periods.length === 1 ? "" : "es") + ".";
       }catch(err){
         $("fileStatus").textContent = "That file isn't a saved Group Maker file. Nothing was changed.";
       }
@@ -1590,10 +1590,10 @@
       var t = p;
       if(i > 0 || !here){ t = blankPeriod(); state.periods.push(t); if(i === 0) state.cur = state.periods.length - 1; }
       t.text = Roster.tidy(g.students);
-      if(g.label) t.label = g.label;
+      if(g.label) t.label = "Period " + g.label;
     });
     persist(); showPeriod();
-    status(Roster.found(groups, fname, function(l){ return "Period " + l; }) + (multi ? " Pick one under Saved periods." : "") +
+    status(Roster.found(groups, fname, function(l){ return "Period " + l; }) + (multi ? " Pick one with the Class menu." : "") +
       " Check the names under Edit names and nicknames.");
   }
 
