@@ -71,7 +71,8 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   `teachertools:visitor:v1`) and `at` (server time). Never send typed text, names, rosters or a button's words.
   `tools/checks.mjs` check 9 holds `count.js` to that.
 - `usage-stats.html` is Jonathan's private page (not in `tools.js`; `PRIVATE_PAGES` in `checks.mjs`). It loads Firebase
-  only after the sign-in click; the database rules let only his verified `jhoffman@seq.org` account read.
+  when the page opens, only on github.io, so the numbers show if he is already signed in; anywhere else it loads only
+  after the sign-in click. The database rules let only his verified `jhoffman@seq.org` account read.
 - The rules are `tools/usage.rules`. GitHub does not publish them: after any change, tell Jonathan to paste the whole
   file in Firebase console → Firestore Database → Rules → Publish. Before that, run `tools/usage-rules-test.mjs`
   against the emulator (its header says how).

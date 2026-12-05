@@ -20,8 +20,10 @@
   account read them, so anyone else who opens this page sees only the
   sign-in button and a refusal.
 
-  Firebase (app, auth, firestore) is loaded only on this page, only after the
-  sign-in button is pressed. The project's settings are TT_FIREBASE in count.js.
+  Firebase (app, auth, firestore) is loaded only on this page. On github.io it
+  loads when the page opens, so the numbers show at once if Jonathan is already
+  signed in; anywhere else it loads only after the sign-in button is pressed.
+  The project's settings are TT_FIREBASE in count.js.
   Record values are shown with textContent only.
 -->
 <style>
