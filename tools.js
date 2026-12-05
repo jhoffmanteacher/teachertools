@@ -98,7 +98,7 @@ const TEACHER_TOOLS = [
     file:  'nonfiction-article-handouts.html',
     category: 'handouts',
     name:  'Structured Reading Handouts',
-    blurb: 'Use for building non-fiction readings and informative articles',
+    blurb: 'Four ready reading formats. Download a blank Word template and the request that has Claude fill it.',
     mark:  'NA'
   },
   {
@@ -121,7 +121,7 @@ const TEACHER_TOOLS = [
     file:  'sentence-starters.html',
     category: 'ai',
     name:  'Starting with Claude Sentence Frames',
-    blurb: 'Individual sentence frames for Education App building to use with Claude',
+    blurb: 'Copy-ready requests with blanks to fill, for building an app with Claude.',
     mark:  'SS'
   },
   {
