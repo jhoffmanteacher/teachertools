@@ -40,22 +40,22 @@
   @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--mark:#5b4a0c;--mark-ink:#ffeaa6;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b}}
   @media (prefers-color-scheme:dark){.paperwrap{background:#0b0f14!important}}
   *{box-sizing:border-box}
-  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 6px}
-  a.home{display:inline-block;margin-bottom:10px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home{display:inline-block;margin-bottom:10px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
-  .intro{margin:0 0 10px;font-size:18px;color:var(--ink);max-width:78ch}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
+  .intro{margin:0 0 10px;font-size:20px;color:var(--ink);max-width:78ch}
 
   .layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start;margin:18px 0}
   .step{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin:0 0 14px}
   .shead{display:flex;align-items:center;gap:12px;margin:0 0 10px}
-  .num{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.1rem/1 var(--font-display)}
-  .shead h2{font:700 1.35rem/1.15 var(--font-display);margin:0}
+  .num{flex:none;display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 19px/1 var(--font-display)}
+  .shead h2{font:700 1.5rem/1.15 var(--font-display);margin:0}
   .step p{margin:0 0 10px}
   .step ol{margin:0 0 6px;padding-left:1.4em}
   .step li{margin:0 0 6px}
@@ -76,7 +76,7 @@
 
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
   /* Buttons: primary (.main) = filled accent; secondary = card color with a visible border. */
-  button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
   button:hover{border-color:var(--accent)}
   button.main,button.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   button.main:hover,button.done:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -87,7 +87,7 @@
   .status:empty{min-height:0}
 
   .previewcol{position:sticky;top:12px}
-  .previewcol h2{font:700 1.35rem/1.15 var(--font-display);margin:0 0 4px}
+  .previewcol h2{font:700 1.5rem/1.15 var(--font-display);margin:0 0 4px}
   .previewcol .note{margin:0 0 10px}
   .paperwrap{max-height:calc(100vh - 110px);overflow:auto;border:1px solid var(--line);border-radius:6px;background:#cfd6de;padding:16px}
   /* The paper is always light, like the printed page. */
@@ -133,7 +133,7 @@
   @media (max-width:1000px){ .layout{grid-template-columns:1fr} .previewcol{position:static} .paperwrap{max-height:none} }
   @media print{ .paperwrap{max-height:none;overflow:visible} }
   @media (max-width:520px){
-    h1{font-size:30px}
+    h1{font-size:34px}
     .wrap{padding-left:14px;padding-right:14px}
     .step{padding:14px}
     .paperwrap{padding:8px}

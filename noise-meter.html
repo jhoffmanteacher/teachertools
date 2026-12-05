@@ -45,26 +45,26 @@
   @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--btn-line:#6b7a8b;--on-accent:#11161c;--accent:#86b4ff;--warn:#ffab94;--warn-bg:#3a211b;
     --green:#3fbf73;--yellow:#f2c230;--red:#ff6a4d;--off:#5d6b7a}}
   *{box-sizing:border-box}
-  body{margin:0;font:17px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  body{margin:0;font:19px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 8px}
-  a.home{display:inline-block;margin-bottom:6px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home{display:inline-block;margin-bottom:6px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
-  .intro{margin:0 0 6px;font-size:18px;color:var(--ink);max-width:75ch}
-  .local{margin:0;color:var(--muted);font-size:17px;display:flex;gap:6px;align-items:flex-start}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
+  .intro{margin:0 0 6px;font-size:20px;color:var(--ink);max-width:75ch}
+  .local{margin:0;color:var(--muted);font-size:19px;display:flex;gap:6px;align-items:flex-start}
   .local svg{flex:none;width:18px;height:18px;margin-top:2px}
 
   .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start;margin-top:16px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 16px}
-  .card h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 10px}
+  .card h2{font:700 1.45rem/1.2 var(--font-display);margin:0 0 10px}
   .card p{margin:0 0 10px}
-  .hint{color:var(--muted);font-size:17px}
+  .hint{color:var(--muted);font-size:19px}
 
-  button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border:1px solid var(--btn-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--btn-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
   button:hover{border-color:var(--accent)}
   button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   button.primary:hover{filter:brightness(.9)}
@@ -92,7 +92,7 @@
   .barwrap{width:100%;max-width:900px}
   /* The "yellow line" / "red line" labels sit above the bar (never on the colored fill).
      placeLabels() puts them side by side, or on two rows when they would touch. */
-  .marks{position:relative;height:calc(1.3em + 6px);font-size:15px;font-weight:700;line-height:1.3;color:var(--muted)}
+  .marks{position:relative;height:calc(1.3em + 6px);font-size:17px;font-weight:700;line-height:1.3;color:var(--muted)}
   .marks.two{height:calc(2.6em + 10px)}
   .marks span{position:absolute;top:0;white-space:nowrap}
   .bar{position:relative;width:100%;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
@@ -107,10 +107,10 @@
 
   /* ── settings ── */
   .set{margin:0 0 16px}
-  .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:17px;margin:0 0 4px}
+  .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:19px;margin:0 0 4px}
   .set label output{font-weight:400;color:var(--muted)}
   input[type=range]{width:100%;accent-color:var(--accent);margin:0}
-  .ends{display:flex;justify-content:space-between;font-size:17px;color:var(--muted)}
+  .ends{display:flex;justify-content:space-between;font-size:19px;color:var(--muted)}
 
   /* ── full screen ── */
   body.full{overflow:hidden}
@@ -129,7 +129,7 @@
   }
   @media (max-width:520px){
     .wrap{padding:0 14px 30px}
-    h1{font-size:30px}
+    h1{font-size:34px}
     .card{padding:14px}
     .meter{padding:20px 14px}
   }

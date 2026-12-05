@@ -27,20 +27,20 @@
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
   @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b}}
   *{box-sizing:border-box}
-  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 6px}
-  a.home{display:inline-block;margin-bottom:10px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home{display:inline-block;margin-bottom:10px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
-  .intro{margin:0 0 10px;font-size:18px;color:var(--ink);max-width:72ch}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
+  .intro{margin:0 0 10px;font-size:20px;color:var(--ink);max-width:72ch}
 
   .layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;align-items:start;margin:18px 0}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin:0 0 14px}
-  .card h2{font:700 1.35rem/1.2 var(--font-display);margin:0 0 10px}
+  .card h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 10px}
   .card p{margin:0 0 10px}
   .card ul{margin:0 0 10px;padding-left:1.3em}
   .card li{margin:0 0 6px}
@@ -51,7 +51,7 @@
 
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
   /* Buttons: primary = filled accent (the copy button); secondary = card color with a visible border. */
-  button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
   button:hover{border-color:var(--accent)}
   button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -68,8 +68,8 @@
 
   @media (max-width:1000px){ .layout{grid-template-columns:1fr} }
   @media (max-width:520px){
-    body{font-size:17px}
-    h1{font-size:30px}
+    body{font-size:19px}
+    h1{font-size:34px}
     .wrap{padding-left:14px;padding-right:14px}
     .card{padding:14px}
   }

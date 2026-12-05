@@ -69,7 +69,7 @@
   html,body{margin:0;padding:0}
   body{
     background:var(--bg);color:var(--ink);
-    font-family:var(--font-ui);font-size:17px;line-height:1.5;
+    font-family:var(--font-ui);font-size:19px;line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:1600px;margin:0 auto;padding:22px 28px 56px}
@@ -77,19 +77,19 @@
   /* ---------- header ---------- */
   header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
     padding-bottom:14px;margin-bottom:16px}
-  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:17px}
+  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:19px}
   a.home:hover{text-decoration:underline}
   a.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:40px;margin:0;line-height:1.1}
-  .titleblock p{margin:6px 0 0;color:var(--ink);font-size:18px}
-  .idfields{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:44px;margin:0;line-height:1.1}
+  .titleblock p{margin:6px 0 0;color:var(--ink);font-size:20px}
+  .idfields{max-width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   input.field,select,textarea,input[type=number]{
     background:var(--field);border:1px solid var(--edge);color:var(--ink);
-    font-family:var(--font-ui);font-size:17px;padding:8px 10px;border-radius:6px;
+    font-family:var(--font-ui);font-size:19px;padding:8px 10px;border-radius:6px;
   }
   input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
   input.field:focus,select:focus,textarea:focus,input[type=number]:focus{border-color:var(--accent)}
-  input.field{min-width:140px}
+  input.field{min-width:140px;max-width:100%}
   input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,
   [tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
@@ -98,12 +98,12 @@
     box-shadow:0 1px 2px rgba(16,24,32,.05)}
   .panel h2{font-family:var(--font-head);font-size:19px;font-weight:700;margin:0 0 10px}
   .cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.15fr);gap:18px;align-items:start}
-  textarea{width:100%;min-height:118px;resize:vertical;line-height:1.5;font-size:17px}
-  .hint{color:var(--muted);font-size:17px;margin:8px 0 0}
+  textarea{width:100%;min-height:118px;resize:vertical;line-height:1.5;font-size:19px}
+  .hint{color:var(--muted);font-size:19px;margin:8px 0 0}
   .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
   /* One button set (look spec D3): primary = filled accent, secondary = card with a gray edge. */
   button{
-    font-family:var(--font-ui);font-size:17px;font-weight:700;line-height:1.2;cursor:pointer;
+    font-family:var(--font-ui);font-size:19px;font-weight:700;line-height:1.2;cursor:pointer;
     background:var(--card);color:var(--ink);border:1px solid var(--edge);min-height:40px;
     padding:8px 16px;border-radius:6px;transition:background .12s ease,border-color .12s ease;
   }
@@ -116,24 +116,24 @@
   button:disabled:hover{border-color:var(--edge)}
   .toggles{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:14px;
     padding-top:14px;border-top:1px solid var(--line)}
-  label.ctl{display:flex;align-items:center;gap:7px;font-size:17px;color:var(--muted)}
-  label.ctl select{font-size:17px;padding:6px 8px;min-width:0;max-width:100%}
+  label.ctl{display:flex;align-items:center;gap:7px;font-size:19px;color:var(--muted)}
+  label.ctl select{font-size:19px;padding:6px 8px;min-width:0;max-width:100%}
   label.ctl{max-width:100%}
   input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
-  .count{font-size:17px;color:var(--muted);font-weight:400}
+  .count{font-size:19px;color:var(--muted);font-weight:400}
   .count b{color:var(--accent)}
 
   /* ---------- roster bench ---------- */
   .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:4px}
-  .chip{font-family:var(--font-name);font-size:17px;font-weight:700;background:var(--field);
+  .chip{font-family:var(--font-name);font-size:19px;font-weight:700;background:var(--field);
     border:1px solid var(--edge);border-radius:6px;padding:5px 10px;min-height:36px}
   .chip:hover{border-color:var(--accent)}
   .chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .empty-note{color:var(--muted);font-size:17px;font-style:italic}
+  .empty-note{color:var(--muted);font-size:19px;font-style:italic}
 
   /* ---------- arrange toolbar ---------- */
   .arrange h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-  .arrange .group-label{font-size:17px;color:var(--muted);font-weight:700;margin-right:2px}
+  .arrange .group-label{font-size:19px;color:var(--muted);font-weight:700;margin-right:2px}
   .selbar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
     gap:8px;align-items:center;min-height:44px}
   .selbar .what{font-weight:700;margin-right:4px}
@@ -145,7 +145,7 @@
     padding:22px 26px 20px;max-width:1440px;margin:0 auto;box-shadow:0 1px 2px rgba(16,24,32,.05)}
   .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
   .chart-head .who{font-family:var(--font-head);font-weight:700;font-size:30px;line-height:1.05}
-  .chart-head .when{font-size:15px;color:var(--muted)}
+  .chart-head .when{font-size:17px;color:var(--muted)}
 
   .room-fit{width:100%;overflow-x:auto;overflow-y:hidden;position:relative}
   .room-fit::after{content:"";display:block;width:var(--room-w,100%);height:1px}
@@ -187,7 +187,7 @@
   .shape{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px;
     font-weight:700;font-size:15px;text-align:center;line-height:1.1;padding:2px 6px;user-select:none}
   .shape span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
-  .shape.board{background:var(--board);color:var(--board-ink);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+  .shape.board{background:var(--board);color:var(--board-ink);letter-spacing:.06em;text-transform:uppercase;font-size:16px}
   .shape.desk{background:var(--desk);border:1.5px solid var(--desk-line)}
   .shape.door{background:var(--door);border:1.5px solid var(--door-line);border-radius:2px}
   .shape.picked{overflow:visible}
@@ -203,7 +203,7 @@
   .delseat:hover{background:var(--warn);color:var(--card)}
 
   .overflow{margin-top:10px;font-family:var(--font-name);font-size:19px;color:var(--warn)}
-  .overflow b{font-size:14px;color:var(--muted);display:block;margin-bottom:3px}
+  .overflow b{font-size:17px;color:var(--muted);display:block;margin-bottom:3px}
 
   /* ---------- layout picker ---------- */
   .picker{padding:26px 10px 30px;text-align:center}
@@ -213,10 +213,10 @@
   .picker input[type=number]{width:90px;font-size:18px}
   .layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-width:980px;margin:0 auto}
   .layouts button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;
-    background:var(--field);border:1.5px solid var(--edge);border-radius:6px;font-size:17px}
+    background:var(--field);border:1.5px solid var(--edge);border-radius:6px;font-size:19px}
   .layouts button:hover{border-color:var(--accent)}
   .layouts svg{width:110px;height:70px}
-  .layouts small{font-weight:400;color:var(--muted);font-size:15px}
+  .layouts small{font-weight:400;color:var(--muted);font-size:17px}
 
   /* D6: at 1200px and wider the controls sit in a left column and the chart
      stays beside them (sticky), so the whole room is on screen while you work.
@@ -236,9 +236,9 @@
   @media (max-width:820px){
     .cols{grid-template-columns:1fr}
     .chart{padding:14px}
-    .titleblock h1{font-size:30px}
+    .titleblock h1{font-size:34px}
   }
-  @media (max-width:520px){ .wrap{padding:18px 14px 40px} }
+  @media (max-width:520px){ .wrap{padding:18px 14px 40px} label.ctl{flex-wrap:wrap;gap:4px 7px} label.ctl select{flex:1 1 100%;width:100%} }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
   /* ---------- print ---------- */
@@ -265,9 +265,9 @@
   details.names>.hint{margin:10px 14px 0}
   .nmlist{padding:8px 14px 12px;max-height:560px;overflow-y:auto}
   .nmrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;margin:0 0 6px}
-  .nmhead{font-size:17px;font-weight:700;color:var(--muted);margin:0 0 2px}
-  .nmrow input{min-width:0;width:100%;font-size:17px;padding:6px 8px}
-  .nmrow .nmrm{padding:6px 10px;font-size:17px;min-width:40px}
+  .nmhead{font-size:19px;font-weight:700;color:var(--muted);margin:0 0 2px}
+  .nmrow input{min-width:0;width:100%;font-size:19px;padding:6px 8px}
+  .nmrow .nmrm{padding:6px 10px;font-size:19px;min-width:40px}
   @media (max-width:520px){
     .nmrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 0 8px;border-bottom:1px solid var(--line)}
     .nmhead{display:none}

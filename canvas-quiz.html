@@ -36,16 +36,16 @@
   @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;--accent-soft:#1f2f48;
     --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022}}
   *{box-sizing:border-box}
-  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 6px}
-  a.home{display:inline-block;margin-bottom:10px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home{display:inline-block;margin-bottom:10px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
-  .intro{margin:0 0 18px;font-size:18px;color:var(--ink);max-width:70ch}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+  .intro{margin:0 0 18px;font-size:20px;color:var(--ink);max-width:70ch}
 
   /* One sequence of steps: a circled number, then the step. One level of cards. */
   .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
@@ -56,8 +56,8 @@
   .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
   .step.later > div:last-child{opacity:.6}
   .step.now{border-color:var(--accent)}
-  .step h2{font:700 1.3rem/1.3 var(--font-display);margin:4px 0 8px}
-  .step h3{font:700 1.1rem/1.3 var(--font-display);margin:0 0 6px}
+  .step h2{font:700 1.45rem/1.3 var(--font-display);margin:4px 0 8px}
+  .step h3{font:700 1.22rem/1.3 var(--font-display);margin:0 0 6px}
   .step p,.step ul{margin:0 0 10px;max-width:70ch}
   .step > div > :last-child{margin-bottom:0}
   .step ul{padding-left:1.2em}
@@ -73,7 +73,7 @@
 
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
   /* Buttons: primary (.main) = filled accent; secondary = card color with a visible border. */
-  button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
   button:hover{border-color:var(--accent)}
   button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
@@ -100,7 +100,7 @@
   .sum ul{margin:6px 0 0;padding-left:1.2em;font-weight:400}
   #preview{max-height:44em;overflow:auto}
   @media print{ #preview{max-height:none;overflow:visible} }
-  .qtitle{font:700 1.25rem/1.2 var(--font-display);margin:0 0 4px}
+  .qtitle{font:700 1.4rem/1.2 var(--font-display);margin:0 0 4px}
   .qinstr{color:var(--muted);margin:0 0 12px}
   .q{border-top:1px solid var(--line);padding:10px 0 8px}
   .q.has-err{border-top:3px solid var(--bad)}
@@ -124,7 +124,7 @@
   @media (max-width:620px){ .pick{grid-template-columns:1fr} }
   @media (max-width:520px){
     .num{line-height:26px}
-    h1{font-size:30px}
+    h1{font-size:34px}
     .wrap{padding-left:14px;padding-right:14px}
     .step{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px}
     .num{width:30px;height:30px;font-size:16px}
