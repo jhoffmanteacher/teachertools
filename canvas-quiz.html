@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas Quiz Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  CANVAS QUIZ MAKER: a quiz the teacher already has, or a new one Claude
+  writes with them, becomes a file Canvas imports (QTI 1.2 in a .zip).
+
+  1. The teacher copies one of two requests (CONVERT or WRITE) into Claude.
+     Both end with FORMAT, the plain-text quiz format this page reads.
+  2. They paste Claude's answer back here. parse() reads it, the preview shows
+     every question with any problem flagged.
+  3. Download builds the .zip in the browser (stored zip, no compression, the
+     same writer as the handout pages' .docx): imsmanifest.xml, the QTI 1.2
+     assessment and Canvas's assessment_meta.xml, laid out the way Canvas's own
+     quiz export and text2qti lay them out.
+
+  One self-contained page: no library, no build step, no call to any outside
+  service except the Google Fonts link above. The page never calls Claude. The
+  pasted quiz text is kept only in this browser (teachertools:canvas-quiz:v1)
+  so a reload doesn't lose it; Clear removes it.
+
+  window.__canvasQuiz exposes parse() and the file builder for tests only.
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
+    --ok:#17633d;--bad:#b42318;--bad-soft:#fdecea;--ok-soft:#e7f4ec;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;
+    --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{padding:22px 0 6px}
+  a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
+  .intro{margin:0 0 10px;font-size:1.1rem;max-width:80ch}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin:0 0 18px}
+  .card > h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
+  .card h3{font:700 1.2rem/1.25 var(--font-display);margin:0 0 8px}
+  .card p{margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .path{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:var(--bg)}
+  ol.howto{margin:0 0 14px;padding-left:1.5em}
+  ol.howto li{margin:0 0 8px;padding-left:.2em}
+  ol.howto li::marker{font-weight:700;color:var(--accent)}
+  .note{color:var(--muted);font-size:.95rem}
+
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+  button{font:700 1rem/1.2 var(--font-body);padding:10px 18px;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:var(--surface);cursor:pointer}
+  button:hover{text-decoration:underline}
+  button.quiet{background:transparent;color:var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
+  .status{min-height:1.4em;color:var(--muted);font-size:.95rem;margin:0 0 6px}
+  details summary{cursor:pointer;color:var(--accent);font-weight:700;margin:4px 0 8px}
+  textarea{display:block;width:100%;font:400 .95rem/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);resize:vertical}
+  textarea.req{min-height:20em;background:var(--surface)}
+  #paste{min-height:30em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;background:var(--bg)}
+  label.big{display:block;font-weight:700;margin:0 0 6px}
+
+  .sum{padding:10px 14px;border-radius:5px;margin:0 0 12px;font-weight:700}
+  .sum.ok{background:var(--ok-soft);color:var(--ok)}
+  .sum.bad{background:var(--bad-soft);color:var(--bad)}
+  .sum.none{background:var(--bg);color:var(--muted);font-weight:400}
+  .sum ul{margin:6px 0 0;padding-left:1.2em;font-weight:400}
+  #preview{max-height:44em;overflow:auto}
+  .qtitle{font:700 1.25rem/1.2 var(--font-display);margin:0 0 4px}
+  .qinstr{color:var(--muted);margin:0 0 12px}
+  .q{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 10px}
+  .q.has-err{border-color:var(--bad)}
+  .qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 4px;color:var(--muted);font-size:.95rem}
+  .qhead b{color:var(--ink)}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:.85rem}
+  .qtext p{margin:0 0 6px}
+  .q ul{list-style:none;margin:4px 0 0;padding:0}
+  .q li{margin:0 0 3px;padding-left:1.6em;position:relative}
+  .q li::before{content:"\25CB";position:absolute;left:.2em;color:var(--muted)}
+  .q li.right{color:var(--ok);font-weight:700}
+  .q li.right::before{content:"\2713";color:var(--ok)}
+  .q .err{color:var(--bad);font-weight:700;margin:6px 0 0}
+  .q .err::before{content:"\26A0  "}
+
+  ol.canvas{margin:0 0 12px;padding-left:1.5em}
+  ol.canvas li{margin:0 0 8px}
+  ol.canvas li::marker{font-weight:700;color:var(--accent)}
+  .fmt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:0}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:1000px){ .two{grid-template-columns:1fr} }
+  @media (max-width:520px){
+    .wrap{padding-left:14px;padding-right:14px}
+    .card{padding:14px}
+    .path{padding:12px}
+    #paste{min-height:18em}
+  }
+</style>
+<script src="count.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Canvas Quiz Maker</h1>
+    <p class="intro">Skip typing a quiz into Canvas one question at a time. Claude turns your quiz into a short text list, you paste it here, and you get a file that Canvas imports in one step. It handles multiple choice, multiple answers, true/false, matching, fill in the blank and essay questions, with points.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="s1">
+      <h2 id="s1">1. Get the quiz from Claude</h2>
+      <p class="sub">Pick one. Both end the same way: Claude gives you the quiz as a block of text.</p>
+      <div class="two">
+        <div class="path">
+          <h3>Turn a quiz you have into a Canvas quiz</h3>
+          <ol class="howto">
+            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
+            <li><b>Attach your quiz</b> with the paperclip or <b>+</b> button: a Word file, PDF, or a photo of a printed quiz. For a Google Doc, choose File, then Download, then Microsoft Word (.docx). Add the answer key if it's separate. Use a blank copy with no student work on it.</li>
+            <li><b>Copy the request</b> below, paste it into the chat and send.</li>
+            <li>Claude copies every question <b>exactly as written</b>. Copy its answer and paste it in step 2.</li>
+          </ol>
+          <div class="btns"><button id="copyConvert" type="button">Click here to copy the request to paste into Claude</button></div>
+          <p class="status" id="stConvert" role="status"></p>
+          <details>
+            <summary>See the request</summary>
+            <textarea class="req" id="reqConvert" readonly aria-label="Request for turning a quiz you have into a Canvas quiz"></textarea>
+          </details>
+        </div>
+        <div class="path">
+          <h3>Write a new quiz with Claude</h3>
+          <ol class="howto">
+            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat (inside your class project, if you have one).</li>
+            <li><b>Copy the request</b> below, paste it into the chat and send. Attach a reading, notes or slides if you want the quiz built on them.</li>
+            <li><b>Answer Claude's questions.</b> It asks one at a time: topic, level, how many questions and what kinds. Say "skip" to any of them.</li>
+            <li>Copy Claude's quiz and paste it in step 2.</li>
+          </ol>
+          <div class="btns"><button id="copyWrite" type="button">Click here to copy the request to paste into Claude</button></div>
+          <p class="status" id="stWrite" role="status"></p>
+          <details>
+            <summary>See the request</summary>
+            <textarea class="req" id="reqWrite" readonly aria-label="Request for writing a new quiz with Claude"></textarea>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2">2. Paste Claude's quiz and check it</h2>
+      <p class="sub">Claude puts the quiz in a gray box with a <b>Copy</b> button. Press it, then paste here. The preview shows each question with the right answers checked.</p>
+      <div class="two">
+        <div>
+          <label class="big" for="paste">Paste Claude's quiz here</label>
+          <textarea id="paste" spellcheck="false" placeholder="Title: ...&#10;&#10;1. [multiple choice, 1 point]&#10;Question...&#10;a) ...&#10;*b) ..."></textarea>
+          <div class="btns" style="margin-top:10px">
+            <button id="sample" type="button" class="quiet">Try a sample quiz</button>
+            <button id="clear" type="button" class="quiet">Clear</button>
+          </div>
+          <details>
+            <summary>How the quiz text works</summary>
+            <p class="note">You can fix a mistake right in the box. Put the type and points in square brackets on each number line, and a * in front of every right answer.</p>
+            <pre class="fmt" id="fmtShow"></pre>
+          </details>
+        </div>
+        <div>
+          <p class="big" style="font-weight:700;margin:0 0 6px">Preview</p>
+          <div id="summary" class="sum none" role="status">Paste a quiz to see it here.</div>
+          <div id="preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s3">
+      <h2 id="s3">3. Download it and import it into Canvas</h2>
+      <div class="btns"><button id="download" type="button" disabled>Download the Canvas quiz file (.zip)</button></div>
+      <p class="status" id="stDl" role="status"></p>
+      <div class="two">
+        <div>
+          <h3>In Canvas</h3>
+          <ol class="canvas">
+            <li>Open your course and click <b>Settings</b> at the bottom of the course menu.</li>
+            <li>On the right side, click <b>Import Course Content</b>.</li>
+            <li>For <b>Content Type</b>, choose <b>QTI .zip file</b>.</li>
+            <li>Click <b>Choose File</b> and pick the .zip you just downloaded. Don't unzip it.</li>
+            <li>Leave <b>All content</b> selected. If you see <b>Import existing quizzes as New Quizzes</b>, see the note on the right.</li>
+            <li>Click <b>Import</b>. Wait until <b>Current Jobs</b> says <b>Completed</b>. A small quiz takes under a minute.</li>
+            <li>Click <b>Quizzes</b> in the course menu. Your quiz is there, <b>unpublished</b>. Open it, check the questions, set the due date, then <b>Publish</b>.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Classic Quizzes or New Quizzes?</h3>
+          <p>Canvas has two quiz tools. Which one you get depends on your school's settings:</p>
+          <ul>
+            <li>If the import page shows a box that says <b>Import existing quizzes as New Quizzes</b>, check it to get a New Quiz, or leave it unchecked to get a Classic Quiz.</li>
+            <li>If there's no box, the quiz comes in the way your school has Canvas set up, usually as a Classic Quiz.</li>
+          </ul>
+          <p class="note">Either way, check every question once in Canvas before you publish. Pictures, charts and maps don't come through: Claude marks where each one goes, and you add it in Canvas.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Nothing here is sent anywhere. The page never calls Claude, and your pasted quiz stays in this browser until you press Clear.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "teachertools:canvas-quiz:v1";
+
+  /* ── The two requests (Jonathan approves their wording) ─────────────── */
+
+  var FORMAT = [
+    "Give me the quiz in exactly this plain-text format, inside one code block, so I can paste it into my quiz tool:",
+    "",
+    "Title: <quiz title>",
+    "Instructions: <one or two lines for students; leave this line out if there are none>",
+    "",
+    "1. [multiple choice, 1 point]",
+    "<question>",
+    "a) <choice>",
+    "*b) <correct choice>",
+    "c) <choice>",
+    "d) <choice>",
+    "",
+    "2. [multiple answers, 2 points]",
+    "<question>",
+    "*a) <correct choice>",
+    "b) <choice>",
+    "*c) <correct choice>",
+    "",
+    "3. [true/false, 1 point]",
+    "<statement>",
+    "Answer: True",
+    "",
+    "4. [matching, 3 points]",
+    "<directions>",
+    "<item> = <its match>",
+    "<item> = <its match>",
+    "<item> = <its match>",
+    "Extra: <a wrong match to choose from (optional)>",
+    "",
+    "5. [fill in the blank, 1 point]",
+    "<sentence with ____ where the blank goes>",
+    "Answer: <correct answer>",
+    "Answer: <another answer I'd accept (optional)>",
+    "",
+    "6. [essay, 5 points]",
+    "<question or writing prompt>",
+    "",
+    "Rules for the format:",
+    "- Number the questions 1, 2, 3 in order. Put the type and the points in square brackets on the number line.",
+    "- The only types are: multiple choice, multiple answers, true/false, matching, fill in the blank, essay.",
+    "- Put * at the very start of the line for every correct choice. Multiple choice has exactly one; multiple answers has one or more.",
+    "- Fill in the blank has one blank, written ____. Canvas only accepts an exact match, so list every answer I'd accept, each on its own Answer: line.",
+    "- Use essay for every question students answer in their own words, short or long. I grade those myself.",
+    "- Plain text only: no bold, no tables, no HTML. If a question needs a picture, chart or map, write [Add picture in Canvas: what it shows] where it goes."
+  ].join("\n");
+
+  var CONVERT = [
+    "I've attached a quiz I already use. Turn it into a quiz I can import into Canvas.",
+    "",
+    "Copy it exactly as written:",
+    "- Keep every question, choice and answer word for word, in the same order. Don't reword, fix, add or drop anything.",
+    "- Keep the points from my quiz. If it shows none, give each question 1 point.",
+    "- Pick the type that fits each question. Lettered choices with one right answer are multiple choice; with more than one, multiple answers. Short-answer and open-ended questions are essay.",
+    "- Use my answer key if I attached one or the answers are marked on the quiz. If there's no key, work out the answers yourself.",
+    "",
+    FORMAT,
+    "",
+    "After the code block, list anything I should check: answers you worked out yourself, questions where you weren't sure of the type, and any typo you left as it was. If there's nothing to check, say so in one line."
+  ].join("\n");
+
+  var WRITE = [
+    "Help me write a new quiz to import into Canvas.",
+    "",
+    "Interview me first. Ask one question at a time and wait for my answer. Where it helps, give a few multiple-choice options. Always end with \"or Skip\", so I can leave that one to you. Ask about:",
+    "1. The topic, and whether I have a reading, notes or slides to paste or attach for you to use",
+    "2. My students' grade and reading level",
+    "3. How many questions, and which kinds (multiple choice, multiple answers, true/false, matching, fill in the blank, essay)",
+    "4. How many points each question is worth",
+    "5. Anything else you need to know",
+    "Ask no more than 6 questions in all. If I skip one, make a sensible choice and tell me what you chose.",
+    "",
+    "Then write the quiz:",
+    "- Make sure every fact and every answer is correct. If I gave you a text, every question must be answerable from it.",
+    "- Use short, plain wording at my students' level.",
+    "- Give multiple choice one clearly correct answer and wrong choices that are believable but clearly wrong. Vary which letter is correct.",
+    "",
+    FORMAT,
+    "",
+    "Before you send it, check that every question has its type and points, every correct choice has a *, and every fill in the blank has an Answer: line."
+  ].join("\n");
+
+  var SAMPLE = [
+    "Title: Water Cycle Check",
+    "Instructions: Answer every question. You have 20 minutes.",
+    "",
+    "1. [multiple choice, 1 point]",
+    "What makes water evaporate from a lake?",
+    "a) Wind only",
+    "*b) Heat from the sun",
+    "c) Fish swimming",
+    "d) The moon",
+    "",
+    "2. [multiple answers, 2 points]",
+    "Which of these are forms of precipitation? Choose all that apply.",
+    "*a) Rain",
+    "*b) Snow",
+    "c) Fog",
+    "*d) Hail",
+    "",
+    "3. [true/false, 1 point]",
+    "Clouds are made of tiny drops of water or ice.",
+    "Answer: True",
+    "",
+    "4. [matching, 3 points]",
+    "Match each word to what it means.",
+    "Evaporation = Liquid water turns into a gas",
+    "Condensation = Water vapor turns into liquid drops",
+    "Runoff = Water flows over land into rivers and lakes",
+    "Extra: Water freezes into ice",
+    "",
+    "5. [fill in the blank, 1 point]",
+    "Water that soaks into the ground and is stored there is called ____ water.",
+    "Answer: ground",
+    "Answer: underground",
+    "",
+    "6. [essay, 4 points]",
+    "Explain how one drop of water could travel from the ocean to a mountain and back. Use at least two words from question 4."
+  ].join("\n");
+
+  var $ = function(id){ return document.getElementById(id); };
+  $("reqConvert").value = CONVERT;
+  $("reqWrite").value = WRITE;
+  $("fmtShow").textContent = FORMAT.split("\n").slice(2).join("\n");
+
+  /* ── Reading the pasted quiz ─────────────────────────────────────────── */
+
+  var TYPES = {
+    mc:    { label: "Multiple choice",   canvas: "multiple_choice_question" },
+    ma:    { label: "Multiple answers",  canvas: "multiple_answers_question" },
+    tf:    { label: "True/false",        canvas: "true_false_question" },
+    match: { label: "Matching",          canvas: "matching_question" },
+    fill:  { label: "Fill in the blank", canvas: "short_answer_question" },
+    essay: { label: "Essay",             canvas: "essay_question" }
+  };
+
+  function kindOf(s){
+    s = s.toLowerCase();
+    if(/multiple\s*answers?|select\s+all|choose\s+all|check\s+all|all\s+that\s+apply/.test(s)) return "ma";
+    if(/multiple\s*choice|\bmc\b/.test(s)) return "mc";
+    if(/true|\bt\s*\/\s*f\b/.test(s)) return "tf";
+    if(/match/.test(s)) return "match";
+    if(/fill|blank/.test(s)) return "fill";
+    if(/essay|short\s*answer|open|written|response|constructed/.test(s)) return "essay";
+    return "";
+  }
+
+  // Strip markdown Claude might add anyway: **bold**, a leading "- ".
+  function tidy(l){
+    return l.replace(/ /g, " ").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^\s*-\s+(?=\S)/, "").trim();
+  }
+
+  var HEAD = /^(?:q(?:uestion)?\s*)?(\d+)\s*[.):]?\s*\[([^\]]*)\]\s*(.*)$/i;
+  var CHOICE = /^(\*)?\s*([a-z])\s*[).]\s*(\*)?\s*(.*)$/i;
+
+  function parse(raw){
+    var text = String(raw || "").replace(/\r\n?/g, "\n");
+    var fence = text.match(/```[^\n]*\n([\s\S]*?)```/);
+    if(fence) text = fence[1];
+    var quiz = { title: "", instructions: "", questions: [], problems: [], notes: [] };
+    var cur = null;
+
+    text.split("\n").forEach(function(line, i){
+      var l = tidy(line), m;
+      if(!l) return;
+      if((m = l.match(HEAD))){
+        cur = { num: +m[1], bracket: m[2], kind: kindOf(m[2]), points: null, text: [], choices: [], pairs: [], extras: [], answers: [], errs: [], line: i + 1, stage: "text" };
+        var pm = m[2].match(/(\d+(?:\.\d+)?)\s*(?:points?|pts?\.?)/i);
+        if(pm) cur.points = parseFloat(pm[1]);
+        if(m[3]) cur.text.push(m[3]);
+        quiz.questions.push(cur);
+        return;
+      }
+      if(!cur){
+        if((m = l.match(/^(?:quiz\s+)?title\s*:\s*(.*)$/i))){ quiz.title = m[1].trim(); return; }
+        if((m = l.match(/^(?:instructions|directions)\s*:\s*(.*)$/i))){ quiz.instructions = m[1].trim(); return; }
+        if(/^#+\s/.test(l) && !quiz.title){ quiz.title = l.replace(/^#+\s*/, ""); return; }
+        quiz.notes.push("Skipped a line before question 1: “" + short(l) + "”");
+        return;
+      }
+      readLine(cur, l);
+    });
+
+    quiz.questions.forEach(function(q, i){ check(q, i, quiz); });
+    if(!quiz.questions.length && text.trim()) quiz.problems.push("No questions found. Each question needs a number line like “1. [multiple choice, 1 point]”.");
+    if(!quiz.title && quiz.questions.length){ quiz.title = "Quiz from Claude"; quiz.notes.push("No Title: line, so the quiz is called “Quiz from Claude”. You can rename it in Canvas."); }
+    quiz.questions.forEach(function(q){
+      q.errs.forEach(function(e){ quiz.problems.push("Question " + q.num + ": " + e); });
+    });
+    quiz.total = quiz.questions.reduce(function(a, q){ return a + (q.points || 0); }, 0);
+    return quiz;
+  }
+
+  function short(s){ return s.length > 60 ? s.slice(0, 57) + "…" : s; }
+
+  function readLine(q, l){
+    var m;
+    if(q.kind === "mc" || q.kind === "ma"){
+      if((m = l.match(CHOICE)) && m[4]){
+        q.choices.push({ text: m[4].trim(), right: !!(m[1] || m[3]) });
+        q.stage = "answers"; return;
+      }
+    } else if(q.kind === "tf"){
+      if((m = l.match(/^answer\s*:\s*(.*)$/i))){ q.answers.push(m[1].trim()); q.stage = "answers"; return; }
+      if((m = l.match(/^\*\s*(?:[ab]\s*[).]\s*)?(true|false)\s*$/i))){ q.answers.push(m[1]); q.stage = "answers"; return; }
+      if(/^(?:[ab]\s*[).]\s*)?(true|false)\s*$/i.test(l)) return; // an unmarked True/False choice line
+    } else if(q.kind === "match"){
+      if((m = l.match(/^(?:extra|distractor)s?\s*:\s*(.*)$/i))){
+        m[1].split(/\s*\|\s*/).forEach(function(x){ if(x.trim()) q.extras.push(x.trim()); });
+        q.stage = "answers"; return;
+      }
+      var eq = l.indexOf(" = ");
+      if(eq > 0){
+        var left = l.slice(0, eq).replace(/^(?:[a-z]|\d+)\s*[).]\s+/i, "").trim(), right = l.slice(eq + 3).trim();
+        q.pairs.push({ left: left, right: right }); q.stage = "answers"; return;
+      }
+    } else if(q.kind === "fill"){
+      if((m = l.match(/^answers?\s*:\s*(.*)$/i))){
+        m[1].split(/\s*\|\s*/).forEach(function(x){ if(x.trim()) q.answers.push(x.trim()); });
+        q.stage = "answers"; return;
+      }
+    }
+    if(q.stage === "text") q.text.push(l);
+    else q.errs.push("couldn't read the line “" + short(l) + "”.");
+  }
+
+  function check(q, i, quiz){
+    if(!q.kind) q.errs.push("the type “" + (q.bracket.replace(/,?\s*\d+(?:\.\d+)?\s*(?:points?|pts?\.?)/i, "").trim() || "(none)") + "” isn't one this page knows. Use multiple choice, multiple answers, true/false, matching, fill in the blank or essay.");
+    if(q.points === null){ q.points = 1; quiz.notes.push("Question " + q.num + " shows no points, so it's worth 1."); }
+    if(q.num !== i + 1) quiz.notes.push("Question " + q.num + " is number " + (i + 1) + " in the list. Canvas numbers them in order anyway.");
+    if(!q.text.length) q.errs.push("there's no question text.");
+    var right = q.choices.filter(function(c){ return c.right; }).length;
+    if(q.kind === "mc"){
+      if(q.choices.length < 2) q.errs.push("needs at least two choices, each on its own line like “a) …”.");
+      else if(right === 0) q.errs.push("no right answer is marked. Put * at the start of the right choice.");
+      else if(right > 1) q.errs.push(right + " choices are marked right. Multiple choice has one; for more, use multiple answers.");
+    }
+    if(q.kind === "ma"){
+      if(q.choices.length < 2) q.errs.push("needs at least two choices, each on its own line like “a) …”.");
+      else if(right === 0) q.errs.push("no right answer is marked. Put * at the start of each right choice.");
+    }
+    if(q.kind === "tf"){
+      if(q.answers.length !== 1 || !/^(true|false)$/i.test(q.answers[0])) q.errs.push("needs one line that says “Answer: True” or “Answer: False”.");
+      else q.tf = /^true$/i.test(q.answers[0]);
+    }
+    if(q.kind === "match"){
+      if(q.pairs.length < 2) q.errs.push("needs at least two lines like “item = its match”.");
+      var seen = {};
+      q.pairs.forEach(function(p){
+        if(!p.left || !p.right) q.errs.push("one line is missing a side of the “ = ”.");
+        var k = p.left.toLowerCase();
+        if(seen[k]) q.errs.push("“" + short(p.left) + "” is listed twice.");
+        seen[k] = 1;
+      });
+    }
+    if(q.kind === "fill"){
+      if(!q.answers.length) q.errs.push("needs at least one “Answer: …” line.");
+      if(q.text.length && !/_{2,}/.test(q.text.join(" "))) quiz.notes.push("Question " + q.num + " has no ____ blank. Students will see the question as written.");
+    }
+  }
+
+  /* ── Building the Canvas file (QTI 1.2) ──────────────────────────────── */
+
+  function xesc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""); }
+  function hesc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function uid(){
+    var a = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_, i){ a[i] = Math.random() * 256; });
+    return "g" + Array.prototype.map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function num(n){ return String(Math.round(n * 100) / 100); }
+
+  function field(k, v){ return "<qtimetadatafield><fieldlabel>" + k + "</fieldlabel><fieldentry>" + xesc(v) + "</fieldentry></qtimetadatafield>"; }
+  function html(lines){ return "<div>" + lines.map(function(l){ return "<p>" + hesc(l) + "</p>"; }).join("") + "</div>"; }
+  function mat(s, type){ return '<material><mattext texttype="' + (type || "text/plain") + '">' + xesc(s) + "</mattext></material>"; }
+  var OUTCOMES = '<outcomes><decvar maxvalue="100" minvalue="0" varname="SCORE" vartype="Decimal"/></outcomes>';
+  var FIB = '<response_str ident="response1" rcardinality="Single"><render_fib><response_label ident="answer1" rshuffle="No"/></render_fib></response_str>';
+
+  function itemXml(q, n){
+    var id = uid(), pres = "", proc = "", ids = [];
+    if(q.kind === "mc" || q.kind === "ma" || q.kind === "tf"){
+      var choices = q.kind === "tf" ? [{ text: "True", right: q.tf }, { text: "False", right: !q.tf }] : q.choices;
+      var labels = choices.map(function(c, j){ var cid = String(1000 * (n + 1) + j + 1); ids.push(cid); return { id: cid, c: c }; });
+      pres = '<response_lid ident="response1" rcardinality="' + (q.kind === "ma" ? "Multiple" : "Single") + '"><render_choice>' +
+        labels.map(function(x){ return '<response_label ident="' + x.id + '">' + mat(x.c.text) + "</response_label>"; }).join("") +
+        "</render_choice></response_lid>";
+      var cond;
+      if(q.kind === "ma"){
+        cond = "<and>" + labels.map(function(x){
+          var v = '<varequal respident="response1">' + x.id + "</varequal>";
+          return x.c.right ? v : "<not>" + v + "</not>";
+        }).join("") + "</and>";
+      } else {
+        cond = '<varequal respident="response1">' + labels.filter(function(x){ return x.c.right; })[0].id + "</varequal>";
+      }
+      proc = '<respcondition continue="No"><conditionvar>' + cond + '</conditionvar><setvar action="Set" varname="SCORE">100</setvar></respcondition>';
+    } else if(q.kind === "match"){
+      var rights = [];
+      q.pairs.concat(q.extras.map(function(e){ return { right: e }; })).forEach(function(p){ if(rights.indexOf(p.right) < 0) rights.push(p.right); });
+      rights.sort(function(a, b){ return a.localeCompare(b); });
+      var rid = rights.map(function(_, j){ return String(9000 + j); });
+      var each = 100 / q.pairs.length;
+      q.pairs.forEach(function(p, j){
+        var lid = String(1000 * (n + 1) + j + 1); ids.push(lid);
+        pres += '<response_lid ident="response_' + lid + '">' + mat(p.left) + "<render_choice>" +
+          rights.map(function(r, k){ return '<response_label ident="' + rid[k] + '">' + mat(r) + "</response_label>"; }).join("") +
+          "</render_choice></response_lid>";
+        proc += '<respcondition><conditionvar><varequal respident="response_' + lid + '">' + rid[rights.indexOf(p.right)] +
+          '</varequal></conditionvar><setvar varname="SCORE" action="Add">' + num(each) + "</setvar></respcondition>";
+      });
+    } else if(q.kind === "fill"){
+      pres = FIB;
+      proc = '<respcondition continue="No"><conditionvar>' +
+        q.answers.map(function(a){ return '<varequal respident="response1">' + xesc(a) + "</varequal>"; }).join("") +
+        '</conditionvar><setvar action="Set" varname="SCORE">100</setvar></respcondition>';
+    } else {
+      pres = FIB;
+      proc = '<respcondition continue="No"><conditionvar><other/></conditionvar></respcondition>';
+    }
+    return '<item ident="' + id + '" title="Question ' + (n + 1) + '"><itemmetadata><qtimetadata>' +
+      field("question_type", TYPES[q.kind].canvas) + field("points_possible", num(q.points)) +
+      (ids.length ? field("original_answer_ids", ids.join(",")) : "") +
+      field("assessment_question_identifierref", uid()) +
+      "</qtimetadata></itemmetadata><presentation>" + mat(html(q.text), "text/html") + pres +
+      "</presentation><resprocessing>" + OUTCOMES + proc + "</resprocessing></item>\n";
+  }
+
+  function canvasFiles(quiz){
+    var qid = uid(), metaId = uid(), title = quiz.title || "Quiz from Claude";
+    var XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    var manifest = XML +
+      '<manifest identifier="' + uid() + '" xmlns="http://www.imsglobal.org/xsd/imsccv1p1/imscp_v1p1" xmlns:lom="http://ltsc.ieee.org/xsd/imsccv1p1/LOM/resource" xmlns:imsmd="http://www.imsglobal.org/xsd/imsmd_v1p2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsccv1p1/imscp_v1p1 http://www.imsglobal.org/xsd/imscp_v1p1.xsd http://ltsc.ieee.org/xsd/imsccv1p1/LOM/resource http://www.imsglobal.org/profile/cc/ccv1p1/LOM/ccv1p1_lomresource_v1p0.xsd http://www.imsglobal.org/xsd/imsmd_v1p2 http://www.imsglobal.org/xsd/imsmd_v1p2p2.xsd">\n' +
+      "<metadata><schema>IMS Content</schema><schemaversion>1.1.3</schemaversion><imsmd:lom><imsmd:general><imsmd:title><imsmd:string>" + xesc(title) + "</imsmd:string></imsmd:title></imsmd:general></imsmd:lom></metadata>\n" +
+      "<organizations/>\n<resources>\n" +
+      '<resource identifier="' + qid + '" type="imsqti_xmlv1p2"><file href="' + qid + "/" + qid + '.xml"/><dependency identifierref="' + metaId + '"/></resource>\n' +
+      '<resource identifier="' + metaId + '" type="associatedcontent/imscc_xmlv1p1/learning-application-resource" href="' + qid + '/assessment_meta.xml"><file href="' + qid + '/assessment_meta.xml"/></resource>\n' +
+      "</resources>\n</manifest>\n";
+    var assessment = XML +
+      '<questestinterop xmlns="http://www.imsglobal.org/xsd/ims_qtiasiv1p2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/ims_qtiasiv1p2 http://www.imsglobal.org/xsd/ims_qtiasiv1p2p1.xsd">\n' +
+      '<assessment ident="' + qid + '" title="' + xesc(title) + '">\n' +
+      "<qtimetadata>" + field("cc_maxattempts", "1") + "</qtimetadata>\n" +
+      '<section ident="root_section">\n' + quiz.questions.map(itemXml).join("") + "</section>\n</assessment>\n</questestinterop>\n";
+    var meta = XML +
+      '<quiz identifier="' + qid + '" xmlns="http://canvas.instructure.com/xsd/cccv1p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://canvas.instructure.com/xsd/cccv1p0 https://canvas.instructure.com/xsd/cccv1p0.xsd">\n' +
+      "<title>" + xesc(title) + "</title>\n" +
+      "<description>" + xesc(quiz.instructions ? html([quiz.instructions]) : "") + "</description>\n" +
+      "<shuffle_answers>false</shuffle_answers>\n<scoring_policy>keep_highest</scoring_policy>\n<hide_results></hide_results>\n" +
+      "<quiz_type>assignment</quiz_type>\n<points_possible>" + num(quiz.total) + "</points_possible>\n" +
+      "<require_lockdown_browser>false</require_lockdown_browser>\n<show_correct_answers>true</show_correct_answers>\n" +
+      "<anonymous_submissions>false</anonymous_submissions>\n<could_be_locked>false</could_be_locked>\n" +
+      "<allowed_attempts>1</allowed_attempts>\n<one_question_at_a_time>false</one_question_at_a_time>\n<cant_go_back>false</cant_go_back>\n" +
+      "<available>false</available>\n<one_time_results>false</one_time_results>\n<show_correct_answers_last_attempt>false</show_correct_answers_last_attempt>\n" +
+      "<only_visible_to_overrides>false</only_visible_to_overrides>\n<module_locked>false</module_locked>\n" +
+      // The graded assignment that goes with the quiz (as text2qti and Canvas's own export write it).
+      '<assignment identifier="' + uid() + '">\n<title>' + xesc(title) + "</title>\n<due_at/>\n<lock_at/>\n<unlock_at/>\n" +
+      "<module_locked>false</module_locked>\n<workflow_state>unpublished</workflow_state>\n<assignment_overrides>\n</assignment_overrides>\n" +
+      "<quiz_identifierref>" + qid + "</quiz_identifierref>\n<allowed_extensions></allowed_extensions>\n<has_group_category>false</has_group_category>\n" +
+      "<points_possible>" + num(quiz.total) + "</points_possible>\n<grading_type>points</grading_type>\n<all_day>false</all_day>\n" +
+      "<submission_types>online_quiz</submission_types>\n<position>1</position>\n<peer_review_count>0</peer_review_count>\n<peer_reviews>false</peer_reviews>\n" +
+      "<automatic_peer_reviews>false</automatic_peer_reviews>\n<anonymous_peer_reviews>false</anonymous_peer_reviews>\n" +
+      "<grade_group_students_individually>false</grade_group_students_individually>\n<freeze_on_copy>false</freeze_on_copy>\n" +
+      "<omit_from_final_grade>false</omit_from_final_grade>\n<only_visible_to_overrides>false</only_visible_to_overrides>\n" +
+      "<post_to_sis>false</post_to_sis>\n<moderated_grading>false</moderated_grading>\n<grader_count>0</grader_count>\n" +
+      "<anonymous_grading>false</anonymous_grading>\n</assignment>\n<assignment_overrides>\n</assignment_overrides>\n" +
+      "</quiz>\n";
+    return [["imsmanifest.xml", manifest], [qid + "/" + qid + ".xml", assessment], [qid + "/assessment_meta.xml", meta]];
+  }
+
+  var CRC = (function(){
+    var tbl = new Uint32Array(256);
+    for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tbl[n] = c >>> 0; }
+    return function(bytes){ var c = 0xFFFFFFFF; for(var i = 0; i < bytes.length; i++) c = tbl[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  })();
+
+  // A zip with every file stored (no compression): all Canvas needs.
+  function zipBytes(files){
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    function le(n, size){ var a = []; for(var i = 0; i < size; i++){ a.push(n & 0xFF); n = n >>> 8; } return a; }
+    files.forEach(function(f){
+      var name = enc.encode(f[0]), data = enc.encode(f[1]), crc = CRC(data);
+      // Flag bit 11: names are UTF-8. Time 0 / date 33 = 1980-01-01.
+      var common = [].concat(le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(33, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(name.length, 2), le(0, 2));
+      var local = new Uint8Array([].concat(le(0x04034b50, 4), common));
+      parts.push(local, name, data);
+      central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), common, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(offset, 4))), name);
+      offset += local.length + name.length + data.length;
+    });
+    var csize = central.reduce(function(a, b){ return a + b.length; }, 0);
+    var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(csize, 4), le(offset, 4), le(0, 2)));
+    return parts.concat(central, [end]);
+  }
+
+  function fileName(quiz){
+    var base = (quiz.title || "Quiz").replace(/[\\\/:*?"<>|‘’“”]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Quiz";
+    return base + " - Canvas quiz.zip";
+  }
+
+  /* ── The page ────────────────────────────────────────────────────────── */
+
+  var current = null;
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+
+  function render(){
+    var raw = $("paste").value, box = $("preview"), sum = $("summary");
+    box.textContent = "";
+    if(!raw.trim()){
+      current = null;
+      sum.className = "sum none"; sum.textContent = "Paste a quiz to see it here.";
+      $("download").disabled = true; $("stDl").textContent = "";
+      return;
+    }
+    var quiz = parse(raw);
+    current = quiz;
+    var ok = quiz.questions.length && !quiz.problems.length;
+    sum.className = "sum " + (ok ? "ok" : "bad");
+    sum.textContent = "";
+    var nQ = quiz.questions.length;
+    sum.appendChild(document.createTextNode(ok
+      ? "Ready: " + nQ + " question" + (nQ === 1 ? "" : "s") + ", " + num(quiz.total) + " point" + (quiz.total === 1 ? "" : "s") + "."
+      : (quiz.problems.length === 1 ? "1 thing to fix" : quiz.problems.length + " things to fix") + " before you can download."));
+    var list = quiz.problems.concat(quiz.notes);
+    if(list.length){
+      var ul = el("ul");
+      list.forEach(function(p){ ul.appendChild(el("li", null, p)); });
+      sum.appendChild(ul);
+    }
+    $("download").disabled = !ok;
+    $("stDl").textContent = ok ? "" : "Fix the questions marked in the preview first. You can edit the text in step 2, or ask Claude to fix them.";
+
+    box.appendChild(el("p", "qtitle", quiz.title));
+    if(quiz.instructions) box.appendChild(el("p", "qinstr", quiz.instructions));
+    quiz.questions.forEach(function(q){
+      var d = el("div", "q" + (q.errs.length ? " has-err" : ""));
+      var h = el("div", "qhead");
+      h.appendChild(el("b", null, "Question " + q.num));
+      h.appendChild(el("span", "tag", q.kind ? TYPES[q.kind].label : q.bracket || "No type"));
+      h.appendChild(el("span", null, num(q.points) + " point" + (q.points === 1 ? "" : "s")));
+      d.appendChild(h);
+      var t = el("div", "qtext");
+      q.text.forEach(function(l){ t.appendChild(el("p", null, l)); });
+      d.appendChild(t);
+      var ul = el("ul");
+      if(q.kind === "mc" || q.kind === "ma") q.choices.forEach(function(c){ ul.appendChild(el("li", c.right ? "right" : "", c.text)); });
+      if(q.kind === "tf" && q.tf !== undefined){ ul.appendChild(el("li", q.tf ? "right" : "", "True")); ul.appendChild(el("li", q.tf ? "" : "right", "False")); }
+      if(q.kind === "match"){
+        q.pairs.forEach(function(p){ ul.appendChild(el("li", "right", p.left + "  →  " + p.right)); });
+        q.extras.forEach(function(x){ ul.appendChild(el("li", "", "Extra choice: " + x)); });
+      }
+      if(q.kind === "fill") q.answers.forEach(function(a){ ul.appendChild(el("li", "right", a)); });
+      if(q.kind === "essay") ul.appendChild(el("li", "", "Students write their answer. You grade it in Canvas."));
+      if(ul.childNodes.length) d.appendChild(ul);
+      q.errs.forEach(function(e){ d.appendChild(el("p", "err", e.charAt(0).toUpperCase() + e.slice(1))); });
+      box.appendChild(d);
+    });
+  }
+
+  var saveT;
+  function changed(){
+    render();
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){
+      try{
+        var v = $("paste").value;
+        if(v.trim()) localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, text: v }));
+        else localStorage.removeItem(STORE_KEY);
+      }catch(e){}
+    }, 250);
+  }
+
+  function copyReq(btnId, stId, taId, text){
+    var btn = $(btnId), label = btn.textContent;
+    function done(ok){
+      if(ok){
+        btn.textContent = "Copied";
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){ btn.textContent = label; }, 1600);
+      }
+      $(stId).textContent = ok ? "Copied. Paste it into Claude." : "Copy didn't work. Open “See the request”, select it and copy it.";
+    }
+    function fallback(){
+      var ta = $(taId); ta.closest("details").open = true; ta.focus(); ta.select();
+      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+      done(ok);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    else fallback();
+  }
+
+  function download(){
+    if(!current || current.problems.length || !current.questions.length) return;
+    var blob = new Blob(zipBytes(canvasFiles(current)), { type: "application/zip" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName(current);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    $("stDl").textContent = "Downloaded “" + a.download + "”. Now follow the steps below in Canvas.";
+  }
+
+  $("copyConvert").addEventListener("click", function(){ copyReq("copyConvert", "stConvert", "reqConvert", CONVERT); });
+  $("copyWrite").addEventListener("click", function(){ copyReq("copyWrite", "stWrite", "reqWrite", WRITE); });
+  $("paste").addEventListener("input", changed);
+  $("sample").addEventListener("click", function(){ $("paste").value = SAMPLE; changed(); });
+  $("clear").addEventListener("click", function(){ $("paste").value = ""; changed(); $("paste").focus(); });
+  $("download").addEventListener("click", download);
+
+  try{
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(saved && typeof saved.text === "string") $("paste").value = saved.text;
+  }catch(e){}
+  render();
+
+  window.__canvasQuiz = { parse: parse, files: canvasFiles, zip: zipBytes, SAMPLE: SAMPLE };
+})();
+</script>
+</body>
+</html>

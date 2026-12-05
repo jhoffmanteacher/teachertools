@@ -125,6 +125,13 @@ const TEACHER_TOOLS = [
     mark:  'SS'
   },
   {
+    file:  'canvas-quiz.html',
+    category: 'ai',
+    name:  'Canvas Quiz Maker',
+    blurb: 'Turn a quiz you already have, or a new one Claude writes with you, into a file Canvas imports in one step.',
+    mark:  'CQ'
+  },
+  {
     file:  'classroom-timer.html',
     category: 'classroom',
     name:  'Classroom Timer',
