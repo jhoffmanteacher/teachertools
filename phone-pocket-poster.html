@@ -989,8 +989,11 @@
       s.notes.forEach(function(n){
         if(n.kind === "cut") note([s], ["Pocket " + pocketOf(b.res, s) + " prints ", { b: n.to }, " from “" + n.from + "”. To print more, type it under Goes by in Edit names and nicknames."]);
       });
-      if(s.pref) note([s], ["Pocket " + pocketOf(b.res, s) + " prints the Goes by name: ", { b: s.name }, "."]);
     });
+    // One line for every Goes by name, not one note each (W17).
+    var goesBy = b.students.filter(function(s){ return s.pref && pocketOf(b.res, s) !== "?"; });
+    if(goesBy.length)
+      note(goesBy, [goesBy.length === 1 ? "1 pocket prints a Goes by name." : goesBy.length + " pockets print a Goes by name."]);
     var capsFixed = b.students.filter(function(s){ return s.capsFixed; });
     if(capsFixed.length)
       note(capsFixed, ["Names typed in all capitals or all small letters print with normal capitals."]);
