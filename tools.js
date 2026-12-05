@@ -53,6 +53,14 @@ const TEACHER_TOOLS = [
     mark:  'PP'
   },
   {
+    file:  'group-maker.html',
+    category: 'organization',
+    name:  'Group Maker',
+    blurb: 'Paste a roster and split the class into random groups. Reshuffle, show them on the projector, or print.',
+    note:  'Rosters you paste stay on your computer.',
+    mark:  'GM'
+  },
+  {
     file:  'claude-starter-kit.html',
     category: 'ai',
     name:  'Claude Starter Kit',

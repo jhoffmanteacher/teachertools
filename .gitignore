@@ -15,3 +15,6 @@ claude-starter-kit-backup*.json
 
 # Phone Pocket Poster backups (Save file) belong on your own machine.
 phone-pocket-poster*.json
+
+# Group Maker backups (Save file) belong on your own machine.
+group-maker*.json
