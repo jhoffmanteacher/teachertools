@@ -1277,6 +1277,7 @@
     var d = document.createElement("div");
     var sIdx = studentAt(id);
     d.className = "seat" + (sIdx === null ? " vacant" : "") + (selSeat === id ? " sel" : "");
+    d.dataset.seat = id;
     if(!arrange){
       d.setAttribute("tabindex","0");
       d.setAttribute("role","button");
@@ -1321,18 +1322,24 @@
     });
     d.addEventListener("click", function(){ tapSeat(id); });
     d.addEventListener("keydown", function(e){
-      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tapSeat(id); }
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tapSeat(id); refocusSeat(id); }
       if(e.key === "Backspace" || e.key === "Delete"){
         e.preventDefault();
         if(studentAt(id) === null) return;
         mark("emptying that chair");
         delete state.assign[id];
         render();
+        refocusSeat(id);
       }
     });
     return d;
   }
 
+  // render() redraws every chair; keep the keyboard on the one just used.
+  function refocusSeat(id){
+    var again = document.querySelector('.seat[data-seat="' + id + '"]');
+    if(again) again.focus({ preventScroll: true });
+  }
   function removeSeat(id){
     mark("removing a chair");
     room.items.forEach(function(it){
