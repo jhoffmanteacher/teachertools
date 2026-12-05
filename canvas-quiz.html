@@ -29,11 +29,11 @@
 -->
 <style>
   :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
-    --accent-hover:#164a97;--on-accent:#fff;--ctl-line:#8a96a3;
+    --accent-hover:#164a97;--on-accent:#fff;--ctl-line:#8a96a3;--accent-soft:#e6eefa;
     --ok:#17633d;--bad:#b42318;--bad-soft:#fdecea;--ok-soft:#e7f4ec;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;--accent-soft:#1f2f48;
     --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022}}
   *{box-sizing:border-box}
   body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
@@ -44,22 +44,34 @@
   header{padding:22px 0 6px}
   a.home{display:inline-block;margin-bottom:10px;font-size:17px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
-  .intro{margin:0 0 10px;font-size:18px;color:var(--ink);max-width:80ch}
+  h1{font:700 40px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+  .intro{margin:0 0 18px;font-size:18px;color:var(--ink);max-width:70ch}
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin:0 0 18px}
-  .card > h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
-  .card h3{font:700 1.2rem/1.25 var(--font-display);margin:0 0 8px}
-  .card p{margin:0 0 10px}
-  .sub{color:var(--muted);margin:0 0 14px}
-  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
-  .path{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:var(--bg)}
-  ol.howto{margin:0 0 14px;padding-left:1.5em}
-  ol.howto li{margin:0 0 8px;padding-left:.2em}
-  ol.howto li::marker{font-weight:700;color:var(--accent)}
-  .note{color:var(--muted);font-size:1em}
+  /* One sequence of steps: a circled number, then the step. One level of cards. */
+  .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .step[hidden]{display:none}
+  .num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 18px/32px var(--font-display);text-align:center;margin-top:1px}
+  .step.done .num{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-size:0}
+  .step.done .num::before{content:"\2713";font-size:20px}
+  .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
+  .step.later > div:last-child{opacity:.6}
+  .step.now{border-color:var(--accent)}
+  .step h2{font:700 1.3rem/1.3 var(--font-display);margin:4px 0 8px}
+  .step h3{font:700 1.1rem/1.3 var(--font-display);margin:0 0 6px}
+  .step p,.step ul{margin:0 0 10px;max-width:70ch}
+  .step > div > :last-child{margin-bottom:0}
+  .step ul{padding-left:1.2em}
+  .step li{margin:0 0 4px}
+  .muted{color:var(--muted)}
+  button.link{border:0;background:none;padding:0;min-height:0;color:var(--accent);font-weight:400;text-decoration:underline}
 
-  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+  .pick{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:14px;margin:2px 0 0}
+  .pick button{display:block;text-align:left;padding:14px 16px;min-height:0;font-weight:400;line-height:1.4}
+  .pick button b{display:block;font:700 1.15rem/1.25 var(--font-display);margin:0 0 4px}
+  .pick button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:13px 15px}
+  .pick button[aria-pressed="true"] b::after{content:"  \2713";color:var(--accent)}
+
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
   /* Buttons: primary (.main) = filled accent; secondary = card color with a visible border. */
   button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
   button:hover{border-color:var(--accent)}
@@ -68,15 +80,18 @@
   button:disabled{opacity:.5;cursor:not-allowed}
   button:disabled:hover{border-color:var(--ctl-line)}
   button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
-  .status{min-height:1.4em;color:var(--muted);font-size:1em;margin:0 0 6px}
-  .status:empty{min-height:0;margin:0}
-  details summary{cursor:pointer;color:var(--accent);font-weight:700;margin:4px 0 8px}
+  .status{color:var(--muted);font-size:1em;margin:0 0 8px}
+  .status:empty{display:none}
+  details summary{cursor:pointer;color:var(--muted);font-size:.95em;margin:0;width:max-content;max-width:100%}
+  details summary:hover{color:var(--accent);text-decoration:underline}
+  details[open] summary{margin-bottom:8px}
   textarea{display:block;width:100%;font:400 1em/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
   textarea:focus{border-color:var(--accent)}
   textarea::placeholder{color:var(--muted)}
-  textarea.req{min-height:20em;background:var(--surface)}
-  #paste{min-height:30em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em;background:var(--surface)}
-  label.big{display:block;font-weight:700;margin:0 0 6px}
+  textarea.req{min-height:20em;max-width:70ch}
+  #paste{min-height:30em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em}
+  label.big,.big{display:block;font-weight:700;margin:0 0 6px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 
   .sum{padding:10px 14px;border-radius:5px;margin:0 0 12px;font-weight:700}
   .sum.ok{background:var(--ok-soft);color:var(--ok)}
@@ -87,34 +102,33 @@
   @media print{ #preview{max-height:none;overflow:visible} }
   .qtitle{font:700 1.25rem/1.2 var(--font-display);margin:0 0 4px}
   .qinstr{color:var(--muted);margin:0 0 12px}
-  .q{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 10px}
-  .q.has-err{border-color:var(--bad)}
+  .q{border-top:1px solid var(--line);padding:10px 0 8px}
+  .q.has-err{border-top:3px solid var(--bad)}
   .qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 4px;color:var(--muted);font-size:1em}
   .qhead b{color:var(--ink)}
   .tag{border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:1em}
   .qtext p{margin:0 0 6px}
-  .q ul{list-style:none;margin:4px 0 0;padding:0}
+  .step .q ul{list-style:none;margin:4px 0 0;padding:0}
   .q li{margin:0 0 3px;padding-left:1.6em;position:relative}
   .q li::before{content:"\25CB";position:absolute;left:.2em;color:var(--muted)}
   .q li.right{color:var(--ok);font-weight:700}
   .q li.right::before{content:"\2713";color:var(--ok)}
   .q .err{color:var(--bad);font-weight:700;margin:6px 0 0}
   .q .err::before{content:"\26A0  "}
-
-  ol.canvas{margin:0 0 12px;padding-left:1.5em}
-  ol.canvas li{margin:0 0 8px}
-  ol.canvas li::marker{font-weight:700;color:var(--accent)}
-  .fmt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:0}
+  .fmt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:0;max-width:70ch}
 
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:1em}
   footer p{margin:0 0 8px}
 
   @media (max-width:1000px){ .two{grid-template-columns:1fr} }
+  @media (max-width:620px){ .pick{grid-template-columns:1fr} }
   @media (max-width:520px){
+    .num{line-height:26px}
     h1{font-size:30px}
     .wrap{padding-left:14px;padding-right:14px}
-    .card{padding:14px}
-    .path{padding:12px}
+    .step{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px}
+    .num{width:30px;height:30px;font-size:16px}
+    .step h2{margin-top:1px}
     #paste{min-height:18em}
   }
 </style>
@@ -125,97 +139,124 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Canvas Quiz Maker</h1>
-    <p class="intro">Turn a quiz into a file Canvas imports in one step. Claude writes the quiz as text, you paste it here, and you download the file.</p>
+    <p class="intro">Turn a quiz into a file that Canvas imports in one step.</p>
   </header>
 
-  <main>
-    <section class="card" aria-labelledby="s1">
-      <h2 id="s1">1. Get the quiz from Claude</h2>
-      <p class="sub">Pick one.</p>
-      <div class="two">
-        <div class="path">
-          <h3>Turn a quiz you have into a Canvas quiz</h3>
-          <ol class="howto">
-            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
-            <li><b>Attach your quiz</b>, a document or a photo, with the answer key.</li>
-            <li><b>Copy the request</b> below, paste it into the chat and send.</li>
-          </ol>
-          <div class="btns"><button class="main" id="copyConvert" type="button">Click here to copy the request to paste into Claude</button></div>
-          <p class="status" id="stConvert" role="status"></p>
-          <ol class="howto" start="4">
-            <li>Copy Claude's answer and paste it in step 2.</li>
-          </ol>
-          <details>
-            <summary>See the request</summary>
-            <textarea class="req" id="reqConvert" readonly aria-label="Request for turning a quiz you have into a Canvas quiz"></textarea>
-          </details>
-        </div>
-        <div class="path">
-          <h3>Write a new quiz with Claude</h3>
-          <ol class="howto">
-            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
-            <li><b>Copy the request</b> below, paste it into the chat and send. Attach anything you want the quiz built on.</li>
-          </ol>
-          <div class="btns"><button class="main" id="copyWrite" type="button">Click here to copy the request to paste into Claude</button></div>
-          <p class="status" id="stWrite" role="status"></p>
-          <ol class="howto" start="3">
-            <li><b>Answer Claude's questions.</b></li>
-            <li>Copy Claude's quiz and paste it in step 2.</li>
-          </ol>
-          <details>
-            <summary>See the request</summary>
-            <textarea class="req" id="reqWrite" readonly aria-label="Request for writing a new quiz with Claude"></textarea>
-          </details>
+  <main id="flow">
+    <section class="step" data-step="pick" aria-labelledby="hPick">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hPick">What do you want to do?</h2>
+        <div class="pick">
+          <button type="button" id="pickConvert" data-path="convert" aria-pressed="false"><b>Use a quiz I have</b>Claude copies your quiz exactly as written.</button>
+          <button type="button" id="pickWrite" data-path="write" aria-pressed="false"><b>Write a new quiz</b>Claude asks you a few questions, then writes it.</button>
         </div>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="s2">
-      <h2 id="s2">2. Paste Claude's quiz and check it</h2>
-      <p class="sub">Press <b>Copy</b> under Claude's quiz and paste it here. The preview checks the right answers.</p>
-      <div class="two">
-        <div>
-          <label class="big" for="paste">Paste Claude's quiz here</label>
-          <textarea id="paste" spellcheck="false" placeholder="Title: ...&#10;&#10;1. [multiple choice, 1 point]&#10;Question...&#10;a) ...&#10;*b) ..."></textarea>
-          <div class="btns" style="margin-top:10px">
-            <button id="sample" type="button">Try a sample quiz</button>
-            <button id="clear" type="button">Clear</button>
+    <section class="step" data-for="both" data-step="open" hidden aria-labelledby="hOpen">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hOpen">Open <a id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> and start a new chat.</h2>
+      </div>
+    </section>
+
+    <section class="step" data-for="convert" data-step="attach" hidden aria-labelledby="hAttach">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hAttach">Attach your quiz, with the answer key.</h2>
+        <p class="muted">A document or a photo works.</p>
+      </div>
+    </section>
+
+    <section class="step" data-for="convert" data-step="copyC" hidden aria-labelledby="hCopyC">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hCopyC">Copy the request, paste it into the chat and send.</h2>
+        <div class="btns"><button class="main" id="copyConvert" type="button">Click here to copy the request to paste into Claude</button></div>
+        <p class="status" id="stConvert" role="status"></p>
+        <details>
+          <summary>See the request</summary>
+          <textarea class="req" id="reqConvert" readonly aria-label="Request for turning a quiz you have into a Canvas quiz"></textarea>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" data-for="write" data-step="copyW" hidden aria-labelledby="hCopyW">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hCopyW">Copy the request, paste it into the chat and send.</h2>
+        <p class="muted">Attach anything you want the quiz built on.</p>
+        <div class="btns"><button class="main" id="copyWrite" type="button">Click here to copy the request to paste into Claude</button></div>
+        <p class="status" id="stWrite" role="status"></p>
+        <details>
+          <summary>See the request</summary>
+          <textarea class="req" id="reqWrite" readonly aria-label="Request for writing a new quiz with Claude"></textarea>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" data-for="write" data-step="answer" hidden aria-labelledby="hAnswer">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hAnswer">Answer Claude's questions.</h2>
+        <p class="muted">Say "skip" to any you don't care about.</p>
+      </div>
+    </section>
+
+    <section class="step" data-for="both" data-step="paste" hidden aria-labelledby="hPaste">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hPaste">Copy Claude's quiz and paste it here.</h2>
+        <div class="two">
+          <div>
+            <label class="big" for="paste">Claude's quiz</label>
+            <textarea id="paste" spellcheck="false" placeholder="Title: ...&#10;&#10;1. [multiple choice, 1 point]&#10;Question...&#10;a) ...&#10;*b) ..."></textarea>
+            <div class="btns" style="margin-top:10px;align-items:center;gap:18px">
+              <button id="clear" type="button">Clear</button>
+              <button id="sample" type="button" class="link">See an example quiz</button>
+            </div>
+            <details>
+              <summary>How the quiz text works</summary>
+              <p class="muted">You can fix a mistake right in the box. Put the type and points in square brackets on each number line, and a * in front of every right answer.</p>
+              <pre class="fmt" id="fmtShow"></pre>
+            </details>
           </div>
-          <details>
-            <summary>How the quiz text works</summary>
-            <p class="note">You can fix a mistake right in the box. Put the type and points in square brackets on each number line, and a * in front of every right answer.</p>
-            <pre class="fmt" id="fmtShow"></pre>
-          </details>
-        </div>
-        <div>
-          <p class="big" style="font-weight:700;margin:0 0 6px">Preview</p>
-          <div id="summary" class="sum none" role="status">Paste a quiz to see it here.</div>
-          <div class="btns"><button class="main" id="download" type="button" disabled>Download the Canvas quiz file (.zip)</button></div>
-          <p class="status" id="stDl" role="status"></p>
-          <div id="preview"></div>
+          <div>
+            <p class="big">Preview</p>
+            <div id="summary" class="sum none" role="status">Paste a quiz to see it here.</div>
+            <div id="preview"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="s3">
-      <h2 id="s3">3. Import it into Canvas</h2>
-      <div class="two">
-        <div>
-          <h3>In Canvas</h3>
-          <ol class="canvas">
-            <li>In your course, click <b>Settings</b>.</li>
-            <li>Click <b>Import Course Content</b>.</li>
+    <section class="step" data-for="both" data-step="download" hidden aria-labelledby="hDl">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hDl">Download the Canvas quiz file.</h2>
+        <div class="btns"><button class="main" id="download" type="button" disabled>Download the Canvas quiz file (.zip)</button></div>
+        <p class="status" id="stDl" role="status"></p>
+      </div>
+    </section>
+
+    <section class="step" data-for="both" data-step="import" hidden aria-labelledby="hImport">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hImport">Import it into Canvas.</h2>
+        <div class="two">
+          <ul>
+            <li>In your course, click <b>Settings</b>, then <b>Import Course Content</b>.</li>
             <li>For <b>Content Type</b>, choose <b>QTI .zip file</b>.</li>
-            <li>Click <b>Choose File</b> and pick the .zip you just downloaded. Don't unzip it.</li>
-            <li>Leave <b>All content</b> selected.</li>
-            <li>Click <b>Import</b> and wait for <b>Completed</b>.</li>
+            <li>Click <b>Choose File</b> and pick the .zip. Don't unzip it.</li>
+            <li>Leave <b>All content</b> selected. Click <b>Import</b> and wait for <b>Completed</b>.</li>
             <li>Open <b>Quizzes</b>. Check your quiz, set the due date, then <b>Publish</b>.</li>
-          </ol>
-        </div>
-        <div>
-          <h3>Classic Quizzes or New Quizzes?</h3>
-          <p>See a box that says <b>Import existing quizzes as New Quizzes</b>? Check it for a New Quiz. Leave it for a Classic Quiz.</p>
-          <p class="note">Pictures don't come through. Claude marks where each one goes, so you can add it in Canvas.</p>
+          </ul>
+          <div>
+            <h3>Classic Quizzes or New Quizzes?</h3>
+            <p>See a box that says <b>Import existing quizzes as New Quizzes</b>? Check it for a New Quiz. Leave it for a Classic Quiz.</p>
+            <p class="muted">Pictures don't come through. Claude marks where each one goes, so you can add it in Canvas.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -708,11 +749,13 @@
   var saveT;
   function changed(){
     render();
+    acted.download = false;
+    refreshSteps();
     clearTimeout(saveT);
     saveT = setTimeout(function(){
       try{
         var v = $("paste").value;
-        if(v.trim()) localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, text: v }));
+        if(v.trim() || path) localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, text: v, path: path }));
         else localStorage.removeItem(STORE_KEY);
       }catch(e){}
     }, 250);
@@ -745,7 +788,7 @@
     a.download = fileName(current);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    $("stDl").textContent = "Downloaded “" + a.download + "”. Now follow the steps below in Canvas.";
+    $("stDl").textContent = "Downloaded “" + a.download + "”. Now import it into Canvas.";
   }
 
   $("copyConvert").addEventListener("click", function(){ copyReq("copyConvert", "stConvert", "reqConvert", CONVERT); });
@@ -755,11 +798,56 @@
   $("clear").addEventListener("click", function(){ $("paste").value = ""; changed(); $("paste").focus(); });
   $("download").addEventListener("click", download);
 
-  try{
-    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if(saved && typeof saved.text === "string") $("paste").value = saved.text;
-  }catch(e){}
+  /* ── STEP FLOW (reusable on other Claude pages) ─────────────────────────
+     Markup: <main id="flow"> holds <section class="step" data-step="name"
+     data-for="both|<path>" hidden> blocks, each with a <div class="num">.
+     The first step has no data-for and holds .pick buttons with data-path.
+     Only the chosen path's steps show, numbered 1, 2, 3 in one sequence.
+     A step is done when its own action happened (stepActed) or a later step
+     is done; the first step that isn't done is .now, the rest are .later
+     (dimmed, still usable). Remember the path with the page's saved data. */
+  var path = "", acted = {};
+  function stepActed(name){
+    if(name === "pick") return !!path;
+    if(name === "paste") return !!(current && current.questions.length && !current.problems.length);
+    return !!acted[name];
+  }
+  function refreshSteps(){
+    var shown = [], n = 0;
+    document.querySelectorAll("#flow .step").forEach(function(st){
+      var f = st.getAttribute("data-for");
+      var on = !f || (path && (f === "both" || f === path));
+      st.hidden = !on;
+      st.querySelector(".num").textContent = on ? String(++n) : "";
+      if(on) shown.push(st);
+    });
+    var last = -1;
+    shown.forEach(function(st, i){ if(stepActed(st.getAttribute("data-step"))) last = i; });
+    shown.forEach(function(st, i){
+      st.classList.toggle("done", i <= last);
+      st.classList.toggle("now", i === last + 1);
+      st.classList.toggle("later", i > last + 1);
+    });
+    document.querySelectorAll(".pick button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-path") === path));
+    });
+  }
+  function showPath(p){ path = p === "convert" || p === "write" ? p : ""; refreshSteps(); }
+  function act(name){ acted[name] = true; refreshSteps(); }
+  document.querySelectorAll(".pick button").forEach(function(b){
+    b.addEventListener("click", function(){ showPath(b.getAttribute("data-path")); changed(); });
+  });
+  $("openClaude").addEventListener("click", function(){ act("open"); });
+  $("copyConvert").addEventListener("click", function(){ act("copyC"); });
+  $("copyWrite").addEventListener("click", function(){ act("copyW"); });
+  $("download").addEventListener("click", function(){ if(!$("download").disabled) act("download"); });
+
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }catch(e){}
+  if(saved && typeof saved.text === "string") $("paste").value = saved.text;
+  // Old saves have text but no path: show the shared steps from "Use a quiz I have".
   render();
+  showPath(saved ? (saved.path || (saved.text ? "convert" : "")) : "");
 
   window.__canvasQuiz = { parse: parse, files: canvasFiles, zip: zipBytes, SAMPLE: SAMPLE };
 })();
