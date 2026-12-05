@@ -59,6 +59,11 @@ Every site under `jhoffmanteacher.github.io` shares **one** browser storage spac
 
 ## Working with Jonathan
 
+- **Model and effort:** match them to the job and name your pick in one line, for every session and every agent it
+  starts. Planning, design decisions, hard bugs and reviews: Opus 5.5 at high effort (Fable 5.2 only when Opus has
+  failed or the problem is unusually hard). Technical builds from a settled plan or work order: Sonnet 5.5 at medium
+  effort (high for multi-part builds). Mechanical jobs (searches, copying, lookups): Haiku 5.5 at low effort. If
+  unsure, ask Jonathan in one multiple-choice question.
 - Write to him in plain English. Claude handles all the git work.
 - Don't ask "should I proceed?" before obvious, reversible work. Pick a sensible default, do it, and say why.
   Pause only for a real fork in the road or an outward-facing step.
