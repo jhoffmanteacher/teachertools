@@ -914,12 +914,17 @@
     persist(); render();
   });
 
-  // Space or Enter picks when nothing else has the keyboard (handy with a clicker or a projector).
+  // Space or Enter picks when nothing else has the keyboard (handy with a projector).
+  // A clicker's Page Down or Right arrow picks even when a button has focus,
+  // which it does after every pick and after Big screen; on a button, Space and
+  // Enter are left to press that button.
   document.addEventListener("keydown", function(e){
     var t = e.target, tag = t && t.tagName;
     if(e.ctrlKey || e.metaKey || e.altKey) return;
-    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || (t && t.isContentEditable)) return;
-    if(e.key === " " || e.key === "Enter" || e.key === "PageDown" || e.key === "ArrowRight"){ e.preventDefault(); pickName(); }
+    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    var clicker = e.key === "PageDown" || e.key === "ArrowRight";
+    if(tag === "BUTTON" && !clicker) return;
+    if(clicker || e.key === " " || e.key === "Enter"){ e.preventDefault(); pickName(); }
   });
 
   /* ---------- big screen ---------- */
