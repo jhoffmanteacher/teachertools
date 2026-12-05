@@ -76,7 +76,7 @@ const TEACHER_TOOLS = [
     file:  'sentence-starters.html',
     category: 'ai',
     name:  'Starting with Claude Sentence Frames',
-    blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
+    blurb: 'Individual sentence frames for Education App building to use with Claude',
     mark:  'SS'
   }
 ];
