@@ -1,0 +1,67 @@
+# Teacher Tools — Claude Instructions
+
+A shelf of standalone classroom tools for Jonathan's classes (guitar and English Intensive, high school). Static
+HTML on GitHub Pages at `https://jhoffmanteacher.github.io/teachertools/`. No build step, no framework, no
+package.json. `README.md` is the human guide. This file holds the rules every session needs.
+
+## Before you say "done"
+
+1. **Run the checks:** `node tools/checks.mjs`. Every line has to pass. GitHub runs the same script after each push
+   (`.github/workflows/checks.yml`). If a check fails, fix the cause. Never loosen a check to get it green.
+2. **Changed what the teacher sees?** Screenshot it in headless Chrome at **1366×657**, the classroom Chromebook
+   screen, and look at the screenshot. If the tool prints, print it to PDF and look at that too. Check every state
+   you touched (empty, filled, after a toggle), using made-up names.
+3. **Report with real numbers** ("12 of 12 names seated", "4 checks passed"), not "looks fine".
+
+## Adding a tool
+
+1. Put one self-contained `.html` file in the repo root. Inline its CSS and JS.
+2. Add one entry to `TEACHER_TOOLS` in `tools.js`. Never edit `index.html` to add a tool, because it builds its
+   cards from that list.
+3. Run the checks, then commit and push.
+
+Every tool page must:
+- start with `<!doctype html>` and `<html lang="en">`, and have a viewport meta tag
+- have a back link to the shelf at the top left (`<a class="home" href="index.html">`), styled like the one in
+  `seating-chart.html`
+- work at 1366×657 with no page-level horizontal scroll
+- use the shelf's look: `--bg:#101820`, `--slate:#1D2833`, `--muted:#93A4B2`, `--brass:#D4A24C`, with Barlow
+  Condensed for headings, Space Grotesk for the UI and IBM Plex Mono for labels (Google Fonts, falling back to
+  system fonts)
+- need no libraries. The one exception is a library loaded lazily for an optional feature, the way
+  `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
+- (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry and the storage prefix)
+
+## Saved data and storage keys
+
+Every site under `jhoffmanteacher.github.io` shares **one** browser storage space, guitar-class included. So:
+- name every `localStorage` key `teachertools:<tool>:v1`, never a bare key or another repo's prefix
+- when a key is renamed, copy the old data across once on load and leave the old key in place (see `OLD_KEYS` in
+  `seating-chart.html`)
+- for anything the teacher must keep between computers, offer **Save file / Open file** (a `.json` file on their own
+  machine). Add a `.gitignore` pattern for that file type.
+
+## Student data: never in the repo, never sent to Claude
+
+- **The site is public.** Never commit real names, rosters, grades, IDs or saved tool output. `tools/checks.mjs`
+  fails the push if a data file (`.csv`, `.tsv`, `.xlsx`, `.json`, `.pdf`, `.docx`) is committed.
+- **Whatever Claude reads, lists, prints or screenshots is sent to Anthropic.** Never open, print or screenshot a
+  real roster, an Infinite Campus export or a saved chart file. Test data is made up ("Reyes, Maria").
+- Tools take a roster only when they're used, and it stays in the browser.
+
+## Habits that catch the expensive bugs
+
+- Grep before you edit. The same bug lives in sibling tools and in comments that describe old behaviour, so fix them
+  together.
+- If one kind of mistake turns up three or more times, add a permanent detector for it to `tools/checks.mjs`, and
+  watch it fail on a scratch copy before trusting it.
+- Product calls and rules that contradict each other go to Jonathan. Don't pick silently.
+
+## Working with Jonathan
+
+- Write to him in plain English. Claude handles all the git work.
+- Don't ask "should I proceed?" before obvious, reversible work. Pick a sensible default, do it, and say why.
+  Pause only for a real fork in the road or an outward-facing step.
+- **Shipping:** work in its own branch or worktree, then `git fetch` and rebase onto `origin/main`. Run the
+  checks on the rebased tip and fast-forward `main`. Never force-push, and never make a merge commit without
+  asking.

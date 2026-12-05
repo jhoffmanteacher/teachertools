@@ -1,0 +1,7 @@
+# GitHub Pages config. This is a plain static site: Jekyll templating is not used.
+# The only job of this file is to keep repo notes and dev tooling OFF the public
+# site. They stay in the git repo (still visible on github.com); they just aren't
+# served at https://jhoffmanteacher.github.io/teachertools/.
+exclude:
+  - "*.md"      # README, CLAUDE — notes for people and for Claude
+  - "tools/"    # checks.mjs — dev tooling, never served
