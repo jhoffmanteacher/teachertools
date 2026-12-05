@@ -56,9 +56,10 @@
   .flabel{display:block;font-weight:700;margin:0 0 4px}
   textarea{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
   textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:14px 0 10px;max-height:20em;overflow:auto}
+  .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-height:20em;overflow:auto}
   .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .outfoot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .outfoot{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .outfoot .note{flex:1 1 260px}
   .copy{flex:none;font:700 .95rem/1.2 var(--font-body);padding:8px 16px;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:var(--surface);cursor:pointer;min-width:9rem}
   .copy:hover{text-decoration:underline}
   .more{margin:24px 0 0;color:var(--muted)}
@@ -96,11 +97,11 @@
     <label class="flabel" for="making">What are you making? (optional)</label>
     <textarea id="making" rows="2" autocomplete="off"></textarea>
     <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
-    <pre class="out" id="reqOut" tabindex="0" aria-label="Your interview prompt, ready to paste"></pre>
     <div class="outfoot">
-      <p class="note">Open your project first, then paste this there.</p>
-      <button type="button" class="copy" id="reqCopy">Copy the prompt</button>
+      <button type="button" class="copy" id="reqCopy">Copy the prompt below</button>
+      <p class="note">Open your project first, then paste it there. Use it as written, or edit it before you send it.</p>
     </div>
+    <pre class="out" id="reqOut" tabindex="0" aria-label="Your interview prompt, ready to paste"></pre>
   </section>
   </div>
 
@@ -197,7 +198,7 @@
   function flash(btn, word){
     btn.textContent = word;
     clearTimeout(btn._t);
-    btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
+    btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt below"; }, 1600);
   }
   function copyText(btn, text, target){
     function fail(){
