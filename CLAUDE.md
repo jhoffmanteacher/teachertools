@@ -65,6 +65,8 @@ Every site under `jhoffmanteacher.github.io` shares **one** browser storage spac
   effort (high for multi-part builds). Mechanical jobs (searches, copying, lookups): Haiku 5.5 at low effort. If
   unsure, ask Jonathan in one multiple-choice question.
 - Write to him in plain English. Claude handles all the git work.
+- **Jonathan doesn't use VS Code.** Claude does all the editing, git and checks itself. Ask him to open VS Code only
+  for a specific task that truly needs it, and give him exact step-by-step instructions.
 - Don't ask "should I proceed?" before obvious, reversible work. Pick a sensible default, do it, and say why.
   Pause only for a real fork in the road or an outward-facing step.
 - **Shipping:** work in its own branch or worktree, then `git fetch` and rebase onto `origin/main`. Run the
