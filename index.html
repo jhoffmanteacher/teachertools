@@ -37,13 +37,13 @@
   /* One labeled row per category (TOOL_CATEGORIES in tools.js). Each
      category sets its own color pair; the label is always shown, so the
      color is never the only cue. */
-  section.cat-organization{--c:#1f7a4d;--c-soft:#e1f2e8}
+  section.cat-organization{--c:#17633d;--c-soft:#dcefe3}
   section.cat-ai{--c:#1d57b3;--c-soft:#e6eefa}
-  section.cat-handouts{--c:#a8530f;--c-soft:#fbecdc}
+  section.cat-handouts{--c:#7b3fa0;--c-soft:#f1e7f8}
   @media (prefers-color-scheme:dark){
-    section.cat-organization{--c:#6fd3a0;--c-soft:#173a2a}
+    section.cat-organization{--c:#5cbf8c;--c-soft:#163626}
     section.cat-ai{--c:#86b4ff;--c-soft:#1f2f48}
-    section.cat-handouts{--c:#f2a865;--c-soft:#3d2a17}
+    section.cat-handouts{--c:#c9a2f0;--c-soft:#2f2140}
   }
   :where(section.cat){--c:var(--accent);--c-soft:var(--accent-soft)}
   /* Each category is one row: its name on the left, its cards in a row
@@ -72,7 +72,8 @@
   .empty{background:var(--surface);border:1px dashed var(--line);border-radius:6px;
     padding:24px;color:var(--muted)}
 
-  .foot{margin-top:22px;color:var(--muted);font-size:17px}
+  .nt{display:flex;gap:7px;align-items:flex-start;margin:10px 0 0;color:var(--muted);font-size:17px;line-height:1.4}
+  .nt svg{flex:none;width:17px;height:17px;margin-top:3px}
 
   @media (max-width:760px){
     section.cat{grid-template-columns:1fr;gap:12px}
@@ -91,7 +92,6 @@
 
   <div id="shelf"></div>
 
-  <p class="foot">Rosters you paste stay on your computer.</p>
 </div>
 
 <script src="tools.js"></script>
@@ -177,6 +177,15 @@
       bl.className = "bl";
       bl.textContent = t.blurb;
       a.appendChild(bl);
+    }
+
+    if(t.note){
+      var nt = document.createElement("span");
+      nt.className = "nt";
+      nt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+      nt.appendChild(document.createTextNode(t.note));
+      a.appendChild(nt);
     }
 
     var go = document.createElement("span");

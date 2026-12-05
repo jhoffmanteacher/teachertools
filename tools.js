@@ -22,7 +22,9 @@
    repo. See README.md.
    ══════════════════════════════════════════════════════════════════════ */
 
-// The shelf shows one labeled, colored row per category, in this order. Every tool needs a
+// The shelf shows one labeled, colored row per category, in this order.
+// A tool entry may also have a `note`: one short line shown at the foot of
+// its card (e.g. that a roster stays on the teacher's computer). Every tool needs a
 // category from this list (tools/checks.mjs checks it). A new category also
 // needs its colors in index.html (.cat-<id>).
 const TOOL_CATEGORIES = [
@@ -38,6 +40,7 @@ const TEACHER_TOOLS = [
     name:  'Seating chart',
     blurb: 'Lay out any room, seat each period, print.',
     // Optional. Two-letter tile mark; falls back to the first letter of name.
+    note:  'Rosters you paste stay on your computer.',
     mark:  'SC'
   },
   {
@@ -45,6 +48,7 @@ const TEACHER_TOOLS = [
     category: 'organization',
     name:  'Phone Pocket Poster',
     blurb: 'Paste a roster and print a poster of big pocket numbers with first names, readable across the room.',
+    note:  'Rosters you paste stay on your computer.',
     mark:  'PP'
   },
   {
