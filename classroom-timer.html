@@ -479,7 +479,7 @@
   document.addEventListener("keydown", function(e){
     if(e.ctrlKey || e.metaKey || e.altKey) return;
     var el = e.target;
-    if(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")){
+    if(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")){
       if(e.key === "Escape" && anyBig()) leaveAll();
       return;
     }
