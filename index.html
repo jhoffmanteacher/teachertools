@@ -38,17 +38,41 @@
   header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 14px}
   header.top h1{margin:0}
 
-  /* Quick links box (QUICK_LINKS in tools.js): four tiles, top right. */
+  /* Quick links box: four tiles, top right. Each teacher fills their own
+     (saved in this browser); QUICK_LINKS in tools.js gives the starting set. */
   .ql{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px 12px}
   .ql h2{font:700 1rem/1.2 var(--font-display);margin:0 0 8px;color:var(--muted)}
   .ql ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,128px);gap:8px}
-  .ql li{display:flex}
+  .ql li{display:flex;position:relative}
   .ql a,.ql .empty{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 10px;
-    border-radius:6px;text-align:center;font-size:16px;line-height:1.25}
-  .ql a{border:1px solid var(--line);background:var(--bg);color:var(--accent);font-weight:700;text-decoration:none}
+    border-radius:6px;text-align:center;font:inherit;font-size:16px;line-height:1.25}
+  .ql a{border:1px solid var(--line);background:var(--bg);color:var(--accent);font-weight:700;text-decoration:none;padding-right:26px}
   .ql a:hover{border-color:var(--accent);text-decoration:underline}
-  .ql a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .ql .empty{border:2px dashed var(--line)}
+  .ql .empty{border:2px dashed var(--line);background:none;color:var(--muted);cursor:pointer}
+  .ql .empty:hover{border-color:var(--accent);color:var(--accent)}
+  .ql .empty svg{width:22px;height:22px}
+  .ql .edit{position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;display:grid;place-items:center;
+    border:0;border-radius:4px;background:none;color:var(--muted);cursor:pointer}
+  .ql .edit:hover{background:var(--accent-soft);color:var(--accent)}
+  .ql .edit svg{width:15px;height:15px}
+  .ql a:focus-visible,.ql button:focus-visible,.qd :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* The picker that opens from a tile. */
+  .qd{border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:20px 22px;
+    width:min(440px,calc(100vw - 28px))}
+  .qd::backdrop{background:rgba(10,15,22,.45)}
+  .qd h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 14px}
+  .qd label{display:block;font-weight:700;margin:12px 0 4px}
+  .qd select,.qd input{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;
+    background:var(--bg);color:var(--ink)}
+  .qd .or{margin:16px 0 0;color:var(--muted);font-weight:700}
+  .qd .msg{min-height:1.4em;margin:10px 0 0;color:#b02a4a;font-size:16px}
+  @media (prefers-color-scheme:dark){.qd .msg{color:#f29bb0}}
+  .qd .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .qd .row button{font:inherit;font-weight:700;min-height:42px;padding:0 16px;border-radius:6px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);cursor:pointer}
+  .qd .row .primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+  .qd .row .right{margin-left:auto}
 
 
   /* One labeled row per category (TOOL_CATEGORIES in tools.js). Each
@@ -120,6 +144,25 @@
     </nav>
   </header>
 
+  <dialog class="qd" id="ql-dlg" aria-labelledby="ql-dlg-h">
+    <form id="ql-form" novalidate>
+      <h2 id="ql-dlg-h">Quick link</h2>
+      <label for="ql-tool">Pick a tool from this page</label>
+      <select id="ql-tool"><option value="">Choose a tool</option></select>
+      <p class="or">Or add any website</p>
+      <label for="ql-name">Name</label>
+      <input id="ql-name" type="text" autocomplete="off" placeholder="Google Classroom">
+      <label for="ql-url">Web address</label>
+      <input id="ql-url" type="text" inputmode="url" autocomplete="off" placeholder="classroom.google.com">
+      <p class="msg" id="ql-msg" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="ql-cancel">Cancel</button>
+        <button type="button" class="right" id="ql-clear">Empty this tile</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="shelf"></div>
 
 </div>
@@ -177,24 +220,91 @@
   };
 
   var shelf = document.getElementById("shelf");
-  /* Quick links: always four tiles; one with no href is an empty box. */
-  var links = (typeof QUICK_LINKS !== "undefined" && QUICK_LINKS) || [];
-  var qlList = document.getElementById("ql-list");
-  for(var q = 0; q < 4; q++){
-    var ql = links[q] || {}, li = document.createElement("li"), el;
-    if(ql.href){
-      el = document.createElement("a");
-      el.href = ql.href;
-      el.textContent = ql.label || ql.href;
-      if(/^https?:/.test(ql.href)){ el.target = "_blank"; el.rel = "noopener"; }
-    } else {
-      el = document.createElement("span");
-      el.className = "empty";
-      el.setAttribute("aria-label", "Empty");
-    }
-    li.appendChild(el);
-    qlList.appendChild(li);
+  /* Quick links: always four tiles. A teacher fills each one from a picker:
+     a tool on this shelf, or any website. Saved in this browser only. */
+  var QL_KEY = "teachertools:quick-links:v1";
+  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var qlTools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
+  function qlClean(x){ return (x && typeof x.href === "string" && x.href) ? { label: String(x.label || ""), href: x.href } : null; }
+  function qlLoad(){
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(QL_KEY) || "null"); } catch(e){}
+    var src = (saved && Array.isArray(saved.links)) ? saved.links : ((typeof QUICK_LINKS !== "undefined" && QUICK_LINKS) || []);
+    var out = [];
+    for(var i = 0; i < 4; i++) out.push(qlClean(src[i]));
+    return out;
   }
+  var qlLinks = qlLoad();
+  function qlSave(){ try { localStorage.setItem(QL_KEY, JSON.stringify({ v: 1, links: qlLinks })); } catch(e){} }
+
+  var qlList = document.getElementById("ql-list");
+  function qlRender(){
+    qlList.textContent = "";
+    qlLinks.forEach(function(ql, i){
+      var li = document.createElement("li");
+      if(ql){
+        var a = document.createElement("a");
+        a.href = ql.href;
+        a.textContent = ql.label || ql.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+        if(/^https?:/i.test(ql.href)){ a.target = "_blank"; a.rel = "noopener"; }
+        var ed = document.createElement("button");
+        ed.type = "button"; ed.className = "edit"; ed.innerHTML = PEN;
+        ed.setAttribute("aria-label", "Change quick link: " + a.textContent); ed.title = "Change";
+        ed.addEventListener("click", function(){ qlOpen(i); });
+        li.appendChild(a); li.appendChild(ed);
+      } else {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "empty"; b.innerHTML = PLUS;
+        b.setAttribute("aria-label", "Add a quick link"); b.title = "Add a quick link";
+        b.addEventListener("click", function(){ qlOpen(i); });
+        li.appendChild(b);
+      }
+      qlList.appendChild(li);
+    });
+  }
+
+  var dlg = document.getElementById("ql-dlg"), qlForm = document.getElementById("ql-form");
+  var fTool = document.getElementById("ql-tool"), fName = document.getElementById("ql-name"), fUrl = document.getElementById("ql-url");
+  var fMsg = document.getElementById("ql-msg"), fClear = document.getElementById("ql-clear");
+  var qlIdx = 0;
+  qlTools.forEach(function(t){
+    var o = document.createElement("option"); o.value = t.file; o.textContent = t.name; fTool.appendChild(o);
+  });
+  function qlOpen(i){
+    qlIdx = i;
+    var cur = qlLinks[i], isTool = cur && qlTools.some(function(t){ return t.file === cur.href; });
+    fTool.value = isTool ? cur.href : "";
+    fName.value = cur && !isTool ? cur.label : "";
+    fUrl.value = cur && !isTool ? cur.href : "";
+    fMsg.textContent = "";
+    fClear.hidden = !cur;
+    if(dlg.showModal){ dlg.showModal(); } else { dlg.setAttribute("open", ""); }
+    (isTool || !cur ? fTool : fName).focus();
+  }
+  function qlClose(){ if(dlg.close){ dlg.close(); } else { dlg.removeAttribute("open"); } }
+  /* A tool and a website are either/or: choosing one empties the other. */
+  fTool.addEventListener("change", function(){ if(fTool.value){ fName.value = ""; fUrl.value = ""; } fMsg.textContent = ""; });
+  [fName, fUrl].forEach(function(f){ f.addEventListener("input", function(){ if(f.value) fTool.value = ""; fMsg.textContent = ""; }); });
+  qlForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var pick = null;
+    if(fTool.value){
+      var t = qlTools.filter(function(t){ return t.file === fTool.value; })[0];
+      if(t) pick = { label: t.name, href: t.file };
+    } else {
+      var url = fUrl.value.trim(), name = fName.value.trim();
+      if(!url){ fMsg.textContent = name ? "Add the web address too." : "Pick a tool, or type a website's address."; fUrl.focus(); return; }
+      if(/^[a-z][a-z0-9+.\-]*:/i.test(url) && !/^https?:\/\//i.test(url)){ fMsg.textContent = "Use a web address that starts with https://"; fUrl.focus(); return; }
+      if(!/^https?:\/\//i.test(url)) url = "https://" + url;
+      if(/\s/.test(url) || !/^https?:\/\/[^\/.]+\.[^\/]/i.test(url)){ fMsg.textContent = "That doesn't look like a web address. Try something like classroom.google.com"; fUrl.focus(); return; }
+      pick = { label: name, href: url };
+    }
+    qlLinks[qlIdx] = pick; qlSave(); qlRender(); qlClose();
+  });
+  document.getElementById("ql-cancel").addEventListener("click", qlClose);
+  fClear.addEventListener("click", function(){ qlLinks[qlIdx] = null; qlSave(); qlRender(); qlClose(); });
+  qlRender();
 
   var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
   var cats = ((typeof TOOL_CATEGORIES !== "undefined" && TOOL_CATEGORIES) || []).slice();

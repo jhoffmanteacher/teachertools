@@ -23,9 +23,10 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 // Quick links: the box at the top right of the shelf. Always four tiles.
-// Fill a tile with a label and an address, e.g.
-//   { label: 'Google Classroom', href: 'https://classroom.google.com/' }
-// A tile with no href shows as an empty dashed box.
+// Each teacher fills their own by clicking a tile (a tool from this shelf, or
+// any website); that choice is saved in their browser. This list is only the
+// starting set for someone who has not set any. A tile with no href starts
+// empty, e.g. { label: 'Google Classroom', href: 'https://classroom.google.com/' }
 const QUICK_LINKS = [
   { label: '', href: '' },
   { label: '', href: '' },
@@ -47,12 +48,11 @@ const TOOL_CATEGORIES = [
 
 const TEACHER_TOOLS = [
   {
-    file:  'noise-meter.html',
+    file:  'classroom-timer.html',
     category: 'classroom',
-    name:  'Noise Meter',
-    blurb: 'Project a big green, yellow or red face that shows how loud the room is.',
-    note:  'Uses your microphone. Nothing is recorded or sent.',
-    mark:  'NM'
+    name:  'Classroom Timer',
+    blurb: 'Big countdowns to project, with a soft chime. Run several at once, each with a note.',
+    mark:  'CT'
   },
   {
     file:  'seating-chart.html',
@@ -132,10 +132,11 @@ const TEACHER_TOOLS = [
     mark:  'CQ'
   },
   {
-    file:  'classroom-timer.html',
+    file:  'noise-meter.html',
     category: 'classroom',
-    name:  'Classroom Timer',
-    blurb: 'Big countdowns to project, with a soft chime. Run several at once, each with a note.',
-    mark:  'CT'
+    name:  'Noise Meter',
+    blurb: 'Project a big green, yellow or red face that shows how loud the room is.',
+    note:  'Uses your microphone. Nothing is recorded or sent.',
+    mark:  'NM'
   }
 ];
