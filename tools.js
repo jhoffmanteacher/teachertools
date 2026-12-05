@@ -87,5 +87,12 @@ const TEACHER_TOOLS = [
     name:  'Starting with Claude Sentence Frames',
     blurb: 'Individual sentence frames for Education App building to use with Claude',
     mark:  'SS'
+  },
+  {
+    file:  'classroom-timer.html',
+    category: 'classroom',
+    name:  'Classroom Timer',
+    blurb: 'Big countdowns to project, with a soft chime. Run several at once, each with a note.',
+    mark:  'CT'
   }
 ];

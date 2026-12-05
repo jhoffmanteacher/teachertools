@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Classroom Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f1f4f7;
+    --card:#ffffff;
+    --ink:#17202b;
+    --muted:#566373;
+    --line:#d5dce4;
+    --line-strong:#aab6c2;
+    --accent:#1d57b3;
+    --accent-ink:#ffffff;
+    --accent-soft:#e3ecfa;
+    --field:#ffffff;
+    --btn:#eef2f6;
+    --btn-hover:#e2e8ef;
+    --track:#e4e9ef;
+    --soon:#b06a00;
+    --done:#17633d;
+    --done-soft:#e2f2e8;
+    --font-ui:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-head:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#11161c;
+      --card:#19212a;
+      --ink:#e7ecf2;
+      --muted:#9ba8b7;
+      --line:#2d3845;
+      --line-strong:#4f5d6b;
+      --accent:#86b4ff;
+      --accent-ink:#0f1419;
+      --accent-soft:#1f2f48;
+      --field:#131a21;
+      --btn:#242d37;
+      --btn-hover:#2e3945;
+      --track:#26303b;
+      --soon:#f0b357;
+      --done:#6fd39a;
+      --done-soft:#17301f;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:var(--font-ui);font-size:17px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1440px;margin:0 auto;padding:18px 18px 56px}
+
+  /* ---------- header ---------- */
+  header.top{padding-bottom:14px;margin-bottom:16px}
+  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
+  a.home:hover{text-decoration:underline}
+  a.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:34px;margin:0;line-height:1.05}
+  .titleblock p{margin:6px 0 0;color:var(--muted);font-size:17px}
+
+  input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button{
+    font-family:var(--font-ui);font-size:17px;font-weight:700;cursor:pointer;
+    background:var(--btn);color:var(--ink);border:1px solid var(--line);
+    padding:10px 16px;border-radius:8px;transition:background .12s ease,border-color .12s ease;
+  }
+  button:hover{background:var(--btn-hover);border-color:var(--line-strong)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:120px}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.45;cursor:default}
+  button:disabled:hover{background:var(--btn);border-color:var(--line)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+  .toolbar .sp{flex:1 1 auto}
+  label.check{display:flex;align-items:center;gap:8px}
+  input[type=checkbox]{accent-color:var(--accent);width:20px;height:20px}
+  .hint{color:var(--muted);font-size:17px;margin:16px 0 0}
+  kbd{font-family:var(--font-ui);font-size:15px;border:1px solid var(--line-strong);border-bottom-width:2px;
+    border-radius:4px;padding:0 6px;background:var(--btn)}
+
+  /* ---------- the timers ---------- */
+  .board{display:grid;gap:16px;grid-template-columns:1fr}
+  .board.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+  .timer{container-type:inline-size;padding:16px 20px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .tophead{display:flex;gap:10px;width:100%;align-items:center}
+  input.label{
+    flex:1 1 auto;min-width:0;background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
+    font-family:var(--font-head);font-weight:700;font-size:22px;padding:6px 12px;border-radius:6px;text-align:center;
+  }
+  input.label::placeholder{color:var(--muted);font-weight:600;opacity:.8}
+  button.remove{font-size:15px;padding:7px 12px}
+  .status{font-family:var(--font-head);font-weight:700;font-size:22px;min-height:33px;color:var(--muted);margin:10px 0 0}
+  .digits{
+    font-family:var(--font-head);font-weight:700;font-variant-numeric:tabular-nums;
+    font-size:clamp(64px,24cqi,280px);line-height:1;letter-spacing:-.02em;margin:4px 0 12px;color:var(--ink);
+  }
+  .over{font-size:19px;color:var(--muted);min-height:28px;margin:-4px 0 6px}
+  .bar{width:min(100%,1100px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
+  .bar > i{display:block;height:100%;width:100%;background:var(--accent);border-radius:7px;transition:width .25s linear}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .setup{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--line);width:100%}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+  .preset{min-width:76px;white-space:nowrap}
+  .preset.on{border-color:var(--accent);background:var(--accent-soft)}
+  label.num{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  input[type=number]{
+    width:78px;background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
+    font-family:var(--font-ui);font-size:19px;padding:7px 9px;border-radius:6px;
+  }
+
+  .timer.soon .bar > i{background:var(--soon)}
+  .timer.done{background:var(--done-soft)}
+  .timer.done .status,.timer.done .digits{color:var(--done)}
+  .timer.done .bar > i{background:var(--done)}
+  @media (prefers-reduced-motion:no-preference){
+    .timer.done .digits{animation:pulse 1.6s ease-in-out 3}
+  }
+  @keyframes pulse{50%{opacity:.45}}
+
+  /* ---------- full screen (projector) ---------- */
+  /* One timer: that card fills the screen. All timers: the board does. */
+  .timer.big,.board.allbig{position:fixed;inset:0;z-index:10;border:0;border-radius:0;margin:0}
+  .timer.big{justify-content:center;background:var(--card)}
+  .timer.big.done{background:var(--done-soft)}
+  .board.allbig{background:var(--bg);padding:14px;gap:14px;grid-template-columns:1fr;grid-auto-rows:1fr}
+  .board.allbig[data-n="2"],.board.allbig[data-n="4"]{grid-template-columns:1fr 1fr}
+  .board.allbig[data-n="3"],.board.allbig[data-n="5"],.board.allbig[data-n="6"]{grid-template-columns:1fr 1fr 1fr}
+  .board.allbig .timer{justify-content:center;min-height:0;overflow:hidden}
+  .timer.big .setup,.timer.big .remove,.board.allbig .setup,.board.allbig .remove{display:none}
+  .timer.big input.label,.board.allbig input.label{background:transparent;border-color:transparent;pointer-events:none}
+  .timer.big input.label:placeholder-shown,.board.allbig input.label:placeholder-shown{visibility:hidden}
+  .timer.big input.label{font-size:clamp(28px,5vh,64px)}
+  .timer.big .status{font-size:clamp(22px,4vh,48px);min-height:1.4em}
+  .timer.big .digits{font-size:min(28vw,52vh)}
+  .timer.big .over{font-size:clamp(19px,3vh,36px)}
+  .timer.big .bar{width:min(90vw,1600px);height:clamp(14px,2vh,26px)}
+  .board.allbig .act-big{display:none}
+  .board.allbig input.label{font-size:clamp(22px,6cqi,56px)}
+  .board.allbig .status{font-size:clamp(20px,4cqi,40px)}
+  .board.allbig .digits{font-size:min(28cqi,30vh)}
+  .board.allbig[data-n="2"] .digits,.board.allbig[data-n="3"] .digits{font-size:min(28cqi,55vh)}
+  .board.allbig .controls{margin-top:12px}
+  .board.allbig .controls button{font-size:15px;padding:7px 12px}
+  #leaveAll{display:none}
+  .board.allbig ~ #leaveAll{display:block;position:fixed;right:14px;bottom:14px;z-index:11}
+  body.isbig{overflow:hidden}
+
+  @media (max-width:700px){
+    .wrap{padding:14px 12px 40px}
+    .titleblock h1{font-size:28px}
+    .timer{padding:14px 12px 18px}
+    .preset{min-width:0;flex:1 1 60px;padding:10px 6px}
+    .controls button{flex:1 1 40%}
+    .timer.big .digits{font-size:min(30vw,52vh)}
+    .board.allbig{grid-template-columns:1fr !important}
+  }
+</style>
+
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="titleblock">
+      <a class="home" href="index.html">&larr; Home</a>
+      <h1>Classroom Timer</h1>
+      <p>Big countdowns to project. Run one, or several at once with a note on each. A soft chime plays when time is up.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <button type="button" id="addTimer">+ Add a timer</button>
+      <button type="button" id="allBig" hidden>Show all full screen</button>
+      <span class="sp"></span>
+      <label class="check"><input type="checkbox" id="soundOn" checked> Chime when time is up</label>
+      <button type="button" id="testBtn">Test the chime</button>
+    </div>
+
+    <div class="board" id="board" data-n="1"></div>
+    <button type="button" id="leaveAll">Leave full screen</button>
+
+    <p class="hint">Keys work on the timer you last clicked: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen, <kbd>Esc</kbd> leave full screen. Your timers and notes stay in this browser.</p>
+  </main>
+</div>
+
+<template id="timerTpl">
+  <section class="card timer" aria-label="Timer">
+    <div class="tophead">
+      <input class="label" type="text" maxlength="60" placeholder="What is this timer for? (optional)" aria-label="Note for this timer">
+      <button class="remove" type="button">Remove</button>
+    </div>
+    <p class="status">Ready</p>
+    <div class="digits" role="timer">5:00</div>
+    <div class="over"></div>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <div class="controls">
+      <button class="primary act-start" type="button">Start</button>
+      <button class="act-reset" type="button">Reset</button>
+      <button class="act-add" type="button">+1 min</button>
+      <button class="act-big" type="button">Full screen</button>
+    </div>
+    <div class="setup">
+      <div class="row presets">
+        <button class="preset" type="button" data-sec="60">1 min</button>
+        <button class="preset" type="button" data-sec="180">3 min</button>
+        <button class="preset" type="button" data-sec="300">5 min</button>
+        <button class="preset" type="button" data-sec="600">10 min</button>
+      </div>
+      <form class="row custom">
+        <label class="num"><input type="number" class="in-min" min="0" max="99" step="1" value="5" inputmode="numeric" aria-label="Minutes"> min</label>
+        <label class="num"><input type="number" class="in-sec" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="Seconds"> sec</label>
+        <button type="submit">Set</button>
+      </form>
+    </div>
+  </section>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "teachertools:classroom-timer:v1";
+  var MAX_TIMERS = 6, MAX_SEC = 5999;
+  var $ = function(id){ return document.getElementById(id); };
+  var board = $("board"), soundOn = $("soundOn"), addTimerBtn = $("addTimer"), allBigBtn = $("allBig");
+
+  /* Each timer keeps an end time on the clock, not a tick count, so a busy or
+     hidden tab never drifts.  mode: ready | running | paused | done */
+  var timers = [];
+  var current = null;   // the timer the keys act on
+  var loop = null;
+
+  function makeTimer(saved){
+    var t = { label:"", total:300, left:300, endAt:0, mode:"ready" };
+    if(saved && typeof saved === "object"){
+      if(typeof saved.label === "string") t.label = saved.label.slice(0, 60);
+      if(typeof saved.total === "number" && saved.total >= 1 && saved.total <= MAX_SEC) t.total = Math.round(saved.total);
+      t.left = t.total;
+      if(typeof saved.left === "number" && saved.left >= 0 && saved.left <= MAX_SEC) t.left = saved.left;
+      if(saved.mode === "paused") t.mode = "paused";
+      if((saved.mode === "running" || saved.mode === "done") && typeof saved.endAt === "number"){
+        t.endAt = saved.endAt;
+        // Time ran out while the page was closed: show it as done, no chime.
+        t.mode = saved.endAt > Date.now() ? "running" : "done";
+      }
+    }
+    t.el = $("timerTpl").content.firstElementChild.cloneNode(true);
+    t.q = function(sel){ return t.el.querySelector(sel); };
+    t.q("input.label").value = t.label;
+    wire(t);
+    return t;
+  }
+
+  // ---------- saved timers (this browser only) ----------
+  function load(){
+    var s = null;
+    try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+    if(s && typeof s === "object"){
+      if(typeof s.sound === "boolean") soundOn.checked = s.sound;
+      if(Array.isArray(s.timers)) s.timers.slice(0, MAX_TIMERS).forEach(function(x){ timers.push(makeTimer(x)); });
+    }
+    if(!timers.length) timers.push(makeTimer(null));
+  }
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({
+        v:1, sound:soundOn.checked,
+        timers: timers.map(function(t){
+          return { label:t.label, total:t.total, left:t.left, endAt:t.endAt, mode:t.mode };
+        })
+      }));
+    }catch(e){}
+  }
+
+  // ---------- display ----------
+  function fmt(sec){
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function remaining(t){ return t.mode === "running" ? (t.endAt - Date.now()) / 1000 : t.left; }
+
+  function render(t){
+    var r = remaining(t);
+    if(t.mode === "running" && r <= 0){ finish(t); return; }
+    var shown = t.mode === "done" ? 0 : r;
+    t.q(".digits").textContent = fmt(shown);
+    t.q(".bar > i").style.width = (t.total > 0 ? Math.max(0, Math.min(1, shown / t.total)) * 100 : 0) + "%";
+    t.el.classList.toggle("soon", t.mode !== "done" && r <= 60 && t.total > 60);
+    t.el.classList.toggle("done", t.mode === "done");
+    t.q(".status").textContent = { ready:"Ready", running:"", paused:"Paused", done:"Time's up" }[t.mode];
+    var over = t.mode === "done" ? (Date.now() - t.endAt) / 1000 : 0;
+    t.q(".over").textContent = over >= 1 ? "Over by " + fmt(Math.floor(over)) : "";
+    t.q(".act-start").textContent = t.mode === "running" ? "Pause" : (t.mode === "paused" ? "Resume" : "Start");
+    var ps = t.el.querySelectorAll(".preset");
+    for(var i = 0; i < ps.length; i++) ps[i].classList.toggle("on", +ps[i].getAttribute("data-sec") === t.total);
+    t.el.setAttribute("aria-label", t.label ? "Timer: " + t.label : "Timer");
+  }
+  function renderAll(){
+    timers.forEach(render);
+    var run = timers.filter(function(t){ return t.mode === "running"; });
+    var first = run.length ? run.slice().sort(function(a, b){ return a.endAt - b.endAt; })[0] : null;
+    document.title = first ? fmt(remaining(first)) + (first.label ? " " + first.label : "") + " · Classroom Timer"
+                   : timers.some(function(t){ return t.mode === "done"; }) ? "Time's up · Classroom Timer"
+                   : "Classroom Timer";
+    var busy = timers.some(function(t){ return t.mode === "running" || t.mode === "done"; });
+    if(busy && !loop) loop = setInterval(renderAll, 250);
+    if(!busy && loop){ clearInterval(loop); loop = null; }
+    if(run.length) keepAwake(); else releaseWake();
+  }
+  function layout(){
+    var n = timers.length;
+    board.setAttribute("data-n", n);
+    board.classList.toggle("many", n > 1);
+    allBigBtn.hidden = n < 2;
+    addTimerBtn.disabled = n >= MAX_TIMERS;
+    timers.forEach(function(t){ t.q(".remove").hidden = n < 2; });
+  }
+
+  // ---------- one timer's controls ----------
+  function setTime(t, sec){
+    sec = Math.max(1, Math.min(MAX_SEC, Math.round(sec)));
+    t.total = t.left = sec;
+    t.mode = "ready";
+    t.q(".in-min").value = Math.floor(sec / 60);
+    t.q(".in-sec").value = sec % 60;
+  }
+  function start(t){
+    unlockAudio();
+    if(t.mode === "done" || t.left <= 0) t.left = t.total;
+    t.endAt = Date.now() + t.left * 1000;
+    t.mode = "running";
+  }
+  function pause(t){
+    t.left = Math.max(0, (t.endAt - Date.now()) / 1000);
+    t.mode = "paused";
+  }
+  function reset(t){ t.left = t.total; t.mode = "ready"; }
+  function addMinute(t){
+    if(t.mode === "done"){ t.total = t.left = 60; start(t); return; }
+    t.total = Math.min(MAX_SEC, t.total + 60);
+    if(t.mode === "running") t.endAt += 60 * 1000;
+    else t.left = Math.min(MAX_SEC, t.left + 60);
+  }
+  function finish(t){
+    t.mode = "done";
+    t.left = 0;
+    save();
+    if(soundOn.checked) chime();
+    render(t);
+  }
+  function toggleRun(t){ t.mode === "running" ? pause(t) : start(t); }
+
+  function act(t, fn){ return function(e){ current = t; fn(e); save(); renderAll(); }; }
+  function wire(t){
+    t.el.addEventListener("pointerdown", function(){ current = t; });
+    t.el.addEventListener("focusin", function(){ current = t; });
+    t.q(".act-start").addEventListener("click", act(t, function(){ toggleRun(t); }));
+    t.q(".act-reset").addEventListener("click", act(t, function(){ reset(t); }));
+    t.q(".act-add").addEventListener("click", act(t, function(){ addMinute(t); }));
+    t.q(".act-big").addEventListener("click", function(){ current = t; toggleBig(t); });
+    t.q(".remove").addEventListener("click", function(){ removeTimer(t); });
+    t.q(".presets").addEventListener("click", act(t, function(e){
+      var b = e.target.closest(".preset");
+      if(!b) return;
+      setTime(t, +b.getAttribute("data-sec"));
+      start(t);
+    }));
+    t.q("form.custom").addEventListener("submit", function(e){
+      e.preventDefault();
+      act(t, function(){
+        var m = Math.max(0, Math.min(99, parseInt(t.q(".in-min").value, 10) || 0));
+        var s = Math.max(0, Math.min(59, parseInt(t.q(".in-sec").value, 10) || 0));
+        if(m * 60 + s < 1){ t.q(".in-sec").focus(); return; }
+        setTime(t, m * 60 + s);
+      })();
+    });
+    t.q("input.label").addEventListener("input", function(e){ t.label = e.target.value.slice(0, 60); save(); render(t); });
+    t.q(".in-min").value = Math.floor(t.total / 60);
+    t.q(".in-sec").value = t.total % 60;
+  }
+
+  function addTimer(){
+    if(timers.length >= MAX_TIMERS) return;
+    var t = makeTimer(null);
+    timers.push(t);
+    board.appendChild(t.el);
+    layout(); save(); renderAll();
+    current = t;
+    t.q("input.label").focus();
+  }
+  function removeTimer(t){
+    if(timers.length < 2) return;
+    var i = timers.indexOf(t);
+    timers.splice(i, 1);
+    t.el.remove();
+    if(current === t) current = null;
+    layout(); save(); renderAll();
+    var next = timers[Math.min(i, timers.length - 1)];
+    if(next) next.q("input.label").focus();
+  }
+  addTimerBtn.addEventListener("click", addTimer);
+  soundOn.addEventListener("change", save);
+  $("testBtn").addEventListener("click", function(){ unlockAudio(); chime(); });
+
+  // ---------- full screen ----------
+  function bigOne(){ for(var i = 0; i < timers.length; i++) if(timers[i].el.classList.contains("big")) return timers[i]; return null; }
+  function anyBig(){ return !!bigOne() || board.classList.contains("allbig"); }
+  function enterFs(el){
+    if(el.requestFullscreen){ try{ var p = el.requestFullscreen(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  }
+  function blurFocus(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  function leaveAll(){
+    timers.forEach(function(t){ t.el.classList.remove("big"); t.q(".act-big").textContent = "Full screen"; });
+    board.classList.remove("allbig");
+    document.body.classList.remove("isbig");
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+  }
+  function toggleBig(t){
+    if(anyBig()){ leaveAll(); return; }
+    // The class does the work, so it also works where the browser has no full-screen mode (iPhone).
+    t.el.classList.add("big");
+    t.q(".act-big").textContent = "Leave full screen";
+    document.body.classList.add("isbig");
+    blurFocus();  // so Space starts or pauses instead of pressing this button again
+    enterFs(t.el);
+  }
+  allBigBtn.addEventListener("click", function(){
+    if(anyBig()) leaveAll();
+    board.classList.add("allbig");
+    document.body.classList.add("isbig");
+    timers.forEach(function(t){ t.q(".act-big").textContent = "Leave full screen"; });
+    blurFocus();
+    enterFs(document.documentElement);
+  });
+  $("leaveAll").addEventListener("click", leaveAll);
+  document.addEventListener("fullscreenchange", function(){
+    if(!document.fullscreenElement && anyBig()) leaveAll();
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    var el = e.target;
+    if(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")){
+      if(e.key === "Escape" && anyBig()) leaveAll();
+      return;
+    }
+    var t = bigOne() || (timers.indexOf(current) >= 0 ? current : timers[0]);
+    if(!t) return;
+    if(e.key === " " || e.code === "Space"){
+      if(el && el.tagName === "BUTTON") return;  // Space presses the focused button
+      e.preventDefault();
+      toggleRun(t); save(); renderAll();
+    } else if(e.key === "r" || e.key === "R"){ reset(t); save(); renderAll(); }
+    else if(e.key === "f" || e.key === "F"){ toggleBig(t); }
+    else if(e.key === "Escape" && anyBig()){ leaveAll(); }
+  });
+
+  // ---------- keep the screen on while a timer runs ----------
+  var wake = null, wakeAsked = false;
+  function keepAwake(){
+    if(wake || wakeAsked || document.visibilityState !== "visible") return;
+    try{
+      if(navigator.wakeLock){
+        wakeAsked = true;
+        navigator.wakeLock.request("screen").then(function(w){ wake = w; wakeAsked = false; })
+          .catch(function(){ wakeAsked = false; });
+      }
+    }catch(e){ wakeAsked = false; }
+  }
+  function releaseWake(){
+    try{ if(wake) wake.release(); }catch(e){}
+    wake = null;
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible"){ wake = null; renderAll(); }
+  });
+
+  // ---------- the chime (made in the browser; no sound files) ----------
+  var actx = null;
+  function unlockAudio(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!actx) actx = new AC();
+      if(actx.state === "suspended" && actx.resume) actx.resume().catch(function(){});
+    }catch(e){ actx = null; }
+  }
+  // A soft bell: three falling notes, each a sine with two quiet overtones.
+  function bell(t0, freq, vol){
+    var out = actx.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    out.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
+    out.connect(actx.destination);
+    [[1, 1], [2.76, 0.28], [5.4, 0.1]].forEach(function(p){
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq * p[0];
+      g.gain.value = p[1];
+      o.connect(g); g.connect(out);
+      o.start(t0); o.stop(t0 + 2.5);
+    });
+  }
+  var lastChime = 0;
+  function chime(){
+    if(!actx) unlockAudio();
+    if(!actx) return;
+    var now = Date.now();
+    if(now - lastChime < 1500) return;  // two timers ending together ring once
+    lastChime = now;
+    try{
+      var t = actx.currentTime + 0.05;
+      bell(t, 784, 0.22);         // G5
+      bell(t + 0.5, 659.3, 0.22); // E5
+      bell(t + 1.0, 523.3, 0.26); // C5
+    }catch(e){}
+  }
+
+  load();
+  timers.forEach(function(t){ board.appendChild(t.el); });
+  current = timers[0];
+  layout();
+  renderAll();
+})();
+</script>
+</body>
+</html>
