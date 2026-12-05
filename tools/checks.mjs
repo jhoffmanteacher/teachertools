@@ -14,6 +14,8 @@
 //   8  pages that share starter data (SAME_DATA) hold identical DATA blocks
 //   9  every page loads count.js (usage counts), and count.js talks only to Firestore, keeps only
 //      its visitor id, and reads nothing a teacher typed or stored
+//  10  every page that takes a roster file (id="rosterFile") holds the same ROSTER READER block,
+//      byte for byte, so a parser fix reaches every roster tool
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -133,6 +135,29 @@ else {
 }
 pages.forEach(f => { if (!/<script src="count\.js"( defer)?><\/script>/.test(readFileSync(join(ROOT, f), 'utf8'))) p9.push(`${f}: does not load count.js`); });
 check('9', `usage counts: count.js loaded on every page (${pages.length} pages), Firestore only`, p9);
+
+// 10 — the roster reader (parser, period splitter, Edit names list, Excel and PDF reading) is
+// copied into every roster page. Copies drift, and every bug the sample rosters found lived in
+// one copy and not another (2026-12-05), so the copies must match.
+const p10 = [];
+const START = '/* ===== ROSTER READER: start =====', END = '/* ===== ROSTER READER: end ===== */';
+const rosterPages = pages.filter(f => /id="rosterFile"/.test(readFileSync(join(ROOT, f), 'utf8')));
+let firstBlock = null, firstPage = null;
+rosterPages.forEach(f => {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  const a = src.indexOf(START), b = src.indexOf(END);
+  if (a < 0 || b < a) { p10.push(`${f}: takes a roster file but has no ROSTER READER block`); return; }
+  if (src.indexOf(START, a + 1) >= 0) { p10.push(`${f}: holds the ROSTER READER block twice`); return; }
+  const block = src.slice(a, b + END.length);
+  if (firstBlock === null) { firstBlock = block; firstPage = f; return; }
+  if (block !== firstBlock) {
+    const x = block.split('\n'), y = firstBlock.split('\n');
+    let i = 0; while (i < x.length && x[i] === y[i]) i++;
+    p10.push(`${f}: ROSTER READER differs from ${firstPage} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
+  }
+});
+if (rosterPages.length < 4) p10.push(`only ${rosterPages.length} roster pages found; expected at least 4`);
+check('10', `roster reader is the same on every roster page (${rosterPages.length} pages)`, p10);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

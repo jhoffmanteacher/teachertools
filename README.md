@@ -76,5 +76,13 @@ default branch, root folder. The shelf lands at
 | `handout-builder.html` | Handout Builder: the teacher attaches a handout they already use; the copied prompt has Claude interview them (one question at a time, each skippable), then make a new handout with new content in the same format and style, as a Word file. Stores nothing |
 | `handout-templates.html` | Handout Templates (under construction): six basic handout types for any subject (worksheet, notes with check-ins, graphic organizer, exit ticket, vocabulary page, guided notes). Downloads a blank Word template built in the browser, copies it for Google Docs, and writes the request that has Claude fill the template, add an answer key and check its work. Stores nothing |
 | `nonfiction-article-handouts.html` | Structured Reading Handouts: four nonfiction reading and article formats (two-read, three Main Idea strategies). Downloads a blank Word template built in the browser, copies it for Google Docs, and writes the request that has Claude fill the template. Stores nothing |
-| `name-picker.html` | Random Name Picker: paste or upload a roster per class, pick a student at random with no repeats until everyone has had a turn, skip absent students for the day, Big screen for projecting. Roster reader copied from `phone-pocket-poster.html`; can bring in the poster's saved periods. Saved in this browser, with Save file / Open file as the backup |
+| `name-picker.html` | Random Name Picker: paste or upload a roster per class, pick a student at random with no repeats until everyone has had a turn, skip absent students for the day, Big screen for projecting. Shares the roster reader (below); can bring in the poster's saved periods. Saved in this browser, with Save file / Open file as the backup |
 | `sentence-starters.html` | The starters page: every starter with blanks and Copy, plus the three habits. Its starter data must match `claude-starter-kit.html` (the kit's prompt lists them) |
+
+**Roster pages** (seating chart, phone pocket poster, name picker, group maker) share one
+roster reader, the `ROSTER READER` block, copied byte for byte into each page
+(`tools/checks.mjs` check 10). It reads pasted lists, CSV, Excel and PDF; drops title and footer
+lines; splits a file with two periods into two saved periods; and writes tidy
+`Last, First (Goes by)` lines into the roster box. Each page has **Edit names and nicknames**
+(Last name, First name, Goes by, ✕ to remove) under the box. Fix the block in one page, then copy it
+to the other three.

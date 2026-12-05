@@ -19,7 +19,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 | Command | What it does | GitHub runs it |
 |---|---|---|
-| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader). Offline, 1 s. | every push and PR (`checks.yml`) |
 | `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
 | `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
 
@@ -83,6 +83,15 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   `tools/checks.mjs` check 8 fails if the two blocks differ.
 - The starters and their "Why it works" lines are Jonathan's wording. Never reword, add or remove one without
   asking him.
+
+## Roster pages: one roster reader
+
+- The seating chart, phone pocket poster, name picker and group maker hold the same `ROSTER READER` block
+  (parser, period splitter, Edit names list, Excel and PDF reading). `tools/checks.mjs` check 10 fails if the
+  copies differ: fix it in one page and copy the whole block to the other three in the same commit.
+- An upload writes tidy `Last, First (Goes by)` lines into the roster box; a two-period file becomes two saved
+  periods. **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
+  groups, tags or seats across by row. Test with the made-up sample rosters (project files `sample-roster/`).
 
 ## Saved data and storage keys
 
