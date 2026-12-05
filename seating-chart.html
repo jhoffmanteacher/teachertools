@@ -309,7 +309,7 @@
         <p class="hint" id="upStatus"></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
-          <p class="hint">Fix any name, or type the name a student goes by. The Goes by name is the one that shows. Changes save as you type.</p>
+          <p class="hint">Fix a name, or add the name a student goes by.</p>
           <div class="nmlist" id="namesList"></div>
         </details>
       </div>
@@ -749,13 +749,14 @@
       return list.map(function(k){ return k in map ? map[k] : k; }).filter(function(k){ return k !== null; });
     }
 
-    // "Found 28 students in x.pdf." or, for a file with two periods, one line naming each.
+    // "Found 28 students in x.pdf." or, for a file with two periods, "Found Period 2 (28) and Period 4 (31)."
     function found(groups, fname, nameOf){
-      var count = function(n){ return n + " student" + (n === 1 ? "" : "s"); };
-      if(groups.length === 1) return "Found " + count(groups[0].students.length) + " in " + fname + ".";
-      return "Found " + groups.length + " periods in " + fname + ": " + groups.map(function(g){
-        return nameOf(g.label) + " (" + count(g.students.length) + ")";
-      }).join(", ") + ". Each one is saved on its own.";
+      if(groups.length === 1){
+        var n = groups[0].students.length;
+        return "Found " + n + " student" + (n === 1 ? "" : "s") + " in " + fname + ".";
+      }
+      var parts = groups.map(function(g){ return nameOf(g.label) + " (" + g.students.length + ")"; });
+      return "Found " + parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] + ".";
     }
 
     /* ---- files: CSV and text, Excel (.xlsx), PDF ---- */
@@ -2524,7 +2525,7 @@
     }
     $("names").open = true;
     if(seatCount()) status(Roster.found(groups, fname, function(l){ return "Period " + l; }) +
-      (groups.length > 1 ? " Pick one in the period menu at the top." : "") + " Check the names under Edit names and nicknames.");
+      (groups.length > 1 ? " Pick one in the period menu." : " Check the names under Edit names and nicknames."));
   }
 
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
