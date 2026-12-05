@@ -2471,21 +2471,55 @@
      browser. A file holding two periods fills one period each. */
   function status(msg){ $("upStatus").textContent = msg || ""; }
 
+  // Which period a roster file goes to (Q-S1, the same rule as the phone
+  // pocket poster): the saved period with the same name ("Period 4",
+  // "period 4" and "4" all match); else the one on screen, when it is empty
+  // or the file names no period; else a new period. null = the one on screen,
+  // renamed for the file's period.
+  function periodKey(n){ return String(n || "").trim().replace(/^period\s*/i, "").toLowerCase(); }
+  function samePeriod(label){
+    var k = periodKey(label);
+    return k ? Object.keys(charts).filter(function(n){ return periodKey(n) === k; })[0] || null : null;
+  }
+  function periodFor(label){
+    var hit = samePeriod(label);
+    if(hit) return hit;
+    if(!periodKey(label)) return current;
+    if(!$("roster").value.trim() && !state.students.length) return null;
+    return "Period " + String(label).trim();
+  }
+  // Rename a period in place (same spot in the period menu, same versions).
+  function renamePeriod(from, to){
+    charts[current] = periodSnap();
+    var next = {};
+    Object.keys(charts).forEach(function(n){ next[n === from ? to : n] = charts[n]; });
+    charts = next;
+    if(versions.hasOwnProperty(from)){ versions[to] = versions[from]; delete versions[from]; }
+    if(current === from) current = to;
+    fillPeriodSel();
+  }
+
   function importText(text, fname){
     var groups = Roster.split(text), n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster text instead."); return; }
-    mark("that roster upload", true, groups.length > 1);
     if(groups.length === 1){
+      var to = periodFor(groups[0].label);
+      // Going to (or renaming) another period changes more than the one on
+      // screen, so its undo step keeps every period.
+      mark("that roster upload", true, to !== current);
+      if(to === null) renamePeriod(current, "Period " + groups[0].label);
+      else if(to !== current) switchPeriod(to);
       $("roster").value = Roster.tidy(groups[0].students);
       readRoster(); fill("order");
     } else {
+      mark("that roster upload", true, true);
       groups.forEach(function(g){
-        switchPeriod("Period " + g.label);
+        switchPeriod(samePeriod(g.label) || "Period " + g.label);
         $("roster").value = Roster.tidy(g.students);
         readRoster(); fill("order");
       });
-      switchPeriod("Period " + groups[0].label);
+      switchPeriod(samePeriod(groups[0].label) || "Period " + groups[0].label);
       render();
     }
     $("names").open = true;
