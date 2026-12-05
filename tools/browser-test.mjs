@@ -55,6 +55,7 @@ const EXPECT = {
   'seating-chart.html': ['roster'],
   'phone-pocket-poster.html': ['roster'],
   'name-picker.html': ['roster'],
+  'group-maker.html': ['roster'],
 };
 const NAMES = ['Reyes, Maria', 'Nguyen, David', 'Ortiz, Sam', 'Patel, Asha'];
 const TYPED = 'Room 12 test';
