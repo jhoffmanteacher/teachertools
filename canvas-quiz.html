@@ -450,6 +450,9 @@
         m[1].split(/\s*\|\s*/).forEach(function(x){ if(x.trim()) q.answers.push(x.trim()); });
         q.stage = "answers"; return;
       }
+    } else if(q.kind === "essay"){
+      // An answer line would otherwise land in the question text, where students see it.
+      if(/^answers?\s*:/i.test(l)){ q.errs.push("essay questions have no “Answer:” line, so students would see it. Delete it, or make the question fill in the blank."); return; }
     }
     if(q.stage === "text") q.text.push(l);
     else q.errs.push("couldn't read the line “" + short(l) + "”.");
