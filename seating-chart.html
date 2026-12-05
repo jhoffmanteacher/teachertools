@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seating Chart — 24 chairs, 3 pods</title>
@@ -831,7 +833,12 @@
   $("bPrint").addEventListener("click", function(){ window.print(); });
 
   /* ---------- saved charts ---------- */
-  var STORE_KEY = "guitar-class:seating-charts:v1";
+  /* Every site under jhoffmanteacher.github.io shares one localStorage, so a
+     key must start with this repo's name. Before 2026-12-05 this chart saved
+     under a guitar-class key (it was first built there); boot() copies that
+     data across once, and leaves the old copy where it is. */
+  var STORE_KEY = "teachertools:seating-chart:v1";
+  var OLD_KEYS = ["guitar-class:seating-charts:v1"];
   var charts = { "Period 4": null, "Period 7": null };
   var versions = {};                 // period name -> [{t, sig, snap}], newest first
   var current = "Period 4";
@@ -1081,13 +1088,24 @@
       $("saveState").textContent = msg;
     };
     if(LS_OK){
-      try{ adopt(localStorage.getItem(STORE_KEY)); }catch(err){ LS_OK = false; }
+      try{
+        var raw = localStorage.getItem(STORE_KEY);
+        for(var k = 0; raw === null && k < OLD_KEYS.length; k++){
+          raw = localStorage.getItem(OLD_KEYS[k]);
+          if(raw !== null) localStorage.setItem(STORE_KEY, raw);
+        }
+        adopt(raw);
+      }catch(err){ LS_OK = false; }
       start(LS_OK ? "saved" : NO_SAVE);
       return;
     }
     if(HOST_OK){
       Promise.resolve()
         .then(function(){ return window.storage.get(STORE_KEY, false); })
+        .then(function(r){
+          if(r && r.value) return r;
+          return Promise.resolve(window.storage.get(OLD_KEYS[0], false)).catch(function(){ return null; });
+        })
         .then(function(r){ adopt(r && r.value); start("saved"); })
         .catch(function(){ start(""); });
       return;
@@ -1275,3 +1293,4 @@
   boot();
 })();
 </script>
+</html>
