@@ -758,6 +758,14 @@
       head.appendChild(h);
       sec.appendChild(head);
       sec.appendChild(el("p", "gblurb", g.blurb));
+      if(g.id === "lessons"){
+        // Pointers to sibling tools on the shelf (not part of DATA, so check 8 is unaffected).
+        var more = el("p", "gblurb more");
+        more.appendChild(document.createTextNode("Making reading-class article handouts? Open "));
+        var ln = el("a", null, "Nonfiction Article Handouts"); ln.href = "nonfiction-article-handouts.html";
+        more.appendChild(ln); more.appendChild(document.createTextNode("."));
+        sec.appendChild(more);
+      }
       var cards = el("div", "cards");
       sec.appendChild(cards);
       DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){ cards.appendChild(starterCard(s, false)); });
