@@ -18,10 +18,10 @@
     --line-strong:#aab6c2;
     --accent:#1d57b3;
     --accent-ink:#ffffff;
+    --btn-line:#8a96a3;
     --accent-soft:#e3ecfa;
     --field:#ffffff;
     --btn:#eef2f6;
-    --btn-hover:#e2e8ef;
     --track:#e4e9ef;
     --soon:#b06a00;
     --done:#17633d;
@@ -38,11 +38,11 @@
       --line:#2d3845;
       --line-strong:#4f5d6b;
       --accent:#86b4ff;
-      --accent-ink:#0f1419;
+      --accent-ink:#11161c;
+      --btn-line:#6b7a8b;
       --accent-soft:#1f2f48;
       --field:#131a21;
       --btn:#242d37;
-      --btn-hover:#2e3945;
       --track:#26303b;
       --soon:#f0b357;
       --done:#6fd39a;
@@ -56,27 +56,31 @@
     font-family:var(--font-ui);font-size:17px;line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1440px;margin:0 auto;padding:18px 18px 56px}
+  .wrap{max-width:1600px;margin:0 auto;padding:18px 28px 56px}
 
   /* ---------- header ---------- */
-  header.top{padding-bottom:14px;margin-bottom:16px}
-  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
+  header.top{padding-bottom:4px;margin-bottom:8px}
+  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:17px}
   a.home:hover{text-decoration:underline}
   a.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:34px;margin:0;line-height:1.05}
-  .titleblock p{margin:6px 0 0;color:var(--muted);font-size:17px}
+  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:40px;margin:0;line-height:1.1}
+  .titleblock p{margin:6px 0 0;color:var(--ink);font-size:18px}
 
   input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   button{
-    font-family:var(--font-ui);font-size:17px;font-weight:700;cursor:pointer;
-    background:var(--btn);color:var(--ink);border:1px solid var(--line);
-    padding:10px 16px;border-radius:8px;transition:background .12s ease,border-color .12s ease;
+    font-family:var(--font-ui);font-size:17px;font-weight:700;line-height:1.2;cursor:pointer;min-height:40px;
+    background:var(--card);color:var(--ink);border:1px solid var(--btn-line);
+    padding:8px 16px;border-radius:6px;transition:background .12s ease,border-color .12s ease;
   }
-  button:hover{background:var(--btn-hover);border-color:var(--line-strong)}
+  button:hover{border-color:var(--accent)}
   button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:120px}
-  button.primary:hover{filter:brightness(1.08)}
-  button:disabled{opacity:.45;cursor:default}
-  button:disabled:hover{background:var(--btn);border-color:var(--line)}
+  button.primary:hover{filter:brightness(.9)}
+  button.quiet{background:transparent;border-color:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:8px 10px}
+  button.quiet:hover{border-color:transparent;text-decoration:underline}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--btn-line)}
+  button.primary:disabled:hover{border-color:var(--accent)}
+  button.quiet:disabled:hover{border-color:transparent}
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:6px}
 
@@ -89,6 +93,7 @@
   .hint{color:var(--muted);font-size:17px;margin:16px 0 0}
   kbd{font-family:var(--font-ui);font-size:15px;border:1px solid var(--line-strong);border-bottom-width:2px;
     border-radius:4px;padding:0 6px;background:var(--btn)}
+  @media (max-width:700px){ .hint .keys{display:none} }
 
   /* ---------- the timers ---------- */
   .board{display:grid;gap:16px;grid-template-columns:1fr}
@@ -96,33 +101,36 @@
   .timer{container-type:inline-size;padding:16px 20px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
   .tophead{display:flex;gap:10px;width:100%;align-items:center}
   input.label{
-    flex:1 1 auto;min-width:0;background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
-    font-family:var(--font-head);font-weight:700;font-size:22px;padding:6px 12px;border-radius:6px;text-align:center;
+    flex:1 1 auto;min-width:0;background:var(--field);border:1px dashed var(--btn-line);color:var(--ink);
+    font-family:var(--font-head);font-weight:600;font-size:20px;padding:6px 12px;border-radius:6px;text-align:center;
   }
-  input.label::placeholder{color:var(--muted);font-weight:600;opacity:.8}
-  button.remove{font-size:15px;padding:7px 12px}
+  input.label::placeholder{color:var(--muted);font-weight:600;opacity:1}
+  input.label:focus{border-style:solid;border-color:var(--accent)}
   .status{font-family:var(--font-head);font-weight:700;font-size:22px;min-height:33px;color:var(--muted);margin:10px 0 0}
   .digits{
     font-family:var(--font-head);font-weight:700;font-variant-numeric:tabular-nums;
-    font-size:clamp(64px,24cqi,280px);line-height:1;letter-spacing:-.02em;margin:4px 0 12px;color:var(--ink);
+    font-size:clamp(64px,min(24cqi,24vh),280px);line-height:1;letter-spacing:-.02em;margin:4px 0 12px;color:var(--ink);
   }
   .over{font-size:19px;color:var(--muted);min-height:28px;margin:-4px 0 6px}
   .bar{width:min(100%,1100px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
   .bar > i{display:block;height:100%;width:100%;background:var(--accent);border-radius:7px;transition:width .25s linear}
   .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
-  .setup{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;
+  .setup{display:flex;flex-direction:column;gap:12px;align-items:center;
     margin-top:18px;padding-top:16px;border-top:1px solid var(--line);width:100%}
+  .srow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-start;width:min(100%,920px)}
+  .slabel{flex:0 0 170px;text-align:right;font-weight:700;color:var(--muted)}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
   .preset{min-width:76px;white-space:nowrap}
-  .preset.on{border-color:var(--accent);background:var(--accent-soft)}
+  .preset.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
   label.num{display:flex;align-items:center;gap:6px;color:var(--muted)}
-  select{background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
-    font-family:var(--font-ui);font-size:17px;padding:8px 9px;border-radius:6px}
+  select{background:var(--field);border:1px solid var(--btn-line);color:var(--ink);
+    font-family:var(--font-ui);font-size:17px;min-height:40px;padding:8px 9px;border-radius:6px}
   select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   input[type=number]{
-    width:78px;background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
-    font-family:var(--font-ui);font-size:19px;padding:7px 9px;border-radius:6px;
+    width:78px;background:var(--field);border:1px solid var(--btn-line);color:var(--ink);
+    font-family:var(--font-ui);font-size:19px;min-height:40px;padding:5px 9px;border-radius:6px;
   }
+  input:focus,select:focus{border-color:var(--accent)}
 
   .timer.soon .bar > i{background:var(--soon)}
   .timer.done{background:var(--done-soft)}
@@ -160,14 +168,17 @@
   .board.allbig .digits{font-size:min(28cqi,30vh)}
   .board.allbig[data-n="2"] .digits,.board.allbig[data-n="3"] .digits{font-size:min(28cqi,55vh)}
   .board.allbig .controls{margin-top:12px}
-  .board.allbig .controls button{font-size:15px;padding:7px 12px}
+  .board.allbig .controls button{font-size:17px;padding:7px 12px}
   #leaveAll{display:none}
   .board.allbig ~ #leaveAll{display:block;position:fixed;right:14px;bottom:14px;z-index:11}
   body.isbig{overflow:hidden}
-
   @media (max-width:700px){
-    .wrap{padding:14px 12px 40px}
-    .titleblock h1{font-size:28px}
+    .wrap{padding:14px 14px 40px}
+    .titleblock h1{font-size:30px}
+    .srow{flex-direction:column;align-items:stretch;gap:6px;width:100%}
+    .slabel{flex:none;text-align:left}
+    .srow .row{justify-content:flex-start}
+    .srow select{flex:1 1 auto;min-width:0}
     .timer{padding:14px 12px 18px}
     .preset{min-width:0;flex:1 1 60px;padding:10px 6px}
     .controls button{flex:1 1 40%}
@@ -196,16 +207,16 @@
     <div class="board" id="board" data-n="1"></div>
     <button type="button" id="leaveAll">Leave full screen</button>
 
-    <p class="hint">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen, <kbd>Esc</kbd> exit. Your timers stay in this browser.</p>
+    <p class="hint"><span class="keys">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen, <kbd>Esc</kbd> exit. </span>Your timers stay in this browser.</p>
   </main>
 </div>
 
 <template id="timerTpl">
   <section class="card timer" aria-label="Timer">
     <div class="tophead">
-      <input class="label" type="text" maxlength="60" placeholder="What is this timer for? (optional)" aria-label="Note for this timer">
+      <input class="label" type="text" maxlength="60" placeholder="Add a note (optional)" aria-label="Note for this timer">
       <p class="shownote"></p>
-      <button class="remove" type="button">Remove</button>
+      <button class="remove quiet" type="button">Remove</button>
     </div>
     <p class="status">Ready</p>
     <div class="digits" role="timer">5:00</div>
@@ -219,28 +230,32 @@
       <button class="act-one" type="button" hidden>Full screen this timer only</button>
     </div>
     <div class="setup">
-      <div class="row presets">
-        <button class="preset" type="button" data-sec="60">1 min</button>
-        <button class="preset" type="button" data-sec="180">3 min</button>
-        <button class="preset" type="button" data-sec="300">5 min</button>
-        <button class="preset" type="button" data-sec="600">10 min</button>
+      <div class="srow">
+        <span class="slabel" id="lblSetTime">Set time</span>
+        <div class="row presets" role="group" aria-labelledby="lblSetTime">
+          <button class="preset" type="button" data-sec="60">1 min</button>
+          <button class="preset" type="button" data-sec="180">3 min</button>
+          <button class="preset" type="button" data-sec="300">5 min</button>
+          <button class="preset" type="button" data-sec="600">10 min</button>
+        </div>
+        <form class="row custom">
+          <label class="num"><input type="number" class="in-min" min="0" max="99" step="1" value="5" inputmode="numeric" aria-label="Minutes"> min</label>
+          <label class="num"><input type="number" class="in-sec" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="Seconds"> sec</label>
+          <button type="submit">Set</button>
+        </form>
       </div>
-      <div class="row sound">
-        <label class="num">When time is up
+      <div class="srow sound">
+        <span class="slabel">When time is up</span>
+        <div class="row">
           <select class="in-sound" aria-label="Sound when time is up">
             <option value="chime">Chime</option>
             <option value="voice">Voice reads the note</option>
             <option value="both">Chime, then voice</option>
             <option value="none">No sound</option>
           </select>
-        </label>
-        <button type="button" class="act-test">Test</button>
+          <button type="button" class="act-test">Test</button>
+        </div>
       </div>
-      <form class="row custom">
-        <label class="num"><input type="number" class="in-min" min="0" max="99" step="1" value="5" inputmode="numeric" aria-label="Minutes"> min</label>
-        <label class="num"><input type="number" class="in-sec" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="Seconds"> sec</label>
-        <button type="submit">Set</button>
-      </form>
     </div>
   </section>
 </template>
