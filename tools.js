@@ -31,9 +31,15 @@ const TEACHER_TOOLS = [
     mark:  'SC'
   },
   {
+    file:  'claude-starter-kit.html',
+    name:  'Claude Starter Kit',
+    blurb: 'Copy-ready requests for building lessons, handouts and websites with Claude. Fill in the blanks, build your project rules, keep your own.',
+    mark:  'SK'
+  },
+  {
     file:  'sentence-starters.html',
     name:  'Sentence starters for Claude',
-    blurb: 'Copy-ready requests for building lessons, handouts and websites with Claude. Fill in the blanks, build your project rules, keep your own.',
+    blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
     mark:  'SS'
   }
 ];

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   SENTENCE STARTERS — copy-ready requests for teachers starting out with Claude.
+  The simple page: the starters only. The full app is claude-starter-kit.html.
 
   One self-contained page: no library, no build step, no call to any outside
   service except the Google Fonts link above. The page never calls Claude.
@@ -153,7 +154,9 @@
 (function(){
   "use strict";
 
-  /* ── The content. Jonathan's wording: do not edit a starter here without asking him. ── */
+  /* ── The content. Jonathan's wording: do not edit a starter here without asking him.
+     DATA is identical in sentence-starters.html and claude-starter-kit.html: change both
+     in the same commit (tools/checks.mjs check 8 fails if they differ). ── */
   var DATA = {
     "groups": [
       {"id": "setup", "num": 1, "title": "Get set up", "blurb": "Paste these into the project instructions, or send them and ask Claude to remember them. Every new thread then starts with them."},

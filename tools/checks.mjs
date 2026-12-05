@@ -10,6 +10,7 @@
 //   5  every tool page links back to the shelf (href="index.html")
 //   6  a page that uses browser storage keys it under "teachertools:"
 //   7  no data files are committed (the site is public; see CLAUDE.md)
+//   8  pages that share starter data (SAME_DATA) hold identical DATA blocks
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -77,6 +78,27 @@ try { files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
 catch { files = readdirSync(ROOT); }
 check('7', `no data files committed (${files.length} files)`,
   files.filter(f => DATA.test(f)).map(f => `${f} looks like a data file; the site is public`));
+
+// 8 — the Sentence Starters page and the Claude Starter Kit show the same
+// starters, so their DATA blocks must match character for character.
+const SAME_DATA = [['sentence-starters.html', 'claude-starter-kit.html']];
+const p8 = [];
+const dataBlock = f => {
+  if (!existsSync(join(ROOT, f))) return null;
+  const m = readFileSync(join(ROOT, f), 'utf8').match(/\n  var DATA = (\{[\s\S]*?\n  \});\n/);
+  return m ? m[1] : null;
+};
+for (const [a, b] of SAME_DATA) {
+  const da = dataBlock(a), db = dataBlock(b);
+  if (da === null) p8.push(`${a}: no DATA block found`);
+  else if (db === null) p8.push(`${b}: no DATA block found`);
+  else if (da !== db) {
+    let i = 0; while (da[i] === db[i]) i++;
+    const line = da.slice(0, i).split('\n').length;
+    p8.push(`${a} and ${b}: DATA differs at line ${line} of the block ("${da.slice(i, i + 40).split('\n')[0]}" vs "${db.slice(i, i + 40).split('\n')[0]}")`);
+  }
+}
+check('8', `shared starter data matches (${SAME_DATA.length} pair)`, p8);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

@@ -34,6 +34,15 @@ Every tool page must:
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
 - (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry and the storage prefix)
 
+## Sentence Starters and the Claude Starter Kit: keep them in step
+
+- `sentence-starters.html` is the simple page (the starters, blanks and Copy). `claude-starter-kit.html` is the full
+  app (rules builder, My starters, the request writer). Both stay, for teachers who prefer either.
+- Their starter data (`var DATA = {...}`) is identical. Change both files in the same commit.
+  `tools/checks.mjs` check 8 fails if the two blocks differ.
+- The starters and their "Why it works" lines are Jonathan's wording. Never reword, add or remove one without
+  asking him.
+
 ## Saved data and storage keys
 
 Every site under `jhoffmanteacher.github.io` shares **one** browser storage space, guitar-class included. So:
