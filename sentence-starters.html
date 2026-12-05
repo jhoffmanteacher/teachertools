@@ -31,19 +31,20 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
-  .wrap{max-width:780px;margin:0 auto;padding:0 18px}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 6px}
   a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
-  .intro{margin:0 0 10px;font-size:1.06rem}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px;max-width:24ch}
+  .intro{margin:0 0 10px;font-size:1.06rem;max-width:70ch}
   .local{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px;color:var(--muted);font-size:.95rem}
   .local p{margin:0}
 
-  .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:18px 0}
+  .boxes{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start;margin:18px 0}
+  .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:0}
   .box h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 8px}
   .box p{margin:0 0 10px}
   .box ol{margin:0 0 10px;padding-left:1.4em}
@@ -51,7 +52,7 @@
   .box .note{color:var(--muted);font-size:.95rem;margin:0}
 
   nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
-  nav.jump .row{max-width:780px;margin:0 auto;padding:10px 18px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  nav.jump .row{max-width:1400px;margin:0 auto;padding:10px 28px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
   nav.jump a{flex:none;display:inline-block;padding:5px 13px;border:1px solid var(--accent);border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
   nav.jump a.bonus{border-color:var(--bonus);color:var(--bonus)}
   nav.jump a:hover{text-decoration:underline}
@@ -61,10 +62,12 @@
   .ghead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
   .num{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.1rem/1 var(--font-display)}
   .ghead h2{font:700 1.55rem/1.15 var(--font-display);margin:0;letter-spacing:-.01em}
-  .gblurb{margin:0 0 14px;color:var(--muted)}
+  .gblurb{margin:0 0 14px;color:var(--muted);max-width:80ch}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;align-items:start}
   .bonus-tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--bonus);margin:0 0 2px}
 
-  .starter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px 14px;margin:0 0 12px}
+  .starter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px 14px;margin:0}
+  .starter>.row:last-of-type,.starter>.examples{padding-bottom:12px}
   .group.bonus .starter{border-left:5px solid var(--bonus)}
   .row{display:flex;align-items:flex-start;gap:12px}
   .row .text{flex:1;min-width:0}
@@ -73,7 +76,7 @@
   .sub .text{font-weight:700;line-height:1.45}
   .label{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:1px}
   .group.bonus .label{color:var(--bonus)}
-  .why{border-top:1px dashed var(--line);color:var(--muted);font-size:.98rem;margin:12px 0 0;padding-top:9px}
+  .why{border-top:1px dashed var(--line);color:var(--muted);font-size:.98rem;margin:0;padding-top:9px}
   .why .label{display:inline;margin-right:6px;color:var(--muted)}
 
   .slot{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
@@ -89,8 +92,10 @@
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
   footer p{margin:0 0 8px}
 
+  @media (max-width:900px){ .boxes{grid-template-columns:1fr} }
   @media (max-width:520px){
     body{font-size:16px}
+    .cards{grid-template-columns:1fr}
     .wrap,nav.jump .row{padding-left:14px;padding-right:14px}
     .starter{padding:14px 14px 12px}
     .row{gap:10px}
@@ -110,6 +115,7 @@
     </div>
   </header>
 
+  <div class="boxes">
   <section class="box" id="project">
     <h2>First, set up a project</h2>
     <p>These starters are written for the new version of Projects (beta). A project is one conversation where Claude acts as the Project coordinator: you say what you need, and it starts a thread for each job.</p>
@@ -130,6 +136,7 @@
       <li><a href="#review">Ask for a review whose job is to find problems.</a> Then pick the fixes by number.</li>
     </ol>
   </section>
+  </div>
 </div>
 
 <nav class="jump" aria-label="Jump to a group"><div class="row" id="jump"></div></nav>
@@ -156,7 +163,7 @@
     ],
     "starters": [
       {"id": "ask-multiple-choice", "group": "setup", "rule": true, "text": "When you have questions, ask them as multiple choice, all at once, before you make anything.", "why": "Answering five quick choices is faster than fixing five wrong guesses."},
-      {"id": "who-decides", "group": "setup", "rule": true, "text": "You're in charge of [technical] decisions. Decide them without asking. I make the [content] calls. For those, give me your recommendation, all in one list at the end.", "why": "It stops the questions you can't answer anyway, and the ones only you can answer arrive as one short list."},
+      {"id": "who-decides", "group": "setup", "rule": true, "text": "You're in charge of technical decisions. Decide them without asking. I make the content calls. For those, give me your recommendation, all in one list at the end.", "why": "It stops the questions you can't answer anyway, and the ones only you can answer arrive as one short list."},
       {"id": "remember-rule", "group": "setup", "text": "Remember this for every thread in this project: [rule].", "examples": [{"id": "rule-privacy", "rule": true, "text": "Never [open or read] [private information, like student names], even if I offer it. Warn me before any step that might expose it."}, {"id": "rule-latest-version", "rule": true, "text": "Read the latest version before you change anything. Make small additions, not full rewrites."}, {"id": "rule-exact-steps", "rule": true, "text": "When there's a step I have to do myself, give me the exact clicks or the exact text to paste, not an explanation."}, {"id": "rule-check-file", "rule": true, "text": "Before you send me any file, open it and look at every page."}], "why": "A rule saved to the project applies to every new thread, so you only say it once."},
       {"id": "model-and-effort", "group": "setup", "rule": true, "text": "Every agent you start must name its model and effort level. You pick them: the strongest model for planning and hard fixes, and a faster, cheaper one for mechanical jobs like searches and copying. Tell me your pick in one line. For every fix you recommend, say which model and effort level should do it.", "why": "Planning with the strongest model and building with a cheaper one stretches your usage, and naming them keeps Claude from defaulting to the expensive one. Each recommended fix comes back ready to hand to a thread."},
       {"id": "who", "group": "before", "text": "The people using this are [who, on what screen]. Take a look. What doesn't fit them?", "why": "Claude designs for an imaginary user until you name the real one, and the question makes it check what is already there against them."},
@@ -366,20 +373,23 @@
     head.appendChild(h);
     sec.appendChild(head);
     sec.appendChild(el("p", "gblurb", g.blurb));
+    var cards = el("div", "cards");
+    sec.appendChild(cards);
 
     DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){
       var art = el("article", "starter");
       art.id = s.id;
       art.appendChild(copyLine(s.id, s.text, {}));
       if(s.then) art.appendChild(copyLine(s.id + ":then", s.then, { sub:true, label:"Then" }));
+      var exBox = s.examples ? art.appendChild(el("div", "examples")) : null;
       (s.examples || []).forEach(function(x){
-        art.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
+        exBox.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
       });
       var why = el("p", "why");
       why.appendChild(el("span", "label", "Why it works"));
       why.appendChild(document.createTextNode(s.why));
       art.appendChild(why);
-      sec.appendChild(art);
+      cards.appendChild(art);
     });
     main.appendChild(sec);
 
@@ -387,6 +397,12 @@
     a.href = "#" + g.id;
     jump.appendChild(a);
   });
+
+  // Forget saved values for blanks that no longer exist (a starter lost a blank).
+  var live = {};
+  document.querySelectorAll(".slot").forEach(function(s){ live[s.getAttribute("data-key")] = true; });
+  var stale = Object.keys(state.blanks).filter(function(k){ return !live[k]; });
+  if(stale.length){ stale.forEach(function(k){ delete state.blanks[k]; }); save(); }
 
   document.getElementById("clearBlanks").addEventListener("click", function(){
     state.blanks = {};

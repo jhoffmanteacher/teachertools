@@ -8,8 +8,8 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 1. **Run the checks:** `node tools/checks.mjs`. Every line has to pass. GitHub runs the same script after each push
    (`.github/workflows/checks.yml`). If a check fails, fix the cause. Never loosen a check to get it green.
-2. **Changed what the teacher sees?** Screenshot it in headless Chrome at **1366×657**, the classroom Chromebook
-   screen, and look at the screenshot. If the tool prints, print it to PDF and look at that too. Check every state
+2. **Changed what the teacher sees?** The users are teachers on laptops, desktops and phones.
+   Screenshot it in headless Chrome at **1440×900** and **390 wide**, and look at each screenshot. If the tool prints, print it to PDF and look at that too. Check every state
    you touched (empty, filled, after a toggle), using made-up names.
 3. **Report with real numbers** ("12 of 12 names seated", "4 checks passed"), not "looks fine".
 
@@ -24,7 +24,8 @@ Every tool page must:
 - start with `<!doctype html>` and `<html lang="en">`, and have a viewport meta tag
 - have a back link to the shelf at the top left (`<a class="home" href="index.html">`), styled like the one in
   `seating-chart.html`
-- work at 1366×657 with no page-level horizontal scroll
+- work on laptops and desktops (about 1440 to 1920 wide) and on phones (390 wide) with no page-level horizontal
+  scroll
 - use the shelf's look: `--bg:#101820`, `--slate:#1D2833`, `--muted:#93A4B2`, `--brass:#D4A24C`, with Barlow
   Condensed for headings, Space Grotesk for the UI and IBM Plex Mono for labels (Google Fonts, falling back to
   system fonts)
