@@ -115,21 +115,21 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Canvas Quiz Maker</h1>
-    <p class="intro">Skip typing a quiz into Canvas one question at a time. Claude turns your quiz into a short text list, you paste it here, and you get a file that Canvas imports in one step. It handles multiple choice, multiple answers, true/false, matching, fill in the blank and essay questions, with points.</p>
+    <p class="intro">Turn a quiz into a file Canvas imports in one step. Claude writes the quiz as text, you paste it here, and you download the file.</p>
   </header>
 
   <main>
     <section class="card" aria-labelledby="s1">
       <h2 id="s1">1. Get the quiz from Claude</h2>
-      <p class="sub">Pick one. Both end the same way: Claude gives you the quiz as a block of text.</p>
+      <p class="sub">Pick one.</p>
       <div class="two">
         <div class="path">
           <h3>Turn a quiz you have into a Canvas quiz</h3>
           <ol class="howto">
             <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
-            <li><b>Attach your quiz</b> with the paperclip or <b>+</b> button: a Word file, PDF, or a photo of a printed quiz. For a Google Doc, choose File, then Download, then Microsoft Word (.docx). Add the answer key if it's separate. Use a blank copy with no student work on it.</li>
+            <li><b>Attach your quiz</b>, a document or a photo, with the answer key. Use a blank copy.</li>
             <li><b>Copy the request</b> below, paste it into the chat and send.</li>
-            <li>Claude copies every question <b>exactly as written</b>. Copy its answer and paste it in step 2.</li>
+            <li>Copy Claude's answer and paste it in step 2.</li>
           </ol>
           <div class="btns"><button id="copyConvert" type="button">Click here to copy the request to paste into Claude</button></div>
           <p class="status" id="stConvert" role="status"></p>
@@ -141,9 +141,9 @@
         <div class="path">
           <h3>Write a new quiz with Claude</h3>
           <ol class="howto">
-            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat (inside your class project, if you have one).</li>
-            <li><b>Copy the request</b> below, paste it into the chat and send. Attach a reading, notes or slides if you want the quiz built on them.</li>
-            <li><b>Answer Claude's questions.</b> It asks one at a time: topic, level, how many questions and what kinds. Say "skip" to any of them.</li>
+            <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
+            <li><b>Copy the request</b> below, paste it into the chat and send. Attach anything you want the quiz built on.</li>
+            <li><b>Answer Claude's questions.</b></li>
             <li>Copy Claude's quiz and paste it in step 2.</li>
           </ol>
           <div class="btns"><button id="copyWrite" type="button">Click here to copy the request to paste into Claude</button></div>
@@ -158,7 +158,7 @@
 
     <section class="card" aria-labelledby="s2">
       <h2 id="s2">2. Paste Claude's quiz and check it</h2>
-      <p class="sub">Claude puts the quiz in a gray box with a <b>Copy</b> button. Press it, then paste here. The preview shows each question with the right answers checked.</p>
+      <p class="sub">Press <b>Copy</b> under Claude's quiz and paste it here. The preview checks the right answers.</p>
       <div class="two">
         <div>
           <label class="big" for="paste">Paste Claude's quiz here</label>
@@ -189,30 +189,26 @@
         <div>
           <h3>In Canvas</h3>
           <ol class="canvas">
-            <li>Open your course and click <b>Settings</b> at the bottom of the course menu.</li>
-            <li>On the right side, click <b>Import Course Content</b>.</li>
+            <li>In your course, click <b>Settings</b>.</li>
+            <li>Click <b>Import Course Content</b>.</li>
             <li>For <b>Content Type</b>, choose <b>QTI .zip file</b>.</li>
             <li>Click <b>Choose File</b> and pick the .zip you just downloaded. Don't unzip it.</li>
-            <li>Leave <b>All content</b> selected. If you see <b>Import existing quizzes as New Quizzes</b>, see the note on the right.</li>
-            <li>Click <b>Import</b>. Wait until <b>Current Jobs</b> says <b>Completed</b>. A small quiz takes under a minute.</li>
-            <li>Click <b>Quizzes</b> in the course menu. Your quiz is there, <b>unpublished</b>. Open it, check the questions, set the due date, then <b>Publish</b>.</li>
+            <li>Leave <b>All content</b> selected.</li>
+            <li>Click <b>Import</b> and wait for <b>Completed</b>.</li>
+            <li>Open <b>Quizzes</b>. Check your quiz, set the due date, then <b>Publish</b>.</li>
           </ol>
         </div>
         <div>
           <h3>Classic Quizzes or New Quizzes?</h3>
-          <p>Canvas has two quiz tools. Which one you get depends on your school's settings:</p>
-          <ul>
-            <li>If the import page shows a box that says <b>Import existing quizzes as New Quizzes</b>, check it to get a New Quiz, or leave it unchecked to get a Classic Quiz.</li>
-            <li>If there's no box, the quiz comes in the way your school has Canvas set up, usually as a Classic Quiz.</li>
-          </ul>
-          <p class="note">Either way, check every question once in Canvas before you publish. Pictures, charts and maps don't come through: Claude marks where each one goes, and you add it in Canvas.</p>
+          <p>See a box that says <b>Import existing quizzes as New Quizzes</b>? Check it for a New Quiz. Leave it for a Classic Quiz.</p>
+          <p class="note">Pictures don't come through. Claude marks where each one goes, so you can add it in Canvas.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Nothing here is sent anywhere. The page never calls Claude, and your pasted quiz stays in this browser until you press Clear.</p>
+    <p>Nothing here is sent anywhere.</p>
   </footer>
 </div>
 

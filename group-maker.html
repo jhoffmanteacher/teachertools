@@ -222,7 +222,7 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Group Maker</h1>
-    <p class="intro">Paste or upload a class roster, choose how big the groups are, and make random groups. Press Reshuffle for a new mix. Show them big on the projector, or print them.</p>
+    <p class="intro">Add a roster, pick a group size and make random groups.</p>
     <p class="local">Rosters stay in this browser. Nothing is sent anywhere.</p>
   </header>
 
@@ -246,7 +246,7 @@
         </div>
         <label class="f" for="roster">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name"></textarea>
-        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. A name in brackets is the one shown: <b>Smith, Alexander (Alex)</b> shows <b>Alex</b>.</p>
+        <p class="hint">Any name format works, even spreadsheet columns.</p>
         <div class="row">
           <button type="button" id="bUpload">Upload roster</button>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
@@ -321,7 +321,7 @@
 
       <section class="card" aria-labelledby="hFile">
         <h2 id="hFile">Keep a backup</h2>
-        <p class="hint">Your periods are saved in this browser. To move them to another computer, or keep a copy, save a file.</p>
+        <p class="hint">Saved in this browser. Save a file to keep a copy.</p>
         <div class="row">
           <button type="button" id="bSave">Save file</button>
           <button type="button" id="bOpen">Open file</button>

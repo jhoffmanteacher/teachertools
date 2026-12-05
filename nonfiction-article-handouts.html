@@ -140,7 +140,7 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Structured Reading Handouts</h1>
-    <p class="intro">Get a clean, ready-to-print article handout from Claude. Pick a format, download its blank template, then paste the request into Claude with the template attached. Claude fills it in and gives you back a Word file, which also opens as a Google Doc.</p>
+    <p class="intro">Get a ready-to-print article handout from Claude. Pick a format, download the template, and give both to Claude.</p>
   </header>
 
   <div class="layout">
@@ -153,11 +153,11 @@
       <section class="step" aria-labelledby="h2s">
         <div class="shead"><span class="num">2</span><h2 id="h2s">Your article</h2></div>
         <label class="field">Topic or source
-          <small>A topic, a headline, or "the article I'm pasting below".</small>
+          <small>A topic, or "the article I'm pasting below".</small>
           <input id="topic" type="text" autocomplete="off" placeholder="e.g., a city that pays people to plant trees">
         </label>
         <label class="field">Reading level or levels
-          <small>Any Lexile band or grade level. List more than one to get matching versions.</small>
+          <small>A Lexile or grade level. List more than one for several versions.</small>
           <input id="levels" type="text" autocomplete="off" placeholder="e.g., 810L–1000L, or 610L–800L and 1010L–1200L">
         </label>
       </section>
@@ -168,7 +168,7 @@
           <button class="main" id="dlword" type="button">Download Word template</button>
           <button id="copydocs" type="button">Copy for Google Docs</button>
         </div>
-        <p class="note">Claude reads a Word file best, so attach the Word template in step 4. "Copy for Google Docs" is for filling it in yourself: open a new Google Doc (<a href="https://docs.new" target="_blank" rel="noopener">docs.new</a>) and paste.</p>
+        <p class="note">Attach the Word template in step 4. "Copy for Google Docs" is for filling it in yourself.</p>
         <p class="status" id="st3" role="status"></p>
       </section>
 
@@ -178,11 +178,10 @@
         <p class="status" id="st4" role="status"></p>
         <textarea id="req" readonly aria-label="Request to paste into Claude"></textarea>
         <ol>
-          <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and start a new chat (inside your class project, if you have one).</li>
-          <li>Attach the Word template from step 3 with the paperclip or <b>+</b> button.</li>
-          <li>Paste the request and send. If you are using your own article, paste it under the request.</li>
+          <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and start a new chat.</li>
+          <li>Attach the template from step 3.</li>
+          <li>Paste the request and send. Paste your own article under it.</li>
           <li>Answer Claude's questions, then download the Word file it makes.</li>
-          <li>Want a Google Doc? Upload that Word file to Google Drive, then open it with Google Docs.</li>
         </ol>
       </section>
     </main>
@@ -195,7 +194,7 @@
   </div>
 
   <footer>
-    <p>Nothing you type here is saved or sent anywhere. The page never calls Claude: it only writes the request for you to paste.</p>
+    <p>Nothing you type here is saved or sent anywhere.</p>
   </footer>
 </div>
 <div id="docsclip" aria-hidden="true"></div>

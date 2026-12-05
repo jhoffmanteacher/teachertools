@@ -145,7 +145,7 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Phone Pocket Poster Generator</h1>
-    <p class="intro">Paste or upload a class roster. You get a poster of big pocket numbers with each student's first name underneath, to hang next to the phone pockets. Students can read it from across the room.</p>
+    <p class="intro">Add a roster and print a poster of pocket numbers with first names.</p>
     <p class="local">Rosters stay in this browser. Nothing is sent anywhere.</p>
   </header>
 
@@ -169,7 +169,7 @@
         </div>
         <label class="f" for="roster">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name, Pocket"></textarea>
-        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. Pockets follow the roster order. To keep a student's number, add a <b>Pocket</b> column, or start the line with the number: <b>7, Reyes, Maria</b>. A name in brackets is the one printed: <b>Smith, Alexander (Alex)</b> prints <b>Alex</b>.</p>
+        <p class="hint">Any name format works, even spreadsheet columns. To keep a pocket number, start the line with it: <b>7, Reyes, Maria</b>.</p>
         <div class="row">
           <button type="button" id="bUpload">Upload roster</button>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
@@ -217,7 +217,7 @@
             <input type="text" id="fCorner" placeholder="For example Room 214" autocomplete="off">
           </div>
         </div>
-        <p class="hint">Match the pockets across and down to your organizer. Most hold 36, 6 by 6. Tabloid paper gives bigger type when a class has several long names.</p>
+        <p class="hint">Match the pockets to your organizer. Most are 6 by 6.</p>
         <label class="check"><input type="checkbox" id="fBlank"> Leave names off: print lines to write on</label>
         <div class="row" style="margin-top:14px">
           <button type="button" class="primary" id="bPrint">Print</button>
@@ -225,7 +225,7 @@
           <button type="button" id="bOpen">Open file</button>
           <input type="file" id="openFile" accept=".json" hidden>
         </div>
-        <p class="hint printnote">In the print window, set <b>Scale</b> to <b>100%</b> (or <b>Actual size</b>). “Fit to page” makes the type smaller and harder to read across the room.</p>
+        <p class="hint printnote">When you print, set <b>Scale</b> to <b>100%</b>.</p>
         <p class="status hint" id="fileStatus" role="status"></p>
       </section>
     </div>

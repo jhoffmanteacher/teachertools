@@ -54,6 +54,9 @@ Every tool page must:
   following the computer's setting (`prefers-color-scheme`) with `#11161c` background, `#19212a` cards and accent
   `#86b4ff`; Bricolage Grotesque for headings and Atkinson Hyperlegible for everything else (Google Fonts, falling
   back to system fonts); body text 17px or larger
+- keep its directions short and plain (Jonathan, 2026-12-05): one short sentence per step where possible, no
+  side explanations, and no lists of file types or options when a general word works ("a document or a photo",
+  not "a Word file, PDF, or a photo"). This covers intros, steps and hints, not the Claude requests or the starters
 - need no libraries. The one exception is a library loaded lazily for an optional feature, the way
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
 - load `<script src="count.js" defer></script>` (usage counts, below)
