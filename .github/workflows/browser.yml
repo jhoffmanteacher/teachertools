@@ -1,0 +1,32 @@
+# Runs tools/browser-test.mjs after every push to main and on pull requests: every
+# page in headless Chrome at 1440x900 and 390 wide, every button pressed, the
+# blanks and roster walks, failing on console errors, uncaught exceptions, missing
+# files and sideways scrolling. About 30 seconds. The header of the tool says what
+# it checks. It changes no file and does not block the push or the Pages deploy:
+# a red run means "look at the last push". GitHub emails the pusher.
+# Chrome is the copy GitHub's Ubuntu image already has (google-chrome).
+# Actions are pinned to full commit SHAs (the same ones checks.yml uses).
+name: Browser test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: google-chrome --version
+      - run: node tools/browser-test.mjs
+        env:
+          CHROME: /usr/bin/google-chrome

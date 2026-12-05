@@ -8,10 +8,31 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 1. **Run the checks:** `node tools/checks.mjs`. Every line has to pass. GitHub runs the same script after each push
    (`.github/workflows/checks.yml`). If a check fails, fix the cause. Never loosen a check to get it green.
-2. **Changed what the teacher sees?** The users are teachers on laptops, desktops and phones.
+2. **Run the browser test:** `node tools/browser-test.mjs` (about 25 seconds; see "Tests" below). It must end
+   `All N page loads passed`.
+3. **Changed what the teacher sees?** The users are teachers on laptops, desktops and phones.
    Screenshot it in headless Chrome at **1440×900** and **390 wide**, and look at each screenshot. If the tool prints, print it to PDF and look at that too. Check every state
    you touched (empty, filled, after a toggle), using made-up names.
-3. **Report with real numbers** ("12 of 12 names seated", "4 checks passed"), not "looks fine".
+4. **Report with real numbers** ("12 of 12 names seated", "4 checks passed"), not "looks fine".
+
+## Tests
+
+| Command | What it does | GitHub runs it |
+|---|---|---|
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
+| `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
+
+- The browser test serves the repo itself (no python server) and finds Chrome on its own; set `CHROME` to its path
+  if it can't. `--only <file>` runs one page, `--verbose` lists every button pressed. Outside sites (Google Fonts,
+  pdf.js) are blocked during the test, so it runs the same offline.
+- Its walks are picked by what is on a page, not by file name: **blanks** (type into a blank, Copy, reload, Clear,
+  reload) and **roster** (paste made-up names, press the fill button, names appear). `EXPECT` at the top of
+  `tools/browser-test.mjs` says which pages must have which walk. A new tool needs nothing there unless it has a walk.
+  Rename or rebuild a tool and update `EXPECT` in the same commit.
+- A red run means look at the last push; none of these blocks a push or a deploy. Fix the page, never the test,
+  unless the test is wrong (say why first). No planted-fault tests, snapshot diffs or accessibility scan here: kept
+  light on purpose.
 
 ## Adding a tool
 

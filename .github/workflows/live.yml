@@ -1,0 +1,31 @@
+# Checks the LIVE site after GitHub Pages deploys: every page must answer 200 and
+# match the deployed commit byte for byte, and the repo notes must stay unpublished
+# (tools/live-check.mjs). It retries for up to 11 minutes to ride out Pages' CDN lag.
+# Nothing here blocks a push or deploy: red means look at the last push.
+# Actions are pinned to full commit SHAs (the same ones checks.yml uses).
+name: Live site
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEPLOYED_SHA: ${{ github.event.deployment.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: node tools/live-check.mjs --self-test
+      - run: node tools/live-check.mjs --sha "$DEPLOYED_SHA"
