@@ -22,7 +22,7 @@
   disambiguate() is still copied from phone-pocket-poster.html. pdf.js is
   loaded from cdnjs only when someone uploads a PDF roster.
 
-  Rosters, who is absent, and each period's last groups stay in this browser
+  Rosters, who is absent (for today only: a new date clears it), and each period's last groups stay in this browser
   (localStorage, under STORE_KEY, prefixed "teachertools:" because every
   jhoffmanteacher.github.io site shares one storage space), with Save file /
   Open file as the backup. The Phone Pocket Poster's saved periods (POSTER_KEY)
@@ -853,7 +853,9 @@
   }
 
   /* ---------- saved state ---------- */
-  function blankPeriod(){ return { label:"", text:"", absent:[], groups:null, made:"", tags:{}, apart:[] }; }
+  // An absence is for today only: "day" is the date it was saved, and a different date clears it (as the name picker does).
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function blankPeriod(){ return { label:"", text:"", absent:[], day:today(), groups:null, made:"", tags:{}, apart:[] }; }
   var state = { v:1, mode:"size", size:4, count:6, uneven:"smaller", showLast:false, periods:[blankPeriod()], cur:0 };
 
   function clampInt(v, lo, hi, dflt){
@@ -882,7 +884,8 @@
     s.showLast = !!d.showLast;
     s.periods = (Array.isArray(d.periods) ? d.periods : []).filter(function(p){ return p && typeof p === "object"; }).map(function(p){
       var groups = Array.isArray(p.groups) ? p.groups.filter(Array.isArray).map(strList) : null;
-      return { label: String(p.label || ""), text: String(p.text || ""), absent: strList(p.absent),
+      var day = typeof p.day === "string" ? p.day : "";
+      return { label: String(p.label || ""), text: String(p.text || ""), absent: day === today() ? strList(p.absent) : [], day: today(),
                groups: groups && groups.length ? groups : null, made: typeof p.made === "string" ? p.made : "",
                tags: cleanTags(p.tags), apart: cleanPairs(p.apart) };
     });
@@ -1541,7 +1544,7 @@
     // Into this period if it's empty; otherwise into a new one, so nothing is overwritten.
     if(cur().text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
     var p = cur();
-    p.label = src.label; p.text = src.text; p.absent = []; p.groups = null; p.made = "";
+    p.label = src.label; p.text = src.text; p.absent = []; p.day = today(); p.groups = null; p.made = "";
     persist(); showPeriod();
     var n = studentsOf(p).length;
     $("upStatus").textContent = "Copied " + n + " student" + (n === 1 ? "" : "s") + " from the Phone Pocket Poster.";
