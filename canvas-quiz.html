@@ -51,8 +51,7 @@
   .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
   .step[hidden]{display:none}
   .num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 18px/32px var(--font-display);text-align:center;margin-top:1px}
-  .step.done .num{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-size:0}
-  .step.done .num::before{content:"\2713";font-size:20px}
+  .step.done .num{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
   .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
   .step.later > div:last-child{opacity:.6}
   .step.now{border-color:var(--accent)}
@@ -164,8 +163,8 @@
     <section class="step" data-for="convert" data-step="attach" hidden aria-labelledby="hAttach">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hAttach">Attach your quiz, with the answer key.</h2>
-        <p class="muted">A document or a photo works.</p>
+        <h2 id="hAttach">Upload your quiz to the Claude chat by attaching it.</h2>
+        <p class="muted">A document or a photo works. Include the answer key.</p>
       </div>
     </section>
 
