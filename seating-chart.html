@@ -222,6 +222,10 @@
      stays beside them (sticky), so the whole room is on screen while you work.
      Narrower screens stack as before; print shows only the chart (below). */
   .toggles .spacer{flex:1}
+  /* Print, Save file and Open file stay together (W18). */
+  .filegroup{display:inline-flex;flex-wrap:wrap;gap:8px}
+  .filemsg{margin:8px 0 0}
+  .filemsg:empty{margin:0}
   @media (min-width:1200px){
     .layout{display:grid;grid-template-columns:440px minmax(0,1fr);gap:20px;align-items:start}
     .side{min-width:0}
@@ -338,19 +342,19 @@
       </label>
       <button id="bArrange">Arrange the room</button>
       <span class="spacer"></span>
-      <button id="bPrint">Print</button>
+      <span class="filegroup">
+        <button id="bPrint">Print</button>
+        <button id="bExport">Save file</button>
+        <button id="bImport">Open file</button>
+        <input type="file" id="fileIn" accept=".json" hidden>
+      </span>
       <button id="bHistory">Previous versions</button>
     </div>
+    <p class="count filemsg" id="fileMsg" role="status"></p>
 
     <div class="history" id="historyPanel" hidden>
       <h2 style="margin-top:14px">Previous versions: <span id="histWho"></span></h2>
       <div id="histList"></div>
-      <div class="btnrow">
-        <button id="bExport">Save all to a file</button>
-        <button id="bImport">Open a saved file</button>
-        <input type="file" id="fileIn" accept=".json" hidden>
-        <span class="count" id="fileMsg"></span>
-      </div>
     </div>
   </section>
 
@@ -1982,7 +1986,7 @@
   var versions = {};                 // period name -> [{t, sig, snap}], newest first
   var current = "Period 1";
   var VERSION_GAP = 90000, MAX_VERSIONS = 12;
-  var NO_SAVE = "not saved (use Save all to a file)";
+  var NO_SAVE = "not saved (use Save file)";
   var LS_OK = (function(){
     try{ localStorage.setItem("teachertools:__t","1"); localStorage.removeItem("teachertools:__t"); return true; }
     catch(err){ return false; }
