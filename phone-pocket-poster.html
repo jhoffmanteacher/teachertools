@@ -853,14 +853,16 @@
       "aria-label": title + ", " + capacity + " pockets", "font-family": POSTER_FONT, "font-weight": "700" });
     svg.appendChild(el("rect", { x:0, y:0, width:W, height:H, fill:"#fff" }));
 
-    var avail = W - 2 * margin - (subtitle ? 180 : 24);
+    // The title is centred, so the corner text's room is kept clear on both
+    // sides; a one-sided reserve let a long title run under the corner text.
+    var sub = subtitle ? fitFont(subtitle, 160, 12, 7) : null;
+    var avail = W - 2 * margin - (sub ? 2 * (widthAt(sub.text, sub.size) + 12) : 24);
     var t = fitFont(title, avail, 46, 14);
     var bandH = Math.max(0.62 * 72, t.size * 1.55);
     svg.appendChild(el("rect", { x:0, y:0, width:W, height:bandH, fill:BAND }));
     svg.appendChild(el("text", { x: W / 2, y: bandH - ((bandH - t.size) / 2 + 2), "text-anchor":"middle",
       fill:"#fff", "font-size": t.size }, t.text));
-    if(subtitle){
-      var sub = fitFont(subtitle, 160, 12, 7);
+    if(sub){
       svg.appendChild(el("text", { x: W - margin, y: bandH - ((bandH - sub.size) / 2 + 2), "text-anchor":"end",
         fill:"#fff", "font-size": sub.size, "font-weight": "400" }, sub.text));
     }
