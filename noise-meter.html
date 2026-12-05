@@ -17,6 +17,11 @@
   Stop releases the microphone. The only outside call is the Google Fonts link
   above.
 
+  The dB number: an estimate of the room's sound level, dB below full scale
+  plus DB_OFFSET. Browser microphones are not calibrated (each laptop's mic
+  and gain differ), so it is labeled "about ... (estimate)". Sensitivity
+  moves the colors, not this number.
+
   How loud: RMS of each audio frame, in dB below full scale, mapped onto a
   0-100 meter. Sensitivity shifts that mapping (more sensitive = the same room
   reads higher). The level rises fast and falls slowly so one dropped book does
@@ -78,6 +83,10 @@
   .face .m{display:none}
   .meter[data-zone="off"] .m-off,.meter[data-zone="green"] .m-green,.meter[data-zone="yellow"] .m-yellow,.meter[data-zone="red"] .m-red{display:inline}
   .word{font:700 clamp(1.8rem,5vw,3rem)/1.1 var(--font-display);margin:0;color:var(--ink)}
+  .db{margin:-8px 0 0;font-size:1.1rem;color:var(--muted)}
+  .db b{font:700 1.6rem/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+  body.full .db{font-size:clamp(1.1rem,3vh,2rem)}
+  body.full .db b{font-size:clamp(1.6rem,5vh,3.4rem)}
   .bar{position:relative;width:100%;max-width:900px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
   .bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:background .25s}
   .bar .line{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);opacity:.55}
@@ -138,6 +147,7 @@
         <g class="m m-red"><path class="fx" d="M62 146q38 -34 76 0"/></g>
       </svg>
       <p class="word" id="word" role="status" aria-live="polite">Not listening</p>
+      <p class="db" id="db" title="Browser microphones are not calibrated, so this is an estimate.">About <b id="dbNum">--</b> dB <span class="hint">(estimate)</span></p>
       <div class="bar" aria-hidden="true">
         <div class="fill" id="fill"></div>
         <div class="line" id="lineY"><span>yellow</span></div>
@@ -167,6 +177,7 @@
         <input type="range" id="sRed" min="15" max="95" step="5">
       </div>
       <p class="hint">Try it during a normal work time first. If the meter sits in yellow when the class sounds fine, turn the sensitivity down or move the lines to the right.</p>
+      <p class="hint">The dB number is an estimate. Computer microphones aren't calibrated, so it can be off by 10 dB or more. Use it to compare today with yesterday, not as an exact reading.</p>
       <div class="row"><button type="button" class="quiet" id="bReset">Reset settings</button></div>
       <p class="hint" style="margin-top:14px">The browser asks once for the microphone. Your settings stay in this browser.</p>
     </section>
@@ -179,6 +190,7 @@
   var STORE_KEY = "teachertools:noise-meter:v1";
   var DEFAULTS = { sens: 5, yellow: 50, red: 75 };
   var HOLD_MS = 600;            // a color must hold this long before the face changes
+  var DB_OFFSET = 100;          // dBFS + this ≈ dB SPL on a typical laptop mic (a guess; mics vary)
   var WORDS = { off: "Not listening", green: "Quiet", yellow: "Getting loud", red: "Too loud" };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -236,6 +248,7 @@
 
   // ── listening ───────────────────────────────────────────────────────────
   var ctx = null, stream = null, analyser = null, buf = null, raf = 0, wake = null;
+  var dbNum = $("dbNum"), dbSmooth = -100, dbShownAt = 0;
   var level = 0, zone = "off", pending = null, pendingSince = 0, starting = false;
 
   function setZone(z){
@@ -306,6 +319,7 @@
     if(wake && wake.release) wake.release().catch(function(){});
     wake = null;
     level = 0; fill.style.width = "0%";
+    dbSmooth = -100; dbNum.textContent = "--";
     setZone("off");
     $("bStart").textContent = "Start listening";
     $("bStart").classList.add("primary");
@@ -335,6 +349,8 @@
     var k = target > level ? 1 - Math.exp(-dt / 0.08) : 1 - Math.exp(-dt / 0.9);
     level += (target - level) * k;
     fill.style.width = level.toFixed(1) + "%";
+    dbSmooth += (Math.max(db, -100) - dbSmooth) * (1 - Math.exp(-dt / 0.5));
+    if(now - dbShownAt > 400){ dbShownAt = now; dbNum.textContent = Math.round(clamp(dbSmooth + DB_OFFSET, 20, 120)); }
     var z = level >= set.red ? "red" : level >= set.yellow ? "yellow" : "green";
     if(z === zone){ pending = null; return; }
     if(z !== pending){ pending = z; pendingSince = now; return; }
