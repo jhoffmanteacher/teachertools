@@ -53,7 +53,9 @@ Every tool page must:
   cards with a `#d5dce4` border and 6px corners, ink `#17202b`, muted `#566373`, accent `#1d57b3`; dark mode
   following the computer's setting (`prefers-color-scheme`) with `#11161c` background, `#19212a` cards and accent
   `#86b4ff`; Bricolage Grotesque for headings and Atkinson Hyperlegible for everything else (Google Fonts, falling
-  back to system fonts); body text 17px or larger
+  back to system fonts); body text 19px at every width, phones included; labels, buttons, hints and field text 19px;
+  captions at least 16px; headings scaled to match (tool h1 44px desktop, 34px phone; buttons at least 44px tall)
+  (Jonathan, 2026-12-05)
 - keep its directions short and plain (Jonathan, 2026-12-05): one short sentence per step where possible, no
   side explanations, and no lists of file types or options when a general word works ("a document or a photo",
   not "a Word file, PDF, or a photo"). This covers intros, steps and hints, not the Claude requests or the starters
