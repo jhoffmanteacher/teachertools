@@ -3,7 +3,8 @@
 // GitHub runs it again after each push (.github/workflows/checks.yml).
 // Read-only, offline, no dependencies. Exit 1 when any check fails.
 //
-//   1  tools.js loads, and every TEACHER_TOOLS entry has a file and a name
+//   1  tools.js loads, and every TEACHER_TOOLS entry has a file, a name and a known category
+//      (one of TOOL_CATEGORIES, with its .cat-<id> colors in index.html)
 //   2  every entry's file exists, and no entry is listed twice
 //   3  every tool page in the root is listed in tools.js (no orphans)
 //   4  every page starts with <!doctype html> and has <html lang> and a viewport tag
@@ -31,12 +32,17 @@ let tools = [];
 const p1 = [];
 try {
   const ctx = {};
-  vm.runInNewContext(readFileSync(join(ROOT, 'tools.js'), 'utf8') + '\n;this.__t = TEACHER_TOOLS;', ctx);
+  vm.runInNewContext(readFileSync(join(ROOT, 'tools.js'), 'utf8') + '\n;this.__t = TEACHER_TOOLS; this.__c = typeof TOOL_CATEGORIES === "undefined" ? null : TOOL_CATEGORIES;', ctx);
   tools = ctx.__t;
+  const cats = Array.isArray(ctx.__c) ? ctx.__c.map(c => c && c.id) : [];
+  if (!cats.length) p1.push('TOOL_CATEGORIES is missing or empty');
+  const shelf = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  cats.forEach(id => { if (!shelf.includes(`.cat-${id}{`)) p1.push(`category ${id} has no .cat-${id}{ colors in index.html`); });
   if (!Array.isArray(tools)) p1.push('TEACHER_TOOLS is not a list');
   else tools.forEach((t, i) => {
     if (!t || typeof t.file !== 'string' || !t.file) p1.push(`entry ${i + 1} has no file`);
     if (!t || typeof t.name !== 'string' || !t.name) p1.push(`entry ${i + 1} has no name`);
+    if (t && !cats.includes(t.category)) p1.push(`${t && t.file}: category ${JSON.stringify(t && t.category)} is not in TOOL_CATEGORIES`);
     if (t && t.mark !== undefined && String(t.mark).length > 2) p1.push(`${t.file}: mark is longer than 2 letters`);
   });
 } catch (e) { p1.push(`tools.js does not load: ${e.message}`); }

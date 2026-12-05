@@ -22,9 +22,19 @@
    repo. See README.md.
    ══════════════════════════════════════════════════════════════════════ */
 
+// The shelf shows one labeled, colored row per category, in this order. Every tool needs a
+// category from this list (tools/checks.mjs checks it). A new category also
+// needs its colors in index.html (.cat-<id>).
+const TOOL_CATEGORIES = [
+  { id: 'ai',           label: 'Working with Claude' },
+  { id: 'handouts',     label: 'Handouts' },
+  { id: 'organization', label: 'Organization' }
+];
+
 const TEACHER_TOOLS = [
   {
     file:  'seating-chart.html',
+    category: 'organization',
     name:  'Seating chart',
     blurb: 'Paste a roster, drag names to seats, print.',
     // Optional. Two-letter tile mark; falls back to the first letter of name.
@@ -32,24 +42,28 @@ const TEACHER_TOOLS = [
   },
   {
     file:  'claude-starter-kit.html',
+    category: 'ai',
     name:  'Claude Starter Kit',
     blurb: 'Copy-ready requests for building lessons, handouts and websites with Claude. Fill in the blanks, build your project rules, keep your own.',
     mark:  'SK'
   },
   {
     file:  'nonfiction-article-handouts.html',
+    category: 'handouts',
     name:  'Nonfiction Article Handouts',
     blurb: 'Reading-class article handouts. Download a blank Word template and the request that has Claude fill it in.',
     mark:  'NA'
   },
   {
     file:  'handout-builder.html',
+    category: 'handouts',
     name:  'Handout Builder',
     blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the request that has Claude fill it in.',
     mark:  'HB'
   },
   {
     file:  'sentence-starters.html',
+    category: 'ai',
     name:  'Starting with Claude Sentence Frames',
     blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
     mark:  'SS'

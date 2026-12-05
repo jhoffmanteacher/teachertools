@@ -16,7 +16,8 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 ## Adding a tool
 
 1. Put one self-contained `.html` file in the repo root. Inline its CSS and JS.
-2. Add one entry to `TEACHER_TOOLS` in `tools.js`. Never edit `index.html` to add a tool, because it builds its
+2. Add one entry to `TEACHER_TOOLS` in `tools.js`, with a `category` from `TOOL_CATEGORIES` (the shelf shows one
+   colored row per category). A new category also needs its colors in `index.html` (`section.cat-<id>`). Never edit `index.html` to add a tool, because it builds its
    cards from that list.
 3. Run the checks, then commit and push.
 
