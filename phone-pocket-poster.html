@@ -32,7 +32,8 @@
 
   Jonathan's choices (2026-12-05): one period on screen and in print at a
   time; pockets follow roster order, and a pocket-number column is honored;
-  no click-to-swap; Atkinson Hyperlegible Bold on the poster.
+  no click-to-swap; Atkinson Hyperlegible Bold for the names, a plain
+  system bold (NUM_FONT) for the pocket numbers so zeros are not slashed.
 -->
 <style id="pageSize">@page{size:11in 8.5in;margin:0}</style>
 <style>
@@ -223,6 +224,9 @@
   var TITLE_BASE = "Phone Pocket Assignments";
   var FOOT_TEXT = "Phones go in your assigned pocket at the start of class.";
   var POSTER_FONT = '"Atkinson Hyperlegible", "Segoe UI", Verdana, sans-serif';
+  // Pocket numbers use a plain system bold: Atkinson's zero has a slash through
+  // it, and Jonathan wants plain zeros (2026-12-05). Names stay in Atkinson.
+  var NUM_FONT = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
   var PAPERS = { letter:[612,792], legal:[612,1008], tabloid:[792,1224], a4:[595.28,841.89], a3:[841.89,1190.55] };
 
   /* ---------- saved state ---------- */
@@ -537,7 +541,7 @@
       var g = el("g", {});
       g.appendChild(el("rect", { x:x, y:y, width:cellW, height:cellH, rx:6, ry:6, fill:CELL_BG, stroke:CELL_EDGE, "stroke-width":1 }));
       g.appendChild(el("text", { x: x + cellW / 2, y: y + numSize * 0.80 + cellH * 0.04, "text-anchor":"middle",
-        fill:INK, "font-size": numSize }, String(n)));
+        fill:INK, "font-size": numSize, "font-family": NUM_FONT }, String(n)));
       var nameY = y + cellH - cellH * 0.12;
       var s = slots[n];
       if(s && s.display){
@@ -550,7 +554,7 @@
     }
 
     svg.appendChild(el("text", { x: left, y: H - margin * 0.55, fill:FOOT, "font-size":8, "font-weight":"400" }, FOOT_TEXT));
-    svg.appendChild(el("text", { x: right, y: H - margin * 0.55, fill:FOOT, "font-size":8, "font-weight":"400", "text-anchor":"end" },
+    svg.appendChild(el("text", { x: right, y: H - margin * 0.55, fill:FOOT, "font-size":8, "font-weight":"400", "text-anchor":"end", "font-family": NUM_FONT },
       cols + " across · " + capacity + " pockets"));
     return svg;
   }
