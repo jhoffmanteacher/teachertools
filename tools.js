@@ -55,7 +55,7 @@ const TEACHER_TOOLS = [
     file:  'claude-starter-kit.html',
     category: 'ai',
     name:  'Claude Starter Kit',
-    blurb: 'Copy-ready requests for building lessons, handouts and websites with Claude. Fill in the blanks, build your project rules, keep your own.',
+    blurb: 'Sentence frames, project rules and a Claude interview for building education apps and websites.',
     mark:  'SK'
   },
   {
