@@ -107,11 +107,15 @@
   var db = null, days = 30;
   function say(t){ $("status").textContent = t; }
 
+  // Each script loads once; a failed one (offline, blocked) is tried again on the next click.
+  var loaded = {};
   function load(src){
-    return new Promise(function(ok, no){
-      var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ no(new Error("Could not load " + src)); };
+    if (!loaded[src]) loaded[src] = new Promise(function(ok, no){
+      var s = document.createElement("script"); s.src = src; s.onload = ok;
+      s.onerror = function(){ s.remove(); delete loaded[src]; no(new Error("Could not load " + src)); };
       document.head.appendChild(s);
     });
+    return loaded[src];
   }
   var ready = null;
   function firebaseReady(){
@@ -121,7 +125,8 @@
         if (!firebase.apps.length) firebase.initializeApp(TT_FIREBASE);
         db = firebase.firestore();
         firebase.auth().onAuthStateChanged(signedIn);
-      });
+      })
+      .catch(function(e){ ready = null; throw e; });
     return ready;
   }
 
