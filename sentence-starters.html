@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence Starters for Teachers to Start Using Claude for Lessons, Handouts and Websites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  SENTENCE STARTERS — copy-ready requests for teachers starting out with Claude.
+
+  One self-contained page: no library, no build step, no call to any outside
+  service except the Google Fonts link above. The page never calls Claude.
+
+  Every group and starter is drawn from DATA below. The starters and their
+  "Why it works" lines are Jonathan's wording: never reword, add or remove one
+  without asking him.
+
+  Words in [square brackets] become blanks a teacher types into. Typed blanks
+  are kept in this browser only, under STORE_KEY (prefixed "teachertools:",
+  because every jhoffmanteacher.github.io site shares one storage space).
+  Nothing a teacher types is ever inserted as HTML: blanks are read and written
+  with textContent only.
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--mark:#ffe37d;--mark-ink:#2e2500;--bonus:#1f7a4d;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--mark:#5b4a0c;--mark-ink:#ffeaa6;--bonus:#6fd3a0}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:780px;margin:0 auto;padding:0 18px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{padding:22px 0 6px}
+  a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
+  .intro{margin:0 0 10px;font-size:1.06rem}
+  .local{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px;color:var(--muted);font-size:.95rem}
+  .local p{margin:0}
+
+  .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:18px 0}
+  .box h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 8px}
+  .box p{margin:0 0 10px}
+  .box ol{margin:0 0 10px;padding-left:1.4em}
+  .box li{margin:0 0 6px}
+  .box .note{color:var(--muted);font-size:.95rem;margin:0}
+
+  nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
+  nav.jump .row{max-width:780px;margin:0 auto;padding:10px 18px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  nav.jump a{flex:none;display:inline-block;padding:5px 13px;border:1px solid var(--accent);border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
+  nav.jump a.bonus{border-color:var(--bonus);color:var(--bonus)}
+  nav.jump a:hover{text-decoration:underline}
+
+  section.group{padding-top:26px}
+  [id]{scroll-margin-top:64px}
+  .ghead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+  .num{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.1rem/1 var(--font-display)}
+  .ghead h2{font:700 1.55rem/1.15 var(--font-display);margin:0;letter-spacing:-.01em}
+  .gblurb{margin:0 0 14px;color:var(--muted)}
+  .bonus-tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--bonus);margin:0 0 2px}
+
+  .starter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px 14px;margin:0 0 12px}
+  .group.bonus .starter{border-left:5px solid var(--bonus)}
+  .row{display:flex;align-items:flex-start;gap:12px}
+  .row .text{flex:1;min-width:0}
+  .line{font-size:1.14rem;font-weight:700;line-height:1.45}
+  .sub{margin-top:10px}
+  .sub .text{font-weight:700;line-height:1.45}
+  .label{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:1px}
+  .group.bonus .label{color:var(--bonus)}
+  .why{border-top:1px dashed var(--line);color:var(--muted);font-size:.98rem;margin:12px 0 0;padding-top:9px}
+  .why .label{display:inline;margin-right:6px;color:var(--muted)}
+
+  .slot{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
+  .slot:empty::before{content:attr(data-hint);opacity:.72;font-style:italic;font-weight:400}
+  .slot:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+  .copy,.plain{flex:none;font:700 .85rem/1.2 var(--font-body);padding:6px 12px;border:1px solid var(--accent);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer;min-width:4.6rem}
+  .copy.done{background:var(--accent);color:var(--surface)}
+  .group.bonus .copy{border-color:var(--bonus);color:var(--bonus)}
+  .group.bonus .copy.done{background:var(--bonus);color:var(--surface)}
+  .copy:hover,.plain:hover{text-decoration:underline}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:520px){
+    body{font-size:16px}
+    .wrap,nav.jump .row{padding-left:14px;padding-right:14px}
+    .starter{padding:14px 14px 12px}
+    .row{gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Sentence Starters for Teachers to Start Using Claude for Lessons, Handouts and Websites</h1>
+    <p class="intro">Most of these <span id="count">24</span> starters come from the requests that did the most work while one teacher built class websites, lessons and handouts with Claude.</p>
+    <div class="local">
+      <p>What you type is saved in this browser only. Leave out student names.</p>
+      <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
+    </div>
+  </header>
+
+  <section class="box" id="project">
+    <h2>First, set up a project</h2>
+    <p>These starters are written for the new version of Projects (beta). A project is one conversation where Claude acts as the Project coordinator: you say what you need, and it starts a thread for each job.</p>
+    <ol>
+      <li>Open <strong>Projects</strong> in the sidebar and choose <strong>New project</strong>. Name it. If you see a <strong>Project coordinator</strong> switch, leave it on.</li>
+      <li>Click the gear in the project header, then <strong>Memory &gt; Project instructions</strong>. Once you have your <a href="#setup">Get set up</a> rules, paste them there, and every new thread starts with them.</li>
+      <li>Send every job in that one conversation. Claude decides what becomes a thread and tells you what is waiting on you.</li>
+      <li>When you settle something, say “remember this.” It goes into the project's memory for later threads.</li>
+    </ol>
+    <p class="note">The new version is in beta and still rolling out, so your account may not have it yet. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">Claude's help page on projects</a> has the details.</p>
+  </section>
+
+  <section class="box">
+    <h2>If you only take three habits</h2>
+    <ol>
+      <li><a href="#who">Say who will use it and where.</a> Claude designs for an imaginary user until you describe the real one.</li>
+      <li><a href="#mockups">Ask to see options before anything is built.</a> Reacting to a picture is easier than describing one.</li>
+      <li><a href="#review">Ask for a review whose job is to find problems.</a> Then pick the fixes by number.</li>
+    </ol>
+  </section>
+</div>
+
+<nav class="jump" aria-label="Jump to a group"><div class="row" id="jump"></div></nav>
+
+<div class="wrap">
+  <main id="groups"></main>
+  <footer>
+    <p>Groups 1 to 3 follow the order a project runs, from getting set up to saving the routine. The Bonus section applies the same habits to handouts.</p>
+    <p>The original requests named real lessons, screens and files. Those details are removed, and nothing here comes from student work or student information.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── The content. Jonathan's wording: do not edit a starter here without asking him. ── */
+  var DATA = {
+    "groups": [
+      {"id": "setup", "num": 1, "title": "Get set up", "blurb": "Paste these into the project instructions, or send them and ask Claude to remember them. Every new thread then starts with them."},
+      {"id": "before", "num": 2, "title": "Before you build", "blurb": "A question or a picture costs a minute. These get you something to react to before anything changes."},
+      {"id": "after", "num": 3, "title": "Once it's built", "blurb": "Try it, say what you saw, and have Claude check its own work."},
+      {"id": "lessons", "bonus": true, "title": "Helpful tips for Handouts", "blurb": "The same habits, applied to things students hold: readings, handouts, slides and unit plans."}
+    ],
+    "starters": [
+      {"id": "ask-multiple-choice", "group": "setup", "rule": true, "text": "When you have questions, ask them as multiple choice, all at once, before you make anything.", "why": "Answering five quick choices is faster than fixing five wrong guesses."},
+      {"id": "who-decides", "group": "setup", "rule": true, "text": "You're in charge of [technical] decisions. Decide them without asking. I make the [content] calls. For those, give me your recommendation, all in one list at the end.", "why": "It stops the questions you can't answer anyway, and the ones only you can answer arrive as one short list."},
+      {"id": "remember-rule", "group": "setup", "text": "Remember this for every thread in this project: [rule].", "examples": [{"id": "rule-privacy", "rule": true, "text": "Never [open or read] [private information, like student names], even if I offer it. Warn me before any step that might expose it."}, {"id": "rule-latest-version", "rule": true, "text": "Read the latest version before you change anything. Make small additions, not full rewrites."}, {"id": "rule-exact-steps", "rule": true, "text": "When there's a step I have to do myself, give me the exact clicks or the exact text to paste, not an explanation."}, {"id": "rule-check-file", "rule": true, "text": "Before you send me any file, open it and look at every page."}], "why": "A rule saved to the project applies to every new thread, so you only say it once."},
+      {"id": "model-and-effort", "group": "setup", "rule": true, "text": "Every agent you start must name its model and effort level. You pick them: the strongest model for planning and hard fixes, and a faster, cheaper one for mechanical jobs like searches and copying. Tell me your pick in one line. For every fix you recommend, say which model and effort level should do it.", "why": "Planning with the strongest model and building with a cheaper one stretches your usage, and naming them keeps Claude from defaulting to the expensive one. Each recommended fix comes back ready to hand to a thread."},
+      {"id": "who", "group": "before", "text": "The people using this are [who, on what screen]. Take a look. What doesn't fit them?", "why": "Claude designs for an imaginary user until you name the real one, and the question makes it check what is already there against them."},
+      {"id": "take-a-look", "group": "before", "text": "Take a look at [the thing]. What would make it easier to use? Don't change anything until I pick.", "why": "“Take a look” sends Claude to read what you already have, and the last sentence keeps the choice with you."},
+      {"id": "not-ready", "group": "before", "text": "I'm not ready to build yet. What am I not thinking of?", "why": "It brings up the questions you would otherwise hit halfway through, biggest risk first."},
+      {"id": "mockups", "group": "before", "text": "Draw 3 mockups so I can pick one before you build anything.", "why": "Reacting to a picture is easier than describing one, and a number forces real alternatives."},
+      {"id": "one-example", "group": "before", "text": "Show me one finished example before you do the rest.", "why": "For anything made in bulk, one sample exposes a misunderstanding while it is still cheap to fix."},
+      {"id": "hand-to-threads", "group": "after", "text": "Take a look at the project. What are some things I could hand to threads this week?", "then": "Let's run number [3] as well.", "why": "The answer comes back as a numbered menu of jobs, and one short line starts a job in its own thread."},
+      {"id": "did-and-saw", "group": "after", "text": "Here's what I did and what I saw: [what happened]. What's causing it?", "why": "Reporting what you did and what you saw lets Claude hunt for the cause, where guessing at the fix yourself usually sends it the wrong way."},
+      {"id": "like-a-student", "group": "after", "text": "Use it the way a student would, start to finish. Where did you get stuck?", "why": "A review reads the work and this walks through it, so it finds different problems."},
+      {"id": "review", "group": "after", "text": "It's time for a full review. Look for problems and number them so I can pick.", "then": "Fix [1, 4 and 5]. Leave the rest.", "why": "A reviewer told to find problems finds them, and picking fixes by number keeps you in charge."},
+      {"id": "guessed", "group": "after", "text": "What did you guess at or not check?", "why": "Claude can report work as done when parts of it were never checked, and this gets you the list."},
+      {"id": "save-routine", "group": "after", "text": "Save everything we just settled as a reusable routine, so next time I can say “make the next one.”", "why": "The second request should cost one sentence, because format, levels, naming and delivery all live in the saved routine."},
+      {"id": "which-versions", "group": "lessons", "rule": true, "text": "Remember this for every thread: when I ask for a handout, never assume I want [every version / every level]. Ask me which ones first.", "why": "If you make handouts in more than one version or reading level, add this to your Claude rules. Left alone, Claude makes every version, which multiplies the work and your review of it. One quick question keeps each request the size you meant.", "ruleText": "When I ask for a handout, never assume I want [every version / every level]. Ask me which ones first."},
+      {"id": "template", "group": "lessons", "text": "Use [this file] as the template. Keep its exact look and put the new content into it. Don't rebuild the formatting from scratch.", "why": "A real file of yours carries the margins, fonts and boxes that a description never captures."},
+      {"id": "reading-levels", "group": "lessons", "text": "Make [2 or 3] versions at different reading levels. Keep the same ideas, vocabulary and section order in every version. Change only sentence length and word difficulty.", "why": "The whole class can discuss one text, and every version keeps the hard ideas."},
+      {"id": "my-voice", "group": "lessons", "text": "These don't sound like me. Use the examples in [folder] to learn my voice, then revise. Write the voice down so every later thread uses it.", "why": "Examples teach your voice faster than a description of it, and writing it down means you only teach it once."},
+      {"id": "cut-hard", "group": "lessons", "text": "This has too much text for students to follow. Cut hard: keep only [the parts they use].", "why": "Claude writes for completeness, so naming what stays is faster than trimming line by line."},
+      {"id": "struggling", "group": "lessons", "text": "Students are still struggling with [skill], and they need more chances to [kind of practice]. Review the rest of the plan and suggest changes.", "why": "Starting from what you saw in class ties every suggestion to a real need."},
+      {"id": "teach-together-own", "group": "lessons", "text": "For each idea, say what it is: something I teach, something we do together, or something they do on their own. Don't default to [a worksheet / a web activity].", "why": "Claude reaches for whatever it has been making lately, and this makes it weigh what is better taught by you."},
+      {"id": "rubric", "group": "lessons", "rule": true, "text": "When a lesson teaches a skill, tie it to the rubric. Teach to the exact wording of the [proficient] column. Flag any rubric wording that is too vague to teach from.", "why": "It lines up what you teach with what you grade."},
+      {"id": "one-page", "group": "lessons", "text": "Make a one-page handout with [content] and room for students to write [how many] [answers / sentences].", "why": "Once your format is saved a request can be this short, and space for student writing is the part Claude leaves out unless you ask."}
+    ]
+  };
+
+  var EXAMPLE_PREFIX = "Remember this for every thread in this project: ";
+  var STORE_KEY = "teachertools:sentence-starters:v1";
+
+  /* Storage guard, the way seating-chart.html does it: with storage blocked
+     the page still renders and copies; it just forgets on reload. */
+  var LS_OK = (function(){
+    try{ var k = STORE_KEY + ":test"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }
+    catch(e){ return false; }
+  })();
+
+  var state = { v:1, blanks:{} };
+  if(LS_OK){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var got = JSON.parse(raw);
+        if(got && typeof got === "object" && got.blanks && typeof got.blanks === "object"){
+          Object.keys(got.blanks).forEach(function(k){
+            if(typeof got.blanks[k] === "string") state.blanks[k] = got.blanks[k];
+          });
+        }
+      }
+    }catch(e){ /* a broken saved value is ignored, not fatal */ }
+  }
+  function save(){
+    if(!LS_OK) return;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ LS_OK = false; }
+  }
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  /* "Say [this] and [that]" -> text and blank parts. */
+  function parts(text){
+    var out = [], re = /\[([^\]]*)\]/g, last = 0, m;
+    while((m = re.exec(text))){
+      if(m.index > last) out.push({ text: text.slice(last, m.index) });
+      out.push({ hint: m[1] });
+      last = re.lastIndex;
+    }
+    if(last < text.length) out.push({ text: text.slice(last) });
+    return out;
+  }
+
+  /* contenteditable "plaintext-only" where the browser has it; "true" otherwise,
+     with paste and Enter handled below so only plain text ever goes in. */
+  var EDIT_MODE = (function(){
+    var t = document.createElement("span");
+    try{ t.contentEditable = "plaintext-only"; }catch(e){ return "true"; }
+    return t.contentEditable === "plaintext-only" ? "plaintext-only" : "true";
+  })();
+
+  function slotValue(s){ return s.textContent.replace(/\s+/g, " ").trim(); }
+
+  function onSlotInput(e){
+    var s = e.target;
+    // Keep the blank as one plain text node: no markup, no stray <br>.
+    if(s.children.length){ var t = s.textContent; s.textContent = t; placeCaretAtEnd(s); }
+    if(s.textContent === "" && s.innerHTML !== "") s.innerHTML = "";
+    var key = s.getAttribute("data-key");
+    var v = s.textContent.replace(/[\r\n]+/g, " ");
+    if(v.trim() === "") delete state.blanks[key]; else state.blanks[key] = v;
+    // The same blank can appear in more than one place: keep them in step.
+    document.querySelectorAll('.slot[data-key="' + key + '"]').forEach(function(o){
+      if(o !== s && o.textContent !== v) o.textContent = v;
+    });
+    save();
+  }
+  function placeCaretAtEnd(n){
+    var r = document.createRange(); r.selectNodeContents(n); r.collapse(false);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  function onSlotKey(e){ if(e.key === "Enter"){ e.preventDefault(); } }
+  function onSlotPaste(e){
+    e.preventDefault();
+    var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/[\r\n]+/g, " ");
+    if(!document.execCommand || !document.execCommand("insertText", false, t)){
+      var sel = window.getSelection();
+      if(sel.rangeCount){ var r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(t)); r.collapse(false); }
+      onSlotInput({ target: e.currentTarget });
+    }
+  }
+
+  /* Build a sentence with its blanks into `into`. */
+  function renderText(lineId, text, into){
+    var n = 0;
+    parts(text).forEach(function(p){
+      if(p.text != null){ into.appendChild(document.createTextNode(p.text)); return; }
+      var key = lineId + "#" + (n++);
+      var s = el("span", "slot");
+      s.contentEditable = EDIT_MODE;
+      s.setAttribute("role", "textbox");
+      s.setAttribute("aria-label", p.hint);
+      s.setAttribute("data-hint", p.hint);
+      s.setAttribute("data-key", key);
+      s.spellcheck = true;
+      if(state.blanks[key]) s.textContent = state.blanks[key];
+      s.addEventListener("input", onSlotInput);
+      s.addEventListener("keydown", onSlotKey);
+      s.addEventListener("paste", onSlotPaste);
+      into.appendChild(s);
+    });
+  }
+
+  /* The text a Copy button gives: typed value, or [the hint] where empty. */
+  function lineText(node){
+    var out = "";
+    node.childNodes.forEach(function(c){
+      if(c.nodeType === 3) out += c.nodeValue;
+      else if(c.classList && c.classList.contains("slot")){
+        var v = slotValue(c);
+        out += v ? v : "[" + c.getAttribute("data-hint") + "]";
+      }
+    });
+    return out;
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function selectNode(n){
+    var r = document.createRange(); r.selectNodeContents(n);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  function flash(btn, word){
+    btn.textContent = word; btn.classList.add("done");
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+  }
+  function doCopy(btn, textNode, prefix){
+    var text = (prefix || "") + lineText(textNode);
+    function fail(){
+      if(fallbackCopy(text)) flash(btn, "Copied");
+      else { selectNode(textNode); flash(btn, "Selected"); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash(btn, "Copied"); }, fail);
+    } else fail();
+  }
+
+  /* One copyable line: [label] text + Copy button. */
+  function copyLine(lineId, text, opts){
+    var row = el("div", "row" + (opts.sub ? " sub" : ""));
+    var box = el("div", "text");
+    if(opts.label) box.appendChild(el("span", "label", opts.label));
+    var t = el("span", opts.sub ? "said" : "line said");
+    t.setAttribute("data-line", lineId);
+    renderText(lineId, text, t);
+    box.appendChild(t);
+    var b = el("button", "copy", "Copy");
+    b.type = "button";
+    b.setAttribute("aria-label", "Copy" + (opts.label ? " " + opts.label.toLowerCase() : "") + ": " + text.replace(/\[([^\]]*)\]/g, "$1").slice(0, 60));
+    b.addEventListener("click", function(){ doCopy(b, t, opts.prefix); });
+    row.appendChild(box); row.appendChild(b);
+    return row;
+  }
+
+  /* ── Draw the page from DATA ── */
+  var main = document.getElementById("groups");
+  var jump = document.getElementById("jump");
+  document.getElementById("count").textContent = String(DATA.starters.length);
+
+  DATA.groups.forEach(function(g){
+    var sec = el("section", "group" + (g.bonus ? " bonus" : ""));
+    sec.id = g.id;
+    if(g.bonus) sec.appendChild(el("span", "bonus-tag", "Bonus"));
+    var head = el("div", "ghead");
+    if(!g.bonus){ var n = el("span", "num", String(g.num)); n.setAttribute("aria-hidden", "true"); head.appendChild(n); }
+    var h = el("h2", null, g.title);
+    if(!g.bonus){ var sr = el("span", null, g.num + ". "); sr.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; h.insertBefore(sr, h.firstChild); }
+    head.appendChild(h);
+    sec.appendChild(head);
+    sec.appendChild(el("p", "gblurb", g.blurb));
+
+    DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){
+      var art = el("article", "starter");
+      art.id = s.id;
+      art.appendChild(copyLine(s.id, s.text, {}));
+      if(s.then) art.appendChild(copyLine(s.id + ":then", s.then, { sub:true, label:"Then" }));
+      (s.examples || []).forEach(function(x){
+        art.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
+      });
+      var why = el("p", "why");
+      why.appendChild(el("span", "label", "Why it works"));
+      why.appendChild(document.createTextNode(s.why));
+      art.appendChild(why);
+      sec.appendChild(art);
+    });
+    main.appendChild(sec);
+
+    var a = el("a", g.bonus ? "bonus" : null, g.bonus ? g.title : g.num + " " + g.title);
+    a.href = "#" + g.id;
+    jump.appendChild(a);
+  });
+
+  document.getElementById("clearBlanks").addEventListener("click", function(){
+    state.blanks = {};
+    document.querySelectorAll(".slot").forEach(function(s){ s.textContent = ""; });
+    if(LS_OK){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+  });
+
+  // The page was drawn after load, so jump to a #starter address by hand.
+  if(location.hash.length > 1){
+    var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(t) t.scrollIntoView({ behavior:"instant", block:"start" });
+  }
+})();
+</script>
+</body>
+</html>

@@ -29,5 +29,11 @@ const TEACHER_TOOLS = [
     blurb: 'Paste or upload a roster, drag names into the 24 chairs, print it landscape.',
     // Optional. Two-letter tile mark; falls back to the first letter of name.
     mark:  'SC'
+  },
+  {
+    file:  'sentence-starters.html',
+    name:  'Sentence starters for Claude',
+    blurb: 'Copy-ready requests for building lessons, handouts and websites with Claude. Fill in the blanks, build your project rules, keep your own.',
+    mark:  'SS'
   }
 ];
