@@ -25,7 +25,7 @@
 //       blanks   type into a blank, press its Copy, check what was copied, reload
 //                (the text must still be there), press Clear, reload (gone)
 //       roster   paste made-up names into the roster box, press the fill/import
-//                button, check the names show on the page
+//                button if there is one, check the names show on the page
 //   - then types into every empty text box and presses every visible button once
 //     (at most 3 buttons with the same label), checking for errors after each.
 //     print(), confirm()/prompt() (answered OK), file pickers, downloads and the
@@ -53,6 +53,7 @@ const EXPECT = {
   'sentence-starters.html': ['blanks'],
   'claude-starter-kit.html': ['blanks'],
   'seating-chart.html': ['roster'],
+  'phone-pocket-poster.html': ['roster'],
 };
 const NAMES = ['Reyes, Maria', 'Nguyen, David', 'Ortiz, Sam', 'Patel, Asha'];
 const TYPED = 'Room 12 test';
@@ -259,11 +260,11 @@ const WALKS = {
     if (!(await tt(`!!(${sel})`))) return false;
     await focusAndType(sel, NAMES.join('\n'));
     const pressed = await tt(`(() => { const b = __tt.near(${sel}, /fill|seat|import|add|load|use|place|go/i, /clear|upload|shuffle|remove|undo|print/i); if (!b) return ''; b.click(); return __tt.label(b); })()`, true);
-    if (!pressed) { fail('roster: no fill/import button next to the roster box'); return true; }
+    // No fill button is fine when the page updates as you type (the pocket poster does).
     await sleep(400);
     const text = await tt('__tt.pageText()');
     const missing = NAMES.map(n => n.split(', ')[1]).filter(f => !text.includes(f));
-    if (missing.length) fail(`roster: pressed "${pressed}" but ${missing.length} of ${NAMES.length} names are not on the page (${missing.join(', ')})`);
+    if (missing.length) fail(`roster: ${pressed ? `pressed "${pressed}"` : 'pasted the names (no fill button found)'} but ${missing.length} of ${NAMES.length} names are not on the page (${missing.join(', ')})`);
     return true;
   },
 };
@@ -333,7 +334,7 @@ for (const page of PAGES) {
       try { if (await walk(fail)) ran.push(name); } catch (e) { fail(`${name}: ${e.message}`); ran.push(name); }
     }
     (EXPECT[page] || []).filter(w => !ran.includes(w)).forEach(w =>
-      fail(`expected the ${w} walk, but the page has nothing it can use (${w === 'blanks' ? 'a typeable blank with a Copy button next to it' : 'a roster text box with a fill/import button'})`));
+      fail(`expected the ${w} walk, but the page has nothing it can use (${w === 'blanks' ? 'a typeable blank with a Copy button next to it' : 'a roster text box'})`));
 
     await go(url);
     let clicks = 0;
