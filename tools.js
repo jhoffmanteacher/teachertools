@@ -22,6 +22,17 @@
    repo. See README.md.
    ══════════════════════════════════════════════════════════════════════ */
 
+// Quick links: the box at the top right of the shelf. Always four tiles.
+// Fill a tile with a label and an address, e.g.
+//   { label: 'Google Classroom', href: 'https://classroom.google.com/' }
+// A tile with no href shows as an empty dashed box.
+const QUICK_LINKS = [
+  { label: '', href: '' },
+  { label: '', href: '' },
+  { label: '', href: '' },
+  { label: '', href: '' }
+];
+
 // The shelf shows one labeled, colored row per category, in this order.
 // A tool entry may also have a `note`: one short line shown at the foot of
 // its card (e.g. that a roster stays on the teacher's computer). Every tool needs a
