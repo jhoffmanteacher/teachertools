@@ -135,6 +135,7 @@
   .timer.soon .bar > i{background:var(--soon)}
   .timer.done{background:var(--done-soft)}
   .timer.done .status,.timer.done .digits{color:var(--done)}
+  .timer.done .over{color:var(--ink)}
   .timer.done .bar > i{background:var(--done)}
   @media (prefers-reduced-motion:no-preference){
     .timer.done .digits{animation:pulse 1.6s ease-in-out 3}
@@ -172,6 +173,11 @@
   #leaveAll{display:none}
   .board.allbig ~ #leaveAll{display:block;position:fixed;right:14px;bottom:14px;z-index:11}
   body.isbig{overflow:hidden}
+  /* Projector: the buttons fade out after 3 s without a mouse move, key or touch. */
+  body.isbig .controls,body.isbig #leaveAll{transition:opacity .6s ease}
+  body.isbig.idle .controls,body.isbig.idle #leaveAll{opacity:0;pointer-events:none}
+  body.isbig.idle{cursor:none}
+
   @media (max-width:700px){
     .wrap{padding:14px 14px 40px}
     .titleblock h1{font-size:30px}
@@ -265,7 +271,7 @@
   "use strict";
 
   var KEY = "teachertools:classroom-timer:v1";
-  var MAX_TIMERS = 6, MAX_SEC = 5999;
+  var MAX_TIMERS = 6, MAX_SEC = 5999, STALE_MS = 60 * 60 * 1000;
   var $ = function(id){ return document.getElementById(id); };
   var board = $("board"), addTimerBtn = $("addTimer");
   var SOUNDS = ["chime", "voice", "both", "none"];
@@ -278,10 +284,12 @@
   var loop = null;
 
   function makeTimer(saved){
-    var t = { label:"", total:300, left:300, endAt:0, mode:"ready", sound: oldSoundOff ? "none" : "chime" };
+    var t = { label:"", total:300, set:300, left:300, endAt:0, mode:"ready", sound: oldSoundOff ? "none" : "chime" };
     if(saved && typeof saved === "object"){
       if(typeof saved.label === "string") t.label = saved.label.slice(0, 60);
       if(typeof saved.total === "number" && saved.total >= 1 && saved.total <= MAX_SEC) t.total = Math.round(saved.total);
+      t.set = t.total;   // timers saved before "set" existed: Reset goes to their total
+      if(typeof saved.set === "number" && saved.set >= 1 && saved.set <= MAX_SEC) t.set = Math.round(saved.set);
       t.left = t.total;
       if(typeof saved.left === "number" && saved.left >= 0 && saved.left <= MAX_SEC) t.left = saved.left;
       if(saved.mode === "paused") t.mode = "paused";
@@ -290,6 +298,10 @@
         t.endAt = saved.endAt;
         // Time ran out while the page was closed: show it as done, no chime.
         t.mode = saved.endAt > Date.now() ? "running" : "done";
+        // Ended more than an hour ago (say, yesterday): back to Ready at its set time.
+        if(t.mode === "done" && Date.now() - saved.endAt > STALE_MS){
+          t.mode = "ready"; t.endAt = 0; t.total = t.left = t.set;
+        }
       }
     }
     t.el = $("timerTpl").content.firstElementChild.cloneNode(true);
@@ -315,7 +327,7 @@
       localStorage.setItem(KEY, JSON.stringify({
         v:1,
         timers: timers.map(function(t){
-          return { label:t.label, total:t.total, left:t.left, endAt:t.endAt, mode:t.mode, sound:t.sound };
+          return { label:t.label, total:t.total, set:t.set, left:t.left, endAt:t.endAt, mode:t.mode, sound:t.sound };
         })
       }));
     }catch(e){}
@@ -342,7 +354,7 @@
     t.q(".over").textContent = over >= 1 ? "Over by " + fmt(Math.floor(over)) : "";
     t.q(".act-start").textContent = t.mode === "running" ? "Pause" : (t.mode === "paused" ? "Resume" : "Start");
     var ps = t.el.querySelectorAll(".preset");
-    for(var i = 0; i < ps.length; i++) ps[i].classList.toggle("on", +ps[i].getAttribute("data-sec") === t.total);
+    for(var i = 0; i < ps.length; i++) ps[i].classList.toggle("on", +ps[i].getAttribute("data-sec") === t.set);
     t.el.setAttribute("aria-label", t.label ? "Timer: " + t.label : "Timer");
     t.q(".shownote").textContent = t.label;
     t.el.classList.toggle("longnote", t.label.length > 28);
@@ -395,7 +407,7 @@
   // ---------- one timer's controls ----------
   function setTime(t, sec){
     sec = Math.max(1, Math.min(MAX_SEC, Math.round(sec)));
-    t.total = t.left = sec;
+    t.total = t.left = t.set = sec;
     t.mode = "ready";
     t.q(".in-min").value = Math.floor(sec / 60);
     t.q(".in-sec").value = sec % 60;
@@ -410,7 +422,12 @@
     t.left = Math.max(0, (t.endAt - Date.now()) / 1000);
     t.mode = "paused";
   }
-  function reset(t){ t.left = t.total; t.mode = "ready"; }
+  // Reset goes back to the time last set with a preset or Set, not the +1 min additions.
+  function reset(t){
+    t.total = t.left = t.set; t.mode = "ready";
+    t.q(".in-min").value = Math.floor(t.set / 60);
+    t.q(".in-sec").value = t.set % 60;
+  }
   function addMinute(t){
     if(t.mode === "done"){ t.total = t.left = 60; start(t); return; }
     t.total = Math.min(MAX_SEC, t.total + 60);
@@ -455,8 +472,8 @@
     t.q(".act-test").disabled = t.sound === "none";
     t.q(".act-test").addEventListener("click", function(){ unlockAudio(); lastChime = 0; announce(t); });
     t.q("input.label").addEventListener("input", function(e){ t.label = e.target.value.slice(0, 60); save(); render(t); });
-    t.q(".in-min").value = Math.floor(t.total / 60);
-    t.q(".in-sec").value = t.total % 60;
+    t.q(".in-min").value = Math.floor(t.set / 60);
+    t.q(".in-sec").value = t.set % 60;
   }
 
   function addTimer(){
@@ -493,6 +510,7 @@
     timers.forEach(function(t){ t.el.classList.remove("big"); t.q(".act-big").textContent = bigLabel(); });
     board.classList.remove("allbig");
     document.body.classList.remove("isbig");
+    wakeButtons();
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
   function toggleBig(t){
@@ -506,6 +524,7 @@
     t.q(".act-big").textContent = "Leave full screen";
     document.body.classList.add("isbig");
     blurFocus();  // so Space starts or pauses instead of pressing this button again
+    wakeButtons();
     enterFs(t.el);
   }
   function showAll(){
@@ -513,8 +532,31 @@
     document.body.classList.add("isbig");
     timers.forEach(function(t){ t.q(".act-big").textContent = "Leave full screen"; });
     blurFocus();
+    wakeButtons();
     enterFs(document.documentElement);
   }
+  /* Full screen: after 3 s with no mouse move, key press or touch the buttons
+     fade out; any of those brings them back. They stay while a button has
+     keyboard focus, so a keyboard user is never left with an invisible one. */
+  var idleTimer = null, IDLE_MS = 3000;
+  function keyboardOnButton(){
+    var a = document.activeElement;
+    try{ return !!(a && a !== document.body && a.matches && a.matches(":focus-visible")); }catch(e){ return false; }
+  }
+  function wakeButtons(){
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer); idleTimer = null;
+    if(anyBig()) idleTimer = setTimeout(goIdle, IDLE_MS);
+  }
+  function goIdle(){
+    idleTimer = null;
+    if(!anyBig()) return;
+    if(keyboardOnButton()){ idleTimer = setTimeout(goIdle, IDLE_MS); return; }
+    document.body.classList.add("idle");
+  }
+  ["mousemove", "pointerdown", "keydown", "touchstart", "wheel"].forEach(function(n){
+    document.addEventListener(n, wakeButtons, {capture:true, passive:true});
+  });
   $("leaveAll").addEventListener("click", leaveAll);
   document.addEventListener("fullscreenchange", function(){
     if(!document.fullscreenElement && anyBig()) leaveAll();
