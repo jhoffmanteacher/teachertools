@@ -483,7 +483,7 @@
     var pp = "";
     if(o.keepNext) pp += "<w:keepNext/>";
     if(o.pageBreak) pp += "<w:pageBreakBefore/>";
-    if(o.border) pp += '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>';
+    if(o.border) pp += '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/><w:between w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>';
     var after = o.after === undefined ? 120 : o.after;
     pp += '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + after + '"' + (o.line ? ' w:line="' + o.line + '" w:lineRule="exact"' : "") + "/>";
     if(o.ind) pp += '<w:ind w:left="' + o.ind + '" w:hanging="' + (o.hang || 0) + '"/>';
