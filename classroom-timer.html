@@ -555,11 +555,40 @@
   }
 
   // ---------- the voice (the browser's own speech; nothing is sent anywhere) ----------
+  /* Voices differ by computer. Use the most natural English one it has:
+     names with Natural, Neural, Premium, Enhanced or Google sound most human;
+     the plain system voices (Microsoft David, Fred) sound the most robotic. */
+  function englishVoices(){
+    try{
+      return (window.speechSynthesis && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [])
+        .filter(function(v){ return /^en(-|_|$)/i.test(v.lang || ""); });
+    }catch(e){ return []; }
+  }
+  function voiceScore(v){
+    var n = v.name || "", sc = 0;
+    if(/natural|neural/i.test(n)) sc += 6;
+    if(/premium/i.test(n)) sc += 5;
+    if(/enhanced/i.test(n)) sc += 4;
+    if(/google/i.test(n)) sc += 3;
+    if(/samantha|ava|allison|aria|jenny|emma|serena|karen|daniel/i.test(n)) sc += 2;
+    if(/en[-_]US/i.test(v.lang)) sc += 1;
+    if(/compact|espeak|fred|albert|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|wobble|superstar|grandma|grandpa|junior|ralph|kathy|bahh/i.test(n)) sc -= 10;
+    return sc;
+  }
+  function chosenVoice(){
+    return englishVoices().sort(function(a, b){ return voiceScore(b) - voiceScore(a); })[0] || null;
+  }
+  // Some browsers load their voice list late; asking once early wakes it up.
+  try{ if(window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); }catch(e){}
+
   function speak(text){
     try{
       if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.95;
+      var v = chosenVoice();
+      if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+      u.rate = 0.82;   // slower than normal (1), calm but not dragging
+      u.pitch = 1;
       window.speechSynthesis.speak(u);
       return true;
     }catch(e){ return false; }
