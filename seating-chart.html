@@ -218,6 +218,17 @@
   .layouts svg{width:110px;height:70px}
   .layouts small{font-weight:400;color:var(--muted);font-size:15px}
 
+  /* D6: at 1200px and wider the controls sit in a left column and the chart
+     stays beside them (sticky), so the whole room is on screen while you work.
+     Narrower screens stack as before; print shows only the chart (below). */
+  .toggles .spacer{flex:1}
+  @media (min-width:1200px){
+    .layout{display:grid;grid-template-columns:440px minmax(0,1fr);gap:20px;align-items:start}
+    .side{min-width:0}
+    .side .cols{grid-template-columns:minmax(0,1fr)}
+    .side .toggles .spacer{display:none}
+    .layout>.chart{position:sticky;top:12px;margin:0;max-width:none}
+  }
   @media (max-width:820px){
     .cols{grid-template-columns:1fr}
     .chart{padding:14px}
@@ -233,6 +244,8 @@
       --board:#2f3b48;--board-ink:#fff;--desk:#eee;--desk-line:#555;--door:#fff;--door-line:#555;--line-strong:#555}
     body{background:#fff;color:#000}
     .wrap{max-width:none;padding:0}
+    .layout{display:block}
+    .layout>.chart{position:static}
     header.top,.panel,.noprint{display:none!important}
     .chart{border:0;border-radius:0;padding:0;box-shadow:none;max-width:none;page-break-inside:avoid}
     .chart-head{border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:10px}
@@ -274,6 +287,8 @@
     </div>
   </header>
 
+  <div class="layout">
+  <div class="side">
   <section class="panel noprint">
     <div class="cols">
       <div>
@@ -322,7 +337,7 @@
         </select>
       </label>
       <button id="bArrange">Arrange the room</button>
-      <span style="flex:1"></span>
+      <span class="spacer"></span>
       <button id="bPrint">Print</button>
       <button id="bHistory">Previous versions</button>
     </div>
@@ -358,6 +373,7 @@
     </div>
     <div class="selbar" id="selBar"></div>
   </section>
+  </div>
 
   <section class="chart" id="chart">
     <div class="chart-head">
@@ -368,6 +384,7 @@
     <div class="room-fit" id="roomFit"><div class="room" id="room"></div></div>
     <div class="overflow" id="overflow"></div>
   </section>
+  </div>
 
 </div>
 
@@ -1619,6 +1636,9 @@
     arrange = on;
     picked = null; selSeat = selBench = null;
     render();
+    // Beside the chart, the arrange tools open under the controls: bring them into view.
+    if(on && SIDE_BY_SIDE && SIDE_BY_SIDE.matches && $("arrangePanel").scrollIntoView)
+      $("arrangePanel").scrollIntoView({ block: "nearest" });
   }
   $("bArrange").addEventListener("click", function(){ setArrange(!arrange); });
   $("bDoneArrange").addEventListener("click", function(){ setArrange(false); });
@@ -1826,16 +1846,27 @@
     return size;
   }
 
+  var SIDE_BY_SIDE = window.matchMedia ? window.matchMedia("(min-width:1200px)") : null;
   function fit(k){
-    var box = $("roomFit"), rm = $("room");
+    var box = $("roomFit"), rm = $("room"), left = 0;
     if(!k){
       k = (box.clientWidth || W) / (W + 4);
       if(!(k > 0.1)) k = 1;
+      // Beside the controls (D6) the chart sticks to the top of the window:
+      // keep the whole room within the window's height too, centred.
+      var wide = !!(SIDE_BY_SIDE && SIDE_BY_SIDE.matches && box.clientWidth);
+      if(wide){
+        var chart = $("chart"), extra = chart.offsetHeight - box.offsetHeight;
+        var kh = (window.innerHeight - 24 - extra) / (H + 4);
+        if(kh < k) k = Math.max(0.4, kh);
+        left = Math.max(0, Math.floor((box.clientWidth - (W + 4) * k) / 2));
+      }
       // On a phone the whole room would be too small to read or drag, so
       // keep it at a usable size and let the room box scroll sideways.
-      if(k < 0.55) k = 0.55;
+      if(k < 0.55 && !wide) k = 0.55;
     }
     scale = k;
+    rm.style.left = left + "px";
     rm.style.transform = "scale(" + k + ")";
     box.style.height = Math.ceil((H + 4) * k) + "px";
     rm.parentNode.style.setProperty("--room-w", Math.ceil((W + 4) * k) + "px");
