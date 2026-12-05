@@ -28,7 +28,9 @@
   Uneven splits: group sizes never differ by more than one. With "Students per
   group", the teacher picks whether the leftovers make some groups one smaller
   (default: no group goes over the size asked) or one bigger.
-  Shuffling uses crypto.getRandomValues (Fisher-Yates).
+  Shuffling uses crypto.getRandomValues (Fisher-Yates). After a shuffle the
+  teacher can drag a name to another group (mouse: drag; touch: press and
+  hold, then drag); the move is saved in the period's groups.
 
   Teacher settings (a closed <details> drawer; Jonathan 2026-12-05): per
   period, hidden A/B/C tags that every shuffle spreads evenly across groups,
@@ -74,6 +76,7 @@
   button.primary{background:var(--accent);color:var(--surface)}
   button.big{font-size:1.05rem;padding:11px 20px}
   button.quiet{border-color:var(--line);color:var(--muted)}
+  button:disabled{opacity:.45;cursor:default;text-decoration:none}
   label.check{display:flex;gap:8px;align-items:center;font-size:.95rem;margin:4px 0 0}
 
   .modes{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px;border:0;padding:0}
@@ -97,6 +100,8 @@
 
   .groupscard{position:sticky;top:12px}
   .groupsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+  .groupsbar:has(+ #groups:empty){margin:0}
+  #stamp:empty{display:none}
   .groupsbar h2{margin:0}
   .groupsbar .row{margin:0}
   .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
@@ -106,7 +111,15 @@
   .group ol{margin:0;padding:0;list-style:none}
   .group li{font-size:1.2rem;font-weight:700;line-height:1.35;padding:3px 0;border-top:1px solid var(--line)}
   .group li:first-child{border-top:0}
-  .empty{border:2px dashed var(--line);border-radius:6px;padding:40px 20px;text-align:center;color:var(--muted)}
+  /* Drag a name to another group (mouse: just drag; touch: press and hold, then drag). */
+  #groups li[data-key]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #groups li.dragging{opacity:.3}
+  #groups li.marker{height:0;padding:0;margin:-2px 0;border:0;border-top:4px solid var(--accent);border-radius:2px}
+  #groups .group.drop{outline:3px dashed var(--accent);outline-offset:2px}
+  #groups .group .none{color:var(--muted);font-size:.95rem;padding:6px 0}
+  .ghost{position:fixed;z-index:50;pointer-events:none;margin:0;padding:4px 14px;font-weight:700;color:var(--ink);background:var(--surface);
+    border:2px solid var(--accent);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-60%);white-space:nowrap}
+  body.dragname{cursor:grabbing;-webkit-user-select:none;user-select:none}
   .stamp{margin:12px 0 0}
 
   /* Eight group colours, readable in light and dark. */
@@ -124,6 +137,7 @@
   body.show .groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--gw,260px)),1fr));gap:18px}
   body.show .group h3{font-size:var(--hs,2rem)}
   body.show .group li{font-size:var(--ns,1.9rem)}
+  body.show .group:has(.none){display:none}
   #bExit{display:none}
   body.show #bExit{display:inline-block}
   body.show #bShow{display:none}
@@ -758,16 +772,22 @@
     return { students: students, here: here, groups: p.groups ? groups : null, missing: missing, absent: absent };
   }
 
-  function groupCards(groups){
+  function groupCards(groups, live){
     var box = node("div", "groups");
     groups.forEach(function(g, i){
       var card = node("div", "group g" + (i % 8));
+      if(live) card.setAttribute("data-g", i);
       var h = node("h3", "", "Group " + (i + 1));
       h.appendChild(node("small", "", g.length + (g.length === 1 ? " student" : " students")));
       card.appendChild(h);
       var ol = node("ol");
-      g.forEach(function(s){ ol.appendChild(node("li", "", shown(s))); });
+      g.forEach(function(s){
+        var li = node("li", "", shown(s));
+        if(live) li.setAttribute("data-key", s.key);
+        ol.appendChild(li);
+      });
       card.appendChild(ol);
+      if(live && !g.length) card.appendChild(node("p", "none", "Empty. Drag a name here."));
       box.appendChild(card);
     });
     return box;
@@ -820,20 +840,17 @@
     $("bShow").disabled = !has;
     $("bPrint").disabled = !has;
     if(!has){
-      box.appendChild(node("div", "empty", c.students.length
-        ? "Press Make groups to split the class."
-        : "Paste a roster, then press Make groups."));
       $("stamp").textContent = "";
     } else {
-      var shownGroups = c.groups.filter(function(g){ return g.length; });
+
       if(c.missing.length){
         var warn = node("ul", "notes hidewhenshow");
         warn.style.margin = "0 0 12px";
         warn.appendChild(node("li", "warn", "Not in a group yet: " + c.missing.map(shown).join(", ") + ". Press Reshuffle to include " + (c.missing.length === 1 ? "this student." : "them.")));
         box.appendChild(warn);
       }
-      box.appendChild(groupCards(shownGroups));
-      $("stamp").textContent = "Made " + madeText(p.made) + ". Saved in this browser until you reshuffle.";
+      box.appendChild(groupCards(c.groups, true));
+      $("stamp").textContent = "Made " + madeText(p.made) + ". Drag a name to move it to another group (on a touch screen, press and hold first). Saved in this browser until you reshuffle.";
     }
     renderSecret(c);
     fitShow();
@@ -915,6 +932,97 @@
     persist(); render();
     $("secretNote").textContent = dup ? "That pair is already on the list." : "Saved. The next shuffle keeps them apart.";
   });
+
+  /* ---------- drag a name to another group ---------- */
+  // Mouse: drag after a few pixels. Touch: press and hold, so a swipe still scrolls.
+  // The move is saved in the period's groups; Reshuffle replaces it as before.
+  var drag = null;
+  function dragEnd(){
+    if(!drag) return;
+    clearTimeout(drag.timer);
+    if(drag.ghost) drag.ghost.remove();
+    if(drag.marker) drag.marker.remove();
+    drag.li.classList.remove("dragging");
+    Array.prototype.forEach.call(document.querySelectorAll("#groups .group.drop"), function(x){ x.classList.remove("drop"); });
+    document.body.classList.remove("dragname");
+    drag = null;
+  }
+  function dragStart(){
+    drag.live = true;
+    clearTimeout(drag.timer);
+    var g = node("div", "ghost", drag.li.textContent);
+    g.style.fontSize = getComputedStyle(drag.li).fontSize;
+    document.body.appendChild(g);
+    drag.ghost = g;
+    drag.marker = node("li", "marker");
+    drag.li.classList.add("dragging");
+    document.body.classList.add("dragname");
+    if(navigator.vibrate && drag.touch) try{ navigator.vibrate(15); }catch(e){}
+    dragMove(drag.x, drag.y);
+  }
+  function dragMove(x, y){
+    drag.x = x; drag.y = y;
+    drag.ghost.style.left = x + "px"; drag.ghost.style.top = y + "px";
+    var under = document.elementFromPoint(x, y), card = under && under.closest ? under.closest("#groups .group[data-g]") : null;
+    Array.prototype.forEach.call(document.querySelectorAll("#groups .group.drop"), function(c){ if(c !== card) c.classList.remove("drop"); });
+    drag.to = null; drag.before = null;
+    if(!card){ drag.marker.remove(); return; }
+    card.classList.add("drop");
+    var ol = card.querySelector("ol"), before = null;
+    Array.prototype.some.call(ol.querySelectorAll("li[data-key]"), function(li){
+      if(li === drag.li) return false;
+      var r = li.getBoundingClientRect();
+      if(y < r.top + r.height / 2){ before = li; return true; }
+      return false;
+    });
+    if(before) ol.insertBefore(drag.marker, before); else ol.appendChild(drag.marker);
+    drag.to = +card.getAttribute("data-g");
+    drag.before = before ? before.getAttribute("data-key") : null;
+    // Near the top or bottom of the window: scroll, so a far group can be reached.
+    if(y < 50) window.scrollBy(0, -12); else if(y > window.innerHeight - 50) window.scrollBy(0, 12);
+  }
+  function dragDrop(){
+    var p = cur(), key = drag.key, to = drag.to, before = drag.before;
+    if(to === null || !p.groups || !p.groups[to]) return;
+    p.groups.forEach(function(g){ var i = g.indexOf(key); if(i >= 0) g.splice(i, 1); });
+    var dest = p.groups[to], at = before ? dest.indexOf(before) : -1;
+    if(at >= 0) dest.splice(at, 0, key); else dest.push(key);
+    persist();
+  }
+  $("groups").addEventListener("pointerdown", function(e){
+    var li = e.target.closest ? e.target.closest("li[data-key]") : null;
+    if(!li || (e.pointerType === "mouse" && e.button !== 0)) return;
+    dragEnd();
+    drag = { li: li, key: li.getAttribute("data-key"), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
+             id: e.pointerId, touch: e.pointerType !== "mouse", live: false, to: null, before: null };
+    if(drag.touch) drag.timer = setTimeout(function(){ if(drag && !drag.live) dragStart(); }, 280);
+    else e.preventDefault();
+  });
+  document.addEventListener("pointermove", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag.live){
+      var far = Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 7;
+      if(!far) return;
+      if(drag.touch){ dragEnd(); return; } // moved before the hold: it's a scroll
+      drag.x = e.clientX; drag.y = e.clientY;
+      dragStart();
+      return;
+    }
+    e.preventDefault();
+    dragMove(e.clientX, e.clientY);
+  });
+  document.addEventListener("pointerup", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var was = drag.live;
+    if(was) dragDrop();
+    dragEnd();
+    if(was) render();
+  });
+  document.addEventListener("pointercancel", function(e){ if(drag && e.pointerId === drag.id && !drag.live) dragEnd(); });
+  // While a touch drag is on, the page must not scroll under the finger.
+  document.addEventListener("touchmove", function(e){ if(drag && drag.live) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", function(e){ if(drag) e.preventDefault(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && drag){ dragEnd(); render(); } });
 
   /* ---------- projector view ---------- */
   // Size the names so every group fits on one screen without scrolling.
