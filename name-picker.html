@@ -54,7 +54,7 @@
   .intro{margin:0 0 6px;font-size:1.06rem;color:var(--ink);max-width:75ch}
   .local{margin:0;color:var(--muted);font-size:1em}
 
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start;margin-top:16px}
+  .layout{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 16px}
   .card h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 10px}
   .card p{margin:0 0 10px}
@@ -106,12 +106,22 @@
   body.big header,body.big .setup{display:none}
   body.big .wrap{max-width:none;padding:16px 24px}
   body.big .layout{grid-template-columns:minmax(0,1fr);margin:0}
-  body.big .stage{min-height:calc(100vh - 34px);margin:0}
-  body.big .namebox{flex:1}
-  body.big #picked{font-size:clamp(3rem,11vw,10rem)}
+  /* Fit the screen height, never scroll: the name box takes what the lists leave. */
+  body.big .stage{height:calc(100vh - 32px);height:calc(100dvh - 32px);margin:0;gap:12px;overflow:hidden}
+  body.big .namebox{flex:1 1 0;min-height:120px}
+  body.big #picked{font-size:clamp(3rem,min(11vw,24vh),13rem)}
+  body.big #picked.msg{font-size:clamp(1.4rem,3vw,2.2rem)}
+  body.big .count{font-size:1.9rem;line-height:1.1;color:var(--ink)}
+  body.big .stagebar{flex:none}
+  body.big .controls{flex:none}
+  body.big .lists{flex:0 1 auto;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  body.big .chips li.absent,body.big .hint{display:none}
+  body.big ol.done{padding:0;list-style-position:inside;column-count:4;column-gap:20px}
+  body.big ol.done li{padding:1px 0;break-inside:avoid}
 
   @media (max-width:1000px){
     .layout{grid-template-columns:minmax(0,1fr)}
+    .stage{order:-1} /* on a narrow screen the stage comes first, the roster below it */
   }
   @media (max-width:620px){
     .wrap{padding:0 14px 30px}
@@ -150,36 +160,6 @@
   </header>
 
   <div class="layout">
-    <section class="card stage" aria-labelledby="hStage">
-      <h2 id="hStage" hidden>Pick a name</h2>
-      <div class="stagebar">
-        <div class="pick-period">
-          <label for="periodSel">Class</label>
-          <select id="periodSel"></select>
-        </div>
-        <span class="count" id="count" aria-live="polite"></span>
-      </div>
-      <div class="namebox"><p id="picked" class="msg" aria-live="polite" aria-atomic="true">Add your roster, then press Pick a name.</p></div>
-      <div class="controls">
-        <button type="button" class="primary" id="bPick">Pick a name</button>
-        <button type="button" id="bBack" title="Put the last name back in the pool">Put back</button>
-        <button type="button" id="bReset">Start over</button>
-        <button type="button" id="bBig">Big screen</button>
-      </div>
-      <div class="lists">
-        <div>
-          <h3>Still to go</h3>
-          <ul class="chips" id="left"></ul>
-          <p class="hint" id="leftHint">Absent today? Click a name to skip it. Click again to bring it back.</p>
-        </div>
-        <div>
-          <h3>Picked</h3>
-          <ol class="done" id="done"></ol>
-          <p class="hint" id="doneHint">No one yet.</p>
-        </div>
-      </div>
-    </section>
-
     <div class="setup">
       <section class="card" aria-labelledby="hRoster">
         <h2 id="hRoster">Roster</h2>
@@ -222,6 +202,36 @@
         <p class="status hint" id="fileStatus" role="status"></p>
       </section>
     </div>
+
+    <section class="card stage" aria-labelledby="hStage">
+      <h2 id="hStage" hidden>Pick a name</h2>
+      <div class="stagebar">
+        <div class="pick-period">
+          <label for="periodSel">Class</label>
+          <select id="periodSel"></select>
+        </div>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="namebox"><p id="picked" class="msg" aria-live="polite" aria-atomic="true">Add your roster, then press Pick a name.</p></div>
+      <div class="controls">
+        <button type="button" class="primary" id="bPick">Pick a name</button>
+        <button type="button" id="bBack" title="Put the last name back in the pool">Put back</button>
+        <button type="button" id="bReset">Start over</button>
+        <button type="button" id="bBig">Big screen</button>
+      </div>
+      <div class="lists">
+        <div>
+          <h3>Still to go</h3>
+          <ul class="chips" id="left"></ul>
+          <p class="hint" id="leftHint">Absent today? Click a name to skip it. Click again to bring it back.</p>
+        </div>
+        <div>
+          <h3>Picked</h3>
+          <ol class="done" id="done"></ol>
+          <p class="hint" id="doneHint">No one yet.</p>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -833,6 +843,7 @@
     all.forEach(function(s){
       if(pickedSet[s.key]) return;
       var li = document.createElement("li"), b = document.createElement("button");
+      if(absentSet[s.key]) li.className = "absent";
       b.type = "button";
       b.textContent = s.display;
       b.setAttribute("aria-pressed", absentSet[s.key] ? "true" : "false");
