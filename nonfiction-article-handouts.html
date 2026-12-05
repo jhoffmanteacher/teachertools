@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nonfiction Article Handouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  NONFICTION ARTICLE HANDOUTS: reading-class article handout formats a teacher
+  downloads as a blank Word template, plus a request to paste into Claude with
+  that template attached. Claude fills the template and returns a clean Word
+  file, which also opens as a Google Doc.
+
+  One self-contained page: no library, no build step, no call to any outside
+  service except the Google Fonts link above. The page never calls Claude and
+  stores nothing.
+
+  The four formats come from Jonathan's English Intensive templates:
+    two-read      "00. Article Template — Standard Format" (his wording, exact)
+    star          Main Idea unit, Star the central idea (directions, STOP box,
+                  rate box: his wording, exact)
+    five / topic  Main Idea unit, Five-word and Topic -> Main idea. Built from
+                  his skill notes, not from his files: [bracketed] directions
+                  are placeholders until he sends the real templates.
+  Never reword the teacher-authored lines in TEMPLATES; change them only when
+  Jonathan asks.
+
+  One model (TEMPLATES) feeds three renderers: the on-page preview (DOM, text
+  set with textContent), the Word file (hand-written WordprocessingML in a
+  stored zip) and the Google Docs copy (HTML with inline styles, escaped).
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--mark:#ffe37d;--mark-ink:#2e2500;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--mark:#5b4a0c;--mark-ink:#ffeaa6}}
+  @media (prefers-color-scheme:dark){.paperwrap{background:#0b0f14!important}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{padding:22px 0 6px}
+  a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px}
+  .intro{margin:0 0 10px;font-size:1.06rem;max-width:78ch}
+
+  .layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start;margin:18px 0}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin:0 0 14px}
+  .shead{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+  .num{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.1rem/1 var(--font-display)}
+  .shead h2{font:700 1.35rem/1.15 var(--font-display);margin:0}
+  .step p{margin:0 0 10px}
+  .step ol{margin:0 0 6px;padding-left:1.4em}
+  .step li{margin:0 0 6px}
+  .note{color:var(--muted);font-size:.95rem}
+
+  .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .pick{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;margin:0}
+  .pick:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .pick input{margin:.3em 0 0;accent-color:var(--accent);width:1.05rem;height:1.05rem;flex:none}
+  .pick b{display:block;line-height:1.3}
+  .pick span{display:block;color:var(--muted);font-size:.93rem;line-height:1.4;margin-top:2px}
+
+  label.field{display:block;font-weight:700;margin:0 0 10px}
+  label.field input{display:block;width:100%;margin-top:4px;font:400 1rem/1.4 var(--font-body);padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+  label.field small{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+  button{font:700 .95rem/1.2 var(--font-body);padding:9px 16px;border:1px solid var(--accent);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer}
+  button.main{background:var(--accent);color:var(--surface)}
+  button:hover{text-decoration:underline}
+  button.done{background:var(--accent);color:var(--surface)}
+  textarea{display:block;width:100%;min-height:15em;font:400 .95rem/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical;margin:0 0 10px}
+  .status{min-height:1.4em;color:var(--muted);font-size:.93rem;margin:0}
+
+  .previewcol{position:sticky;top:12px}
+  .previewcol h2{font:700 1.35rem/1.15 var(--font-display);margin:0 0 4px}
+  .previewcol .note{margin:0 0 10px}
+  .paperwrap{max-height:calc(100vh - 110px);overflow:auto;border:1px solid var(--line);border-radius:6px;background:#cfd6de;padding:16px}
+  /* The paper is always light, like the printed page. */
+  .paper{background:#fff;color:#000;font:12pt/1.3 Calibri,Carlito,Arial,sans-serif;max-width:8.5in;margin:0 auto;padding:.5in .75in;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .paper p{margin:0 0 6pt}
+  .paper .ph{background:#fff4b8}
+  .paper .nm{margin-bottom:10pt}
+  .paper .ti{text-align:center;font-weight:700;font-size:16pt;border-bottom:1px solid #000;padding-bottom:3pt;margin:0 0 10pt}
+  .paper .lb{font-weight:700}
+  .paper ul,.paper ol{margin:0 0 8pt;padding-left:22pt}
+  .paper .vb{border:1px solid #000;padding:6pt 9pt;margin:8pt 0 10pt;color:#00f}
+  .paper .vb p{margin:0 0 2pt}
+  .paper .hl{font-weight:700;margin-top:6pt}
+  .paper .sh{font-weight:700;font-size:13pt;margin:10pt 0 4pt}
+  .paper table{border-collapse:collapse;width:100%;margin:8pt 0}
+  .paper td{border:1px solid #000;padding:4pt 6pt;vertical-align:top}
+  .paper .five th{border:1px solid #000;background:#d9d9d9;padding:4pt;font-weight:700}
+  .paper .tall{height:1.1in}
+  .paper .mid{height:.6in}
+  .paper .stop{width:60%;margin:8pt auto}
+  .paper .stop td{background:#fff59d}
+  .paper .rate{font-size:11pt}
+  .paper .rate ul{margin:2pt 0 0}
+  .paper .q{font-weight:700;font-size:11pt;margin:4pt 0 2pt}
+  .paper .fr{font-style:italic;font-size:10pt;margin:0 0 2pt;padding-left:14pt}
+  .paper .al{border-bottom:1px solid #000;height:16pt;margin:0 0 2pt}
+  .paper .left{font-size:11pt;width:66%}
+  .paper .en{font-style:italic;margin-top:10pt}
+  .paper .pb{border:0;border-top:2px dashed #8a96a3;margin:18pt -.75in;position:relative;height:0}
+  .paper .pb span{position:absolute;left:50%;top:-.75em;transform:translateX(-50%);background:#fff;color:#56606b;font:600 9pt/1.4 Arial,sans-serif;padding:0 8px}
+  .paper .org{text-align:center}
+  .paper .org .ot{font-weight:700;font-size:20pt;margin:0 0 8pt}
+  .paper .org .box{border:2px solid #000;margin:0 auto;padding:4pt;font-weight:700;text-align:left}
+  .paper .org .arr{font-size:20pt;line-height:1;margin:4pt 0}
+  .paper .org .dets{display:flex;gap:4%}
+  .paper .org .dets .box{flex:1;height:1.4in}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+  footer p{margin:0 0 8px}
+
+  #docsclip{position:fixed;left:-99999px;top:0;width:800px}
+
+  @media (max-width:1000px){ .layout{grid-template-columns:1fr} .previewcol{position:static} .paperwrap{max-height:none} }
+  @media (max-width:520px){
+    body{font-size:16px}
+    .wrap{padding-left:14px;padding-right:14px}
+    .step{padding:14px}
+    .paperwrap{padding:8px}
+    .paper{padding:14px;font-size:10pt}
+    .paper .pb{margin:18pt -14px}
+    .picks{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Nonfiction Article Handouts</h1>
+    <p class="intro">Get a clean, ready-to-print article handout from Claude. Pick a format, download its blank template, then paste the request into Claude with the template attached. Claude fills it in and gives you back a Word file, which also opens as a Google Doc.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="step" aria-labelledby="h1s">
+        <div class="shead"><span class="num">1</span><h2 id="h1s">Pick a format</h2></div>
+        <div class="picks" id="picks" role="radiogroup" aria-labelledby="h1s"></div>
+      </section>
+
+      <section class="step" aria-labelledby="h2s">
+        <div class="shead"><span class="num">2</span><h2 id="h2s">Your article</h2></div>
+        <label class="field">Topic or source
+          <small>A topic, a headline, or "the article I'm pasting below".</small>
+          <input id="topic" type="text" autocomplete="off" placeholder="e.g., a city that pays people to plant trees">
+        </label>
+        <label class="field">Reading level or levels
+          <small>Any Lexile band or grade level. List more than one to get matching versions.</small>
+          <input id="levels" type="text" autocomplete="off" placeholder="e.g., 810L–1000L, or 610L–800L and 1010L–1200L">
+        </label>
+      </section>
+
+      <section class="step" aria-labelledby="h3s">
+        <div class="shead"><span class="num">3</span><h2 id="h3s">Download the blank template</h2></div>
+        <div class="btns">
+          <button class="main" id="dlword" type="button">Download Word template</button>
+          <button id="copydocs" type="button">Copy for Google Docs</button>
+        </div>
+        <p class="note">Claude reads a Word file best, so attach the Word template in step 4. "Copy for Google Docs" is for filling it in yourself: open a new Google Doc (<a href="https://docs.new" target="_blank" rel="noopener">docs.new</a>) and paste.</p>
+        <p class="status" id="st3" role="status"></p>
+      </section>
+
+      <section class="step" aria-labelledby="h4s">
+        <div class="shead"><span class="num">4</span><h2 id="h4s">Ask Claude to fill it in</h2></div>
+        <textarea id="req" readonly aria-label="Request to paste into Claude"></textarea>
+        <div class="btns"><button class="main" id="copyreq" type="button">Copy request</button></div>
+        <ol>
+          <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and start a new chat (inside your class project, if you have one).</li>
+          <li>Attach the Word template from step 3 with the paperclip or <b>+</b> button.</li>
+          <li>Paste the request and send. If you are using your own article, paste it under the request.</li>
+          <li>Answer Claude's questions, then download the Word file it makes.</li>
+          <li>Want a Google Doc? Upload that Word file to Google Drive, then open it with Google Docs.</li>
+        </ol>
+        <p class="status" id="st4" role="status"></p>
+      </section>
+    </main>
+
+    <aside class="previewcol" aria-labelledby="hp">
+      <h2 id="hp">What the template looks like</h2>
+      <p class="note">The <span style="background:var(--mark);color:var(--mark-ink);padding:0 .25em;border-radius:3px">[bracketed]</span> parts are what Claude fills in.</p>
+      <div class="paperwrap"><div class="paper" id="paper"></div></div>
+    </aside>
+  </div>
+
+  <footer>
+    <p>Nothing you type here is saved or sent anywhere. The page never calls Claude: it only writes the request for you to paste.</p>
+  </footer>
+</div>
+<div id="docsclip" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── The four formats ──────────────────────────────────────────────────
+     Blocks: name, title, label, bul, num, vocab, hl (headline), p, h (section
+     heading), five (5-word table), stop, rate, pb (page break), second
+     (second-read table), en (editor's note), org (landscape organizer page). */
+
+  var THUMBS = "👍   👊   👎";
+  var SECOND_READ_MI = "Second read: Underline key details. Rank how well they support the main idea 🙂 😐 ☹️";
+
+  var RATE = {
+    head: "Rate your understanding of this section (circle one):",
+    then: "Then, tell why you chose that rating.  Choose one or two reasons.",
+    reasons: [
+      "I understood all of the words in the section.",
+      "There were a lot of words in the section that I didn’t understand.",
+      "I paid close attention while we were reading.",
+      "I didn’t pay attention while we were reading.",
+      "Other: ______________________________"
+    ]
+  };
+
+  var FIVE = { heads: ["My 5 words", "Pair’s 5 words", "Group of four’s 5 words"], last: "Collaborative sentence:" };
+
+  function vocab(word){
+    var it = [];
+    for(var i = 1; i <= 4; i++) it.push({ w: word(i), d: "[student-friendly definition]" });
+    return { t: "vocab", head: "WORDS TO KNOW:", items: it };
+  }
+
+  function twoRead(){
+    var T = "Article: [Title]";
+    var heads = ["Section 1", "Section 2: [Subtitle]", "Section 3: [Subtitle]", "Section 4: [Subtitle]", "Section 5: [Subtitle]"];
+    var paras = [
+      ["[Section 1, paragraph 1 - article text rewritten at the target Lexile level.]", "[Section 1, paragraph 2.]", "[Section 1, paragraph 3.]"],
+      ["[Section 2, paragraph 1.]", "[Section 2, paragraph 2.]", "[Section 2, paragraph 3.]", "[Section 2, paragraph 4.]", "[Section 2, paragraph 5.]", "[Section 2, final paragraph.]"],
+      ["[Section 3, paragraph 1.]", "[Section 3, paragraph 2.]", "[Section 3, paragraph 3.]"],
+      ["[Section 4, paragraph 1.]", "[Section 4, paragraph 2.]", "[Section 4, paragraph 3.]", "[Section 4, paragraph 4.]"],
+      ["[Section 5, paragraph 1.]", "[Section 5, paragraph 2.]", "[Section 5, paragraph 3.]"]
+    ];
+    var b = [
+      { t: "name", s: "Name: __________________________" },
+      { t: "title", s: T },
+      { t: "label", s: "DIRECTIONS:" },
+      { t: "bul", items: ["[First-read direction, e.g., As we read, circle key words in each section]", "[Closing strategy direction, e.g., Once we finish, you will complete the 5-word strategy]"] },
+      vocab(function(i){ return "[word " + i + "]"; }),
+      { t: "hl", s: "[Full article headline]" },
+      { t: "p", s: "By [Original source]" },
+      { t: "p", s: "[Date]" }
+    ];
+    heads.forEach(function(h, i){
+      b.push({ t: "h", s: h });
+      paras[i].forEach(function(p){ b.push({ t: "p", s: p }); });
+    });
+    b.push({ t: "five" });
+    b.push({ t: "pb" });
+    b.push({ t: "title", s: T });
+    b.push({ t: "label", s: "DIRECTIONS:" });
+    b.push({ t: "bul", items: ["[Second-read direction, e.g., Second read: after reading each section of the article, answer the question in the right column.]"] });
+    var left = [
+      ["[Section 1, paragraph 1 - same text as the first read, pasted here.]", "[Section 1, paragraph 2.]", "[Section 1, paragraph 3.]"],
+      ["[Section 2, paragraph 1.]", "[Section 2, paragraph 2.]", "[Section 2, paragraph 3.]", "[Section 2, paragraph 4.]", "[Section 2, paragraph 5.]", "[Section 2, final paragraph.]"],
+      ["[Section 3, paragraph 1.]", "[Section 3, paragraph 2.]", "[Section 3, paragraph 3.]"],
+      ["[Section 4, paragraph 1.]", "[Section 4, paragraph 2.]", "[Section 4, paragraph 3.]", "[Section 4, paragraph 4 continued.]"],
+      ["[Section 5, paragraph 1.]", "[Section 5, paragraph 2.]", "[Section 5, paragraph 3.]"]
+    ];
+    var right = [
+      [{ q: "What is this article going to explain to the reader?", f: ["This article will inform the reader about ___.", "This article will explain that ___."] }],
+      [{ q: "[Surface question about Section 2?]", f: ["[Sentence frame with ___ and ___.]"] }, { q: "[Second question if wanted?]", f: ["[Sentence frame with ___.]"] }],
+      [{ q: "Underline two things that [text-marking task for Section 3].", f: [], noLines: true }, { q: "[Why/how question about Section 3?]", f: ["[Sentence frame with ___ .]"] }],
+      [{ q: "[Compare/contrast question about Section 4?]", f: ["[In ___ , but in ___ .]"] }, { q: "[Opinion question, e.g., Do you think...?]", f: ["[The ___ do/do not ___ because ___.]"] }],
+      [{ q: "[Closing question?]", f: ["[Sentence frame with ___]"] }]
+    ];
+    b.push({ t: "second", rows: heads.map(function(h, i){ return { h: h, paras: left[i], qs: right[i] }; }) });
+    return b;
+  }
+
+  function mainIdea(kind){
+    var dirs = {
+      star: [
+        "Read the article. Pause at the end of Section 1 and put a star next to the sentence or paragraph that best states the central idea of the whole article.",
+        "Complete the graphic organizer",
+        SECOND_READ_MI
+      ],
+      five: [
+        "[Five-word direction: while you read, choose five key words.]",
+        "[Use your five words to write one sentence that states the main idea.]",
+        SECOND_READ_MI
+      ],
+      topic: [
+        "[Topic direction: name the topic in about three words.]",
+        "[Main idea direction: state the main idea.]",
+        "[Details direction: find three details that support the main idea.]",
+        SECOND_READ_MI
+      ]
+    }[kind];
+    var counts = [3, 5, 4, 4];
+    var b = [
+      { t: "name", s: "Name: __________________________" },
+      { t: "title", s: "Main Idea Unit: [Short title]" },
+      { t: "label", s: "DIRECTIONS:" },
+      { t: "num", items: dirs },
+      vocab(function(){ return "[word]"; }),
+      { t: "hl", s: "[Headline]" },
+      { t: "p", s: "Based on an article by [source], adapted by [your initials]" },
+      { t: "p", s: "[Date]" }
+    ];
+    counts.forEach(function(n, si){
+      b.push({ t: "h", s: "Section " + (si + 1) + ": [Heading]" });
+      for(var j = 1; j <= n; j++){
+        var s = "[Section " + (si + 1) + ", paragraph " + j + ".]";
+        if(kind === "star" && si === 0 && j === 3) s = "[Section 1, paragraph 3: one sentence that states the central idea of the whole article.]";
+        b.push({ t: "p", s: s });
+      }
+      if(kind === "star" && si === 0) b.push({ t: "stop", s: "STOP.", rest: " Put a star next to the sentence that best states the central idea." });
+      b.push({ t: "rate" });
+    });
+    if(kind === "five") b.push({ t: "five" });
+    b.push({ t: "en", s: "Editor’s Note: [The latest news on this story.]" });
+    b.push({ t: "org" });
+    return b;
+  }
+
+  var TEMPLATES = [
+    { id: "two-read", name: "Two-read article", blurb: "First read with Words to Know and the 5-word strategy. Second read with a question beside each section.",
+      margins: { top: 720, bottom: 720, side: 1440 }, blocks: twoRead(),
+      notes: [
+        "First read: five sections. Section 1 has no subtitle. End with the 5-word strategy table.",
+        "Second read (new page): the same section text in the left column, and questions with sentence frames in the right column. Keep \"What is this article going to explain to the reader?\" as Section 1's question, and keep an \"Underline two things that...\" task in Section 3.",
+        "Fill in both DIRECTIONS placeholders with real directions for students."
+      ] },
+    { id: "main-idea-star", name: "Main Idea: Star the central idea", blurb: "Students star the sentence that states the central idea, then fill in the organizer.",
+      margins: { top: 1080, bottom: 720, side: 1440 }, blocks: mainIdea("star"),
+      notes: [
+        "Four sections with 3, 5, 4 and 4 paragraphs.",
+        "Section 1, paragraph 3 states the central idea of the whole article in one sentence. It must be clearly the best answer.",
+        "Keep the STOP box, the rate-your-understanding boxes and the organizer page exactly as they are.",
+        "End with an Editor's Note giving the latest news on the story."
+      ] },
+    { id: "main-idea-five-word", name: "Main Idea: Five-word strategy", blurb: "Students pick five key words, then write one sentence that states the main idea.",
+      margins: { top: 1080, bottom: 720, side: 1440 }, blocks: mainIdea("five"),
+      notes: [
+        "Four sections with 3, 5, 4 and 4 paragraphs.",
+        "Section 1 does not need a sentence that states the central idea. The main idea should be built from details across the sections.",
+        "Replace the bracketed directions with real directions for students. Keep the second-read direction word for word.",
+        "Keep the rate-your-understanding boxes, the 5-word table and the organizer page exactly as they are.",
+        "End with an Editor's Note giving the latest news on the story."
+      ] },
+    { id: "main-idea-topic", name: "Main Idea: Topic → Main idea", blurb: "Students name the topic, state the main idea, then find three details.",
+      margins: { top: 1080, bottom: 720, side: 1440 }, blocks: mainIdea("topic"),
+      notes: [
+        "Four sections with 3, 5, 4 and 4 paragraphs.",
+        "Replace the bracketed directions with real directions for students. Keep the second-read direction word for word.",
+        "Keep the rate-your-understanding boxes and the organizer page exactly as they are.",
+        "End with an Editor's Note giving the latest news on the story."
+      ] }
+  ];
+
+  var cur = TEMPLATES[0];
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ── Preview (DOM, textContent only) ─────────────────────────────────── */
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined) ph(e, text);
+    return e;
+  }
+  // Writes text, wrapping each [placeholder] in a highlight span.
+  function ph(node, text){
+    String(text).split(/(\[[^\]]*\])/).forEach(function(part){
+      if(!part) return;
+      if(part.charAt(0) === "[" && part.charAt(part.length - 1) === "]"){
+        var s = document.createElement("span"); s.className = "ph"; s.textContent = part; node.appendChild(s);
+      } else node.appendChild(document.createTextNode(part));
+    });
+    return node;
+  }
+
+  function preview(){
+    var paper = $("paper");
+    paper.textContent = "";
+    cur.blocks.forEach(function(b){
+      var e, t, r, c;
+      switch(b.t){
+        case "name": paper.appendChild(el("p", "nm", b.s)); break;
+        case "title": paper.appendChild(el("p", "ti", b.s)); break;
+        case "label": paper.appendChild(el("p", "lb", b.s)); break;
+        case "hl": paper.appendChild(el("p", "hl", b.s)); break;
+        case "p": paper.appendChild(el("p", "", b.s)); break;
+        case "h": paper.appendChild(el("p", "sh", b.s)); break;
+        case "en": paper.appendChild(el("p", "en", b.s)); break;
+        case "bul": case "num":
+          e = el(b.t === "bul" ? "ul" : "ol");
+          b.items.forEach(function(s){ e.appendChild(el("li", "", s)); });
+          paper.appendChild(e); break;
+        case "vocab":
+          e = el("div", "vb");
+          e.appendChild(el("p", "lb", b.head));
+          b.items.forEach(function(it){
+            var p = el("p"); var w = el("b", "", it.w); p.appendChild(w); ph(p, " - " + it.d); e.appendChild(p);
+          });
+          paper.appendChild(e); break;
+        case "five":
+          t = el("table", "five");
+          r = el("tr"); FIVE.heads.forEach(function(h){ r.appendChild(el("th", "", h)); }); t.appendChild(r);
+          r = el("tr", "tall"); for(var i = 0; i < 3; i++) r.appendChild(el("td")); t.appendChild(r);
+          r = el("tr", "mid"); c = el("td", "", FIVE.last); c.colSpan = 3; c.style.fontWeight = "700"; r.appendChild(c); t.appendChild(r);
+          paper.appendChild(t); break;
+        case "stop":
+          t = el("table", "stop"); r = el("tr"); c = el("td"); c.appendChild(el("b", "", b.s)); c.appendChild(document.createTextNode(b.rest));
+          r.appendChild(c); t.appendChild(r); paper.appendChild(t); break;
+        case "rate":
+          t = el("table", "rate"); r = el("tr"); c = el("td");
+          c.appendChild(el("p", "", RATE.head + "   " + THUMBS));
+          c.appendChild(el("p", "", RATE.then));
+          e = el("ul"); RATE.reasons.forEach(function(s){ e.appendChild(el("li", "", s)); }); c.appendChild(e);
+          r.appendChild(c); t.appendChild(r); paper.appendChild(t); break;
+        case "pb":
+          e = el("div", "pb"); e.appendChild(el("span", "", "New page")); paper.appendChild(e); break;
+        case "second":
+          t = el("table", "second");
+          b.rows.forEach(function(row){
+            r = el("tr");
+            c = el("td", "left"); c.appendChild(el("p", "lb", row.h)); row.paras.forEach(function(s){ c.appendChild(el("p", "", s)); }); r.appendChild(c);
+            c = el("td");
+            row.qs.forEach(function(q){
+              c.appendChild(el("p", "q", q.q));
+              q.f.forEach(function(f){ c.appendChild(el("p", "fr", "• " + f)); });
+              if(!q.noLines) for(var k = 0; k < 3; k++) c.appendChild(el("div", "al"));
+            });
+            r.appendChild(c); t.appendChild(r);
+          });
+          paper.appendChild(t); break;
+        case "org":
+          e = el("div", "pb"); e.appendChild(el("span", "", "New page (landscape)")); paper.appendChild(e);
+          e = el("div", "org");
+          e.appendChild(el("p", "ot", "Main Idea and Details"));
+          c = el("div", "box", "Topic"); c.style.width = "40%"; c.style.height = ".55in"; e.appendChild(c);
+          e.appendChild(el("div", "arr", "↓"));
+          c = el("div", "box", "Main Idea"); c.style.height = ".9in"; e.appendChild(c);
+          e.appendChild(el("div", "arr", "↓      ↓      ↓"));
+          r = el("div", "dets"); for(var d = 1; d <= 3; d++) r.appendChild(el("div", "box", "Detail")); e.appendChild(r);
+          paper.appendChild(e); break;
+      }
+    });
+  }
+
+  /* ── Word file (.docx: WordprocessingML in a stored zip) ─────────────── */
+
+  function xesc(s){
+    return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  var BLUE = "0000FF";
+  function R(text, o){
+    o = o || {};
+    var rp = "";
+    if(o.emoji) rp += '<w:rFonts w:ascii="Segoe UI Emoji" w:hAnsi="Segoe UI Emoji" w:cs="Segoe UI Emoji"/>';
+    if(o.b) rp += "<w:b/><w:bCs/>";
+    if(o.i) rp += "<w:i/><w:iCs/>";
+    if(o.color) rp += '<w:color w:val="' + o.color + '"/>';
+    if(o.sz) rp += '<w:sz w:val="' + o.sz * 2 + '"/><w:szCs w:val="' + o.sz * 2 + '"/>';
+    return "<w:r>" + (rp ? "<w:rPr>" + rp + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + xesc(text) + "</w:t></w:r>";
+  }
+  // Splits emoji into their own runs so Word picks an emoji font for them.
+  function RT(text, o){
+    var out = "";
+    String(text).split(/((?:[\uD83C-\uD83E][\uDC00-\uDFFF]|☹️?)+)/).forEach(function(part, i){
+      if(!part) return;
+      var oo = {}; for(var k in o) oo[k] = o[k];
+      if(i % 2) oo.emoji = true;
+      out += R(part, oo);
+    });
+    return out;
+  }
+  function P(runs, o){
+    o = o || {};
+    var pp = "";
+    if(o.keepNext) pp += "<w:keepNext/>";
+    if(o.pageBreak) pp += "<w:pageBreakBefore/>";
+    if(o.border) pp += '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>';
+    var after = o.after === undefined ? 120 : o.after;
+    pp += '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + after + '"' + (o.line ? ' w:line="' + o.line + '" w:lineRule="exact"' : "") + "/>";
+    if(o.ind) pp += '<w:ind w:left="' + o.ind + '" w:hanging="' + (o.hang || 0) + '"/>';
+    if(o.jc) pp += '<w:jc w:val="' + o.jc + '"/>';
+    if(o.sect) pp += o.sect;
+    return "<w:p><w:pPr>" + pp + "</w:pPr>" + runs + "</w:p>";
+  }
+  var BORDER = '<w:top w:val="single" w:sz="8" w:color="000000"/><w:left w:val="single" w:sz="8" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:color="000000"/><w:right w:val="single" w:sz="8" w:color="000000"/>';
+  // rows: [{h: twips, cells: [{w, xml, shade, span, border}]}]
+  function TBL(rows, grid, o){
+    o = o || {};
+    var total = grid.reduce(function(a, b){ return a + b; }, 0);
+    var x = '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/>' + (o.center ? '<w:jc w:val="center"/>' : "") +
+      "<w:tblBorders>" + (o.noBorders ? "" : BORDER + '<w:insideH w:val="single" w:sz="8" w:color="000000"/><w:insideV w:val="single" w:sz="8" w:color="000000"/>') + "</w:tblBorders>" +
+      '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>';
+    grid.forEach(function(g){ x += '<w:gridCol w:w="' + g + '"/>'; });
+    x += "</w:tblGrid>";
+    rows.forEach(function(row){
+      x += "<w:tr>" + (row.h ? '<w:trPr><w:cantSplit/><w:trHeight w:val="' + row.h + '" w:hRule="atLeast"/></w:trPr>' : "<w:trPr><w:cantSplit/></w:trPr>");
+      row.cells.forEach(function(c){
+        x += '<w:tc><w:tcPr><w:tcW w:w="' + c.w + '" w:type="dxa"/>' + (c.span ? '<w:gridSpan w:val="' + c.span + '"/>' : "") +
+          (c.border ? "<w:tcBorders>" + BORDER + "</w:tcBorders>" : "") +
+          (c.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + c.shade + '"/>' : "") +
+          (c.vcenter ? '<w:vAlign w:val="center"/>' : "") + "</w:tcPr>" + (c.xml || P("", { after: 0 })) + "</w:tc>";
+      });
+      x += "</w:tr>";
+    });
+    return x + "</w:tbl>" + P("", { after: 0, line: 120 });
+  }
+  function sectPr(m, landscape){
+    var w = landscape ? 15840 : 12240, h = landscape ? 12240 : 15840;
+    return '<w:sectPr><w:pgSz w:w="' + w + '" w:h="' + h + '"' + (landscape ? ' w:orient="landscape"' : "") + '/>' +
+      '<w:pgMar w:top="' + m.top + '" w:right="' + m.side + '" w:bottom="' + m.bottom + '" w:left="' + m.side + '" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>';
+  }
+
+  function docxBody(t){
+    var m = t.margins, W = 12240 - 2 * m.side, x = "", pageBreakNext = false;
+    function pb(o){ o = o || {}; if(pageBreakNext){ o.pageBreak = true; pageBreakNext = false; } return o; }
+    t.blocks.forEach(function(b){
+      switch(b.t){
+        case "name": x += P(R(b.s), pb({ after: 200 })); break;
+        case "title": x += P(R(b.s, { b: true, sz: 16 }), pb({ jc: "center", border: true, after: 200 })); break;
+        case "label": x += P(R(b.s, { b: true }), pb({ after: 60, keepNext: true })); break;
+        case "hl": x += P(R(b.s, { b: true }), { before: 120, after: 60 }); break;
+        case "p": x += P(R(b.s)); break;
+        case "h": x += P(R(b.s, { b: true, sz: 13 }), { before: 200, after: 80, keepNext: true }); break;
+        case "en": x += P(R(b.s, { i: true }), { before: 200 }); break;
+        case "bul": b.items.forEach(function(s){ x += P(R("•\t") + RT(s), { ind: 720, hang: 360, after: 60 }); }); x += P("", { after: 60 }); break;
+        case "num": b.items.forEach(function(s, i){ x += P(R((i + 1) + ".\t") + RT(s), { ind: 720, hang: 360, after: 60 }); }); x += P("", { after: 60 }); break;
+        case "vocab":
+          var v = P(R(b.head, { b: true, color: BLUE }), { after: 40 });
+          b.items.forEach(function(it){ v += P(R(it.w + " -", { b: true, color: BLUE }) + R(" " + it.d, { color: BLUE }), { after: 40 }); });
+          x += TBL([{ cells: [{ w: W, xml: v }] }], [W]); break;
+        case "five":
+          var c3 = Math.floor(W / 3), cl = W - 2 * c3;
+          x += TBL([
+            { cells: FIVE.heads.map(function(h, i){ return { w: i === 2 ? cl : c3, shade: "D9D9D9", xml: P(R(h, { b: true }), { jc: "center", after: 0 }) }; }) },
+            { h: 1600, cells: [{ w: c3 }, { w: c3 }, { w: cl }] },
+            { h: 900, cells: [{ w: W, span: 3, xml: P(R(FIVE.last, { b: true }), { after: 0 }) }] }
+          ], [c3, c3, cl]); break;
+        case "stop":
+          x += TBL([{ cells: [{ w: 6000, shade: "FFF59D", xml: P(R(b.s, { b: true }) + R(b.rest), { after: 0 }) }] }], [6000], { center: true }); break;
+        case "rate":
+          var rc = P(R(RATE.head + "   ") + R(THUMBS, { emoji: true, sz: 14 }), { after: 60 }) + P(R(RATE.then), { after: 40 });
+          RATE.reasons.forEach(function(s){ rc += P(R("•\t" + s, { sz: 11 }), { ind: 720, hang: 360, after: 20 }); });
+          x += TBL([{ cells: [{ w: W, xml: rc }] }], [W]); break;
+        case "pb": pageBreakNext = true; break;
+        case "second":
+          var lw = Math.round(W * 7035 / 10560), rw = W - lw;
+          x += TBL(b.rows.map(function(row){
+            var lx = P(R(row.h, { b: true, sz: 11 }), { after: 80 });
+            row.paras.forEach(function(s){ lx += P(R(s, { sz: 11 }), { after: 100 }); });
+            var rx = "";
+            row.qs.forEach(function(q){
+              rx += P(R(q.q, { b: true, sz: 11 }), { before: 60, after: 60 });
+              q.f.forEach(function(f){ rx += P(R("•\t" + f, { i: true, sz: 10 }), { ind: 360, hang: 360, after: 40 }); });
+              if(!q.noLines) for(var k = 0; k < 3; k++) rx += P("", { border: true, after: 0, line: 400 });
+              rx += P("", { after: 60 });
+            });
+            return { cells: [{ w: lw, xml: lx }, { w: rw, xml: rx }] };
+          }), [lw, rw]); break;
+        case "org":
+          // Close the portrait section, then build the landscape organizer page.
+          x += P("", { after: 0, sect: sectPr(m, false) });
+          var LW = 15840 - 2880, half = 5200, gap = 600, dw = Math.floor((LW - 2 * gap) / 3);
+          x += P(R("Main Idea and Details", { b: true, sz: 20 }), { jc: "center", after: 200 });
+          x += TBL([{ h: 800, cells: [{ w: half, xml: P(R("Topic", { b: true }), { after: 0 }) }] }], [half], { center: true });
+          x += P(R("↓", { sz: 22 }), { jc: "center", after: 0 });
+          x += TBL([{ h: 1400, cells: [{ w: LW - 240, xml: P(R("Main Idea", { b: true }), { after: 0 }) }] }], [LW - 240], { center: true });
+          x += P(R("↓                              ↓                              ↓", { sz: 22 }), { jc: "center", after: 0 });
+          x += TBL([{ h: 3000, cells: [
+            { w: dw, border: true, xml: P(R("Detail", { b: true }), { after: 0 }) }, { w: gap },
+            { w: dw, border: true, xml: P(R("Detail", { b: true }), { after: 0 }) }, { w: gap },
+            { w: dw, border: true, xml: P(R("Detail", { b: true }), { after: 0 }) }
+          ] }], [dw, gap, dw, gap, dw], { noBorders: true });
+          break;
+      }
+    });
+    var hasOrg = t.blocks.some(function(b){ return b.t === "org"; });
+    return x + sectPr(hasOrg ? { top: 1440, bottom: 1440, side: 1440 } : m, hasOrg);
+  }
+
+  function docxFiles(t){
+    var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    return [
+      ["[Content_Types].xml", H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+      ["_rels/.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ["word/_rels/document.xml.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ["word/styles.xml", H + "<w:styles " + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>'],
+      ["word/document.xml", H + "<w:document " + NS + "><w:body>" + docxBody(t) + "</w:body></w:document>"]
+    ];
+  }
+
+  var CRC = (function(){
+    var tbl = new Uint32Array(256);
+    for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tbl[n] = c >>> 0; }
+    return function(bytes){ var c = 0xFFFFFFFF; for(var i = 0; i < bytes.length; i++) c = tbl[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  })();
+
+  // A zip with every file stored (no compression): all Word needs.
+  function zip(files){
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    function le(n, size){ var a = []; for(var i = 0; i < size; i++){ a.push(n & 0xFF); n = n >>> 8; } return a; }
+    files.forEach(function(f){
+      var name = enc.encode(f[0]), data = enc.encode(f[1]), crc = CRC(data);
+      var common = [].concat(le(20, 2), le(0, 2), le(0, 2), le(0, 2), le(33, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(name.length, 2), le(0, 2));
+      var local = new Uint8Array([].concat(le(0x04034b50, 4), common));
+      parts.push(local, name, data);
+      central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), common, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(offset, 4))), name);
+      offset += local.length + name.length + data.length;
+    });
+    var csize = central.reduce(function(a, b){ return a + b.length; }, 0);
+    var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(csize, 4), le(offset, 4), le(0, 2)));
+    return new Blob(parts.concat(central, [end]), { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+
+  function fileName(t){ return "Template - " + t.name.replace(/[:→]/g, "").replace(/\s+/g, " ") + ".docx"; }
+
+  function downloadWord(){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(zip(docxFiles(cur)));
+    a.download = fileName(cur);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    say("st3", "Downloaded “" + a.download + "”. Attach it to your Claude chat in step 4.");
+  }
+
+  /* ── Google Docs copy (HTML with inline styles) ──────────────────────── */
+
+  function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function docsHtml(t){
+    var F = "font-family:Calibri,Arial,sans-serif;", h = "", BR = "border:1px solid #000;";
+    function p(s, st){ return '<p style="' + F + "margin:0 0 6pt;font-size:12pt;" + (st || "") + '">' + s + "</p>"; }
+    function box(inner, st){ return '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr><td style="' + BR + "padding:5pt 8pt;vertical-align:top;" + (st || "") + '">' + inner + "</td></tr></table>"; }
+    var brk = false;
+    function pbs(){ if(brk){ brk = false; return "page-break-before:always;"; } return ""; }
+    t.blocks.forEach(function(b){
+      switch(b.t){
+        case "name": h += p(esc(b.s), pbs()); break;
+        case "title": h += p(esc(b.s), pbs() + "text-align:center;font-weight:bold;font-size:16pt;border-bottom:1px solid #000;"); break;
+        case "label": h += p(esc(b.s), pbs() + "font-weight:bold;"); break;
+        case "hl": h += p(esc(b.s), "font-weight:bold;"); break;
+        case "p": h += p(esc(b.s)); break;
+        case "h": h += p(esc(b.s), "font-weight:bold;font-size:13pt;margin-top:10pt;"); break;
+        case "en": h += p(esc(b.s), "font-style:italic;margin-top:10pt;"); break;
+        case "bul": case "num":
+          var tag = b.t === "bul" ? "ul" : "ol";
+          h += "<" + tag + ">" + b.items.map(function(s){ return '<li style="' + F + 'font-size:12pt">' + esc(s) + "</li>"; }).join("") + "</" + tag + ">"; break;
+        case "vocab":
+          var v = p(esc(b.head), "font-weight:bold;color:#0000ff;margin:0 0 2pt;");
+          b.items.forEach(function(it){ v += p('<b style="color:#0000ff">' + esc(it.w) + " -</b> " + esc(it.d), "color:#0000ff;margin:0 0 2pt;"); });
+          h += box(v); break;
+        case "five":
+          h += '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr>' +
+            FIVE.heads.map(function(x){ return '<td style="' + BR + F + 'background:#d9d9d9;font-weight:bold;text-align:center;padding:4pt">' + esc(x) + "</td>"; }).join("") +
+            "</tr><tr>" + '<td style="' + BR + 'height:80pt"></td>'.repeat(3) + "</tr><tr>" +
+            '<td colspan="3" style="' + BR + F + 'font-weight:bold;height:45pt;vertical-align:top;padding:4pt">' + esc(FIVE.last) + "</td></tr></table>"; break;
+        case "stop": h += '<table style="border-collapse:collapse;margin:6pt auto;width:60%"><tr><td style="' + BR + F + 'background:#fff59d;padding:5pt 8pt"><b>' + esc(b.s) + "</b>" + esc(b.rest) + "</td></tr></table>"; break;
+        case "rate":
+          h += box(p(esc(RATE.head) + "&nbsp;&nbsp;&nbsp;" + esc(THUMBS)) + p(esc(RATE.then)) +
+            "<ul>" + RATE.reasons.map(function(s){ return '<li style="' + F + 'font-size:11pt">' + esc(s) + "</li>"; }).join("") + "</ul>"); break;
+        case "pb": brk = true; break;
+        case "second":
+          h += '<table style="border-collapse:collapse;width:100%">' + b.rows.map(function(row){
+            var l = p(esc(row.h), "font-weight:bold;font-size:11pt;") + row.paras.map(function(s){ return p(esc(s), "font-size:11pt;"); }).join("");
+            var r = row.qs.map(function(q){
+              return p(esc(q.q), "font-weight:bold;font-size:11pt;") + q.f.map(function(f){ return p("• " + esc(f), "font-style:italic;font-size:10pt;margin-left:10pt;"); }).join("") +
+                (q.noLines ? "" : p("________________________________<br>________________________________<br>________________________________", "font-size:11pt;"));
+            }).join("");
+            return '<tr><td style="' + BR + 'width:66%;vertical-align:top;padding:4pt 6pt">' + l + '</td><td style="' + BR + 'vertical-align:top;padding:4pt 6pt">' + r + "</td></tr>";
+          }).join("") + "</table>"; break;
+        case "org":
+          h += p("Main Idea and Details", "page-break-before:always;text-align:center;font-weight:bold;font-size:20pt;");
+          h += '<table style="border-collapse:collapse;width:40%;margin:0 auto"><tr><td style="' + BR + F + 'height:36pt;vertical-align:top;font-weight:bold;padding:4pt">Topic</td></tr></table>';
+          h += p("↓", "text-align:center;font-size:20pt;margin:0;");
+          h += box("<b>Main Idea</b>", F + "height:60pt;");
+          h += p("↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓", "text-align:center;font-size:20pt;margin:0;");
+          h += '<table style="border-collapse:collapse;width:100%"><tr>' +
+            [1, 2, 3].map(function(){ return '<td style="' + BR + F + 'width:31%;height:110pt;vertical-align:top;font-weight:bold;padding:4pt">Detail</td>'; }).join('<td style="width:3%"></td>') +
+            "</tr></table>"; break;
+      }
+    });
+    return '<div style="' + F + 'color:#000">' + h + "</div>";
+  }
+
+  function copyDocs(){
+    var html = docsHtml(cur);
+    var plain = $("paper").innerText;
+    function fallback(){
+      var box = $("docsclip");
+      box.innerHTML = html; // built only from the fixed TEMPLATES text, escaped
+      var range = document.createRange(); range.selectNodeContents(box);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+      sel.removeAllRanges(); box.textContent = "";
+      done(ok);
+    }
+    function done(ok){
+      flash($("copydocs"), ok);
+      say("st3", ok ? "Copied. Open a new Google Doc (docs.new) and paste. In Docs, set the organizer page to landscape with File → Page setup if you want it." : "Copy didn't work in this browser. Use Download Word template instead.");
+    }
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([plain], { type: "text/plain" })
+      })]).then(function(){ done(true); }, fallback);
+    } else fallback();
+  }
+
+  /* ── The request to paste into Claude ────────────────────────────────── */
+
+  function request(){
+    var topic = $("topic").value.trim() || "[topic]";
+    var levels = $("levels").value.trim() || "[reading level]";
+    var lines = [
+      "I've attached a Word template for a nonfiction article handout (\"" + cur.name + "\"). Use it to make a handout about " + topic + " at this reading level: " + levels + ".",
+      "",
+      "How to fill the template:",
+      "- Keep the template's layout, boxes, tables, fonts and directions exactly as they are. Replace only the [bracketed] placeholders, and add or remove whole paragraphs only by copying an existing one so the formatting matches.",
+      "- Put four Words to Know terms in the box, each with a student-friendly definition. Make each word bold and blue at least once in the article."
+    ];
+    cur.notes.forEach(function(n){ lines.push("- " + n); });
+    lines.push(
+      "- If I listed more than one reading level, make one file per level. Every version keeps the same ideas, section headings, vocabulary and number of paragraphs. Change only sentence length and word difficulty.",
+      "- Check every number and date against the source.",
+      "",
+      "Before you write, ask me what you need to know, as multiple-choice questions, all at once. Include where the article should come from: text I paste, my topic, or a recent news story you find.",
+      "",
+      "When you're done, give me each version as a Word (.docx) file, named with the title and reading level, so I can print it or open it in Google Docs."
+    );
+    return lines.join("\n");
+  }
+  function refreshRequest(){ $("req").value = request(); }
+
+  function copyRequest(){
+    var text = request(), btn = $("copyreq");
+    function fallback(){
+      var ta = $("req"); ta.focus(); ta.select();
+      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+      done(ok);
+    }
+    function done(ok){
+      flash(btn, ok);
+      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the text above and copy it.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    else fallback();
+  }
+
+  /* ── Wiring ──────────────────────────────────────────────────────────── */
+
+  function flash(btn, ok){
+    if(!ok) return;
+    var old = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", old);
+    btn.textContent = "Copied"; btn.classList.add("done");
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); }, 1600);
+  }
+  function say(id, text){ $(id).textContent = text; }
+
+  var picks = $("picks");
+  TEMPLATES.forEach(function(t, i){
+    var lab = document.createElement("label"); lab.className = "pick";
+    var inp = document.createElement("input"); inp.type = "radio"; inp.name = "tpl"; inp.value = t.id; inp.checked = i === 0;
+    var div = document.createElement("div");
+    var b = document.createElement("b"); b.textContent = t.name;
+    var s = document.createElement("span"); s.textContent = t.blurb;
+    div.appendChild(b); div.appendChild(s); lab.appendChild(inp); lab.appendChild(div); picks.appendChild(lab);
+    inp.addEventListener("change", function(){
+      cur = t; preview(); refreshRequest(); say("st3", ""); say("st4", "");
+    });
+  });
+  $("topic").addEventListener("input", refreshRequest);
+  $("levels").addEventListener("input", refreshRequest);
+  $("dlword").addEventListener("click", downloadWord);
+  $("copydocs").addEventListener("click", copyDocs);
+  $("copyreq").addEventListener("click", copyRequest);
+
+  // For tools/: lets a test build every template's Word file.
+  window.__handouts = { TEMPLATES: TEMPLATES, docxFiles: docxFiles, docsHtml: docsHtml, request: request, select: function(i){ picks.querySelectorAll("input")[i].click(); } };
+
+  preview();
+  refreshRequest();
+})();
+</script>
+</body>
+</html>

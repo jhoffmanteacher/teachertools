@@ -37,6 +37,12 @@ const TEACHER_TOOLS = [
     mark:  'SK'
   },
   {
+    file:  'nonfiction-article-handouts.html',
+    name:  'Nonfiction Article Handouts',
+    blurb: 'Reading-class article handouts. Download a blank Word template and the request that has Claude fill it in.',
+    mark:  'NA'
+  },
+  {
     file:  'sentence-starters.html',
     name:  'Starting with Claude Sentence Frames',
     blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
