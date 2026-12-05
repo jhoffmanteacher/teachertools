@@ -153,13 +153,8 @@
   body.show #bShow{display:none}
 
   /* Teacher settings drawer: closed on every load, never on the projector or the printout. */
-  details.secret{padding:0;background:#fcefed;border-color:#e9b9b1}
-  details.secret>summary{color:#9b3426!important}
-  @media (prefers-color-scheme:dark){
-    details.secret{background:#2a1c1b;border-color:#5c332d}
-    details.secret>summary{color:#ffab94!important}
-  }
-  details.secret>summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
+  details.secret{padding:0}
+  details.secret>summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
   details.secret>summary::-webkit-details-marker{display:none}
   details.secret>summary::before{content:"";width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;transition:transform .15s}
   details.secret[open]>summary::before{transform:rotate(90deg) translateX(2px)}
@@ -170,7 +165,11 @@
   .taglist li:first-child{border-top:0}
   .taglist .nm{flex:1;min-width:0;font-size:1em}
   .taglist button{min-width:36px;min-height:34px;padding:3px 8px}
+  .taglist .nm{font-weight:400}
+  .taglist li.tagged .nm{font-weight:700}
+  .taglist button.none{border-color:var(--line);color:var(--muted);font-weight:400}
   .taglist button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .taglist button.none[aria-pressed=true]{background:transparent;border-color:var(--line);color:var(--muted)}
   .pairs{list-style:none;margin:8px 0 0;padding:0}
   .pairs li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:1em}
   .pairs button{padding:3px 10px;min-height:34px}
@@ -1214,10 +1213,10 @@
     list.textContent = "";
     var counts = {};
     c.students.forEach(function(s){
-      var li = node("li");
+      var li = node("li", p.tags[s.key] ? "tagged" : "");
       li.appendChild(node("span", "nm", shown(s)));
       [""].concat(TAGS).forEach(function(t){
-        var b = node("button", "", t || "–");
+        var b = node("button", t ? "" : "none", t || "–");
         b.type = "button";
         b.setAttribute("aria-label", shown(s) + ": " + (t ? "tag " + t : "no tag"));
         b.setAttribute("aria-pressed", (p.tags[s.key] || "") === t ? "true" : "false");
