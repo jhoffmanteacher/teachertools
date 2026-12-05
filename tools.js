@@ -30,7 +30,8 @@
 const TOOL_CATEGORIES = [
   { id: 'ai',           label: 'Working with Claude' },
   { id: 'handouts',     label: 'Handout Builders' },
-  { id: 'organization', label: 'Organization' }
+  { id: 'organization', label: 'Organization' },
+  { id: 'classroom',    label: 'Classroom Tools' }
 ];
 
 const TEACHER_TOOLS = [
