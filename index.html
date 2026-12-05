@@ -32,7 +32,27 @@
     overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1400px;margin:0 auto;padding:22px 28px 32px}
 
-  h1{font:700 clamp(2rem,5vw,2.6rem)/1.05 var(--font-display);letter-spacing:-.02em;margin:0 0 14px}
+  h1{font:700 clamp(2rem,5vw,2.6rem)/1.05 var(--font-display);letter-spacing:-.02em;margin:0}
+
+  header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 14px}
+  header.top h1{margin:0}
+
+  .qt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:6px;padding:6px 8px 6px 14px}
+  .qt-time{font:700 1.9rem/1 var(--font-display);font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;margin-right:6px}
+  .qt-presets{display:flex;gap:4px}
+  .qt button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);
+    color:var(--ink);font:700 16px var(--font-body);cursor:pointer}
+  .qt button:hover{border-color:var(--accent)}
+  .qt button:focus-visible,.qt a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .qt button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .qt .qt-go{background:var(--accent);border-color:var(--accent);color:var(--surface);min-width:5.2em}
+  .qt-full{font-weight:700;color:var(--accent);text-decoration:none;padding:0 6px}
+  .qt-full:hover{text-decoration:underline}
+  .qt.done{border-color:#b02a4a;box-shadow:0 0 0 3px rgba(176,42,74,.25)}
+  .qt.done .qt-time{color:#b02a4a}
+  @media (prefers-color-scheme:dark){.qt.done{border-color:#f29bb0}.qt.done .qt-time{color:#f29bb0}}
+  .qt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
   /* One labeled row per category (TOOL_CATEGORIES in tools.js). Each
      category sets its own color pair; the label is always shown, so the
@@ -57,11 +77,12 @@
     font:700 1.35rem/1.2 var(--font-display);color:var(--c)}
   section.cat h2::before{content:"";flex:none;width:14px;height:14px;margin-top:.3em;border-radius:4px;background:var(--c)}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,483px));gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,435px));gap:16px}
   /* Icon beside the name, the rest under both, so a card stays short. */
   a.tool{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:14px;align-items:center;padding:14px 20px;text-decoration:none;color:inherit;
     background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px;
     transition:border-color .12s ease,box-shadow .12s ease}
+  a.tool:hover .nm{text-decoration:underline;text-underline-offset:3px}
   a.tool:hover{border-color:var(--c);box-shadow:0 2px 10px rgba(16,32,56,.08)}
   a.tool:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   .mark{width:44px;height:44px;border-radius:6px;display:flex;
@@ -70,7 +91,6 @@
   .mark svg{width:26px;height:26px}
   .nm{font:700 1.25rem/1.2 var(--font-display)}
   .bl{grid-column:1/-1;margin:8px 0 0;color:var(--muted);font-size:17px;line-height:1.45}
-  .go{grid-column:1/-1;align-self:end;padding-top:8px;color:var(--c);font-weight:700}
 
   .empty{background:var(--surface);border:1px dashed var(--line);border-radius:6px;
     padding:24px;color:var(--muted)}
@@ -86,12 +106,31 @@
     body{font-size:17px}
     .wrap{padding:26px 14px 40px}
     .grid{grid-template-columns:1fr;gap:12px}
+    .qt{width:100%}
+    .qt-time{font-size:1.6rem}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
-  <h1>Teacher Tools</h1>
+  <header class="top">
+    <h1>Teacher Tools</h1>
+
+    <!-- Quick timer: a small countdown right on the shelf. The full timer
+         page (several labeled timers) gets its link once it is in tools.js. -->
+    <section class="qt" id="qt" aria-label="Quick timer">
+      <span class="qt-time" id="qt-time" role="timer" aria-live="off">5:00</span>
+      <span class="qt-presets" role="group" aria-label="Set the timer">
+        <button type="button" data-min="1">1 min</button>
+        <button type="button" data-min="3">3 min</button>
+        <button type="button" data-min="5" aria-pressed="true">5 min</button>
+      </span>
+      <button type="button" class="qt-go" id="qt-go">Start</button>
+      <button type="button" id="qt-reset">Reset</button>
+      <a class="qt-full" id="qt-full" hidden>Full timer &rarr;</a>
+      <span class="qt-sr" id="qt-say" aria-live="assertive"></span>
+    </section>
+  </header>
 
   <div id="shelf"></div>
 
@@ -201,13 +240,80 @@
       a.appendChild(nt);
     }
 
-    var go = document.createElement("span");
-    go.className = "go";
-    go.setAttribute("aria-hidden","true");
-    go.textContent = "Open →";
-    a.appendChild(go);
 
     grids[known[t.category] ? t.category : ""].appendChild(a);
+  });
+})();
+</script>
+<script>
+/* Quick timer. Counts down to an end time (not by ticks), so it stays right
+   if the tab is in the background. The chime is made with Web Audio, set
+   up on the first click (browsers only allow sound after one). */
+(function(){
+  "use strict";
+  var box = document.getElementById("qt"), out = document.getElementById("qt-time");
+  var go = document.getElementById("qt-go"), say = document.getElementById("qt-say");
+  var presets = box.querySelectorAll("[data-min]");
+  var total = 300000, left = total, endAt = 0, tick = 0, ctx = null;
+
+  var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
+  if(tools.some(function(t){ return t.file === "classroom-timer.html"; }))
+    (function(a){ a.href = "classroom-timer.html"; a.hidden = false; })(document.getElementById("qt-full"));
+
+  function fmt(ms){
+    var s = Math.ceil(ms / 1000), m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function show(){ out.textContent = fmt(left); }
+  function stop(){ clearInterval(tick); tick = 0; go.textContent = "Start"; }
+  function chime(){
+    if(!ctx) return;
+    try {
+      [0, .35, .7].forEach(function(at){
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+        o.type = "sine"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.32);
+      });
+    } catch(e) {}
+  }
+  function step(){
+    left = Math.max(0, endAt - Date.now());
+    show();
+    if(left === 0){
+      stop();
+      box.classList.add("done");
+      say.textContent = "Time's up.";
+      chime();
+    }
+  }
+  function set(min){
+    stop();
+    total = left = min * 60000;
+    box.classList.remove("done");
+    say.textContent = "";
+    presets.forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.min === min)); });
+    show();
+  }
+
+  presets.forEach(function(b){ b.addEventListener("click", function(){ set(+b.dataset.min); }); });
+  go.addEventListener("click", function(){
+    if(!ctx){
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { ctx = null; }
+    }
+    if(ctx && ctx.state === "suspended") ctx.resume();
+    if(tick){ stop(); return; }
+    if(left === 0){ left = total; box.classList.remove("done"); say.textContent = ""; }
+    endAt = Date.now() + left;
+    go.textContent = "Pause";
+    tick = setInterval(step, 250);
+  });
+  document.getElementById("qt-reset").addEventListener("click", function(){
+    var m = total / 60000; set(m);
   });
 })();
 </script>
