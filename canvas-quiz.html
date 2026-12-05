@@ -475,8 +475,8 @@
       else if(right === 0) q.errs.push("no right answer is marked. Put * at the start of each right choice.");
     }
     if(q.kind === "tf"){
-      if(q.answers.length !== 1 || !/^(true|false)$/i.test(q.answers[0])) q.errs.push("needs one line that says “Answer: True” or “Answer: False”.");
-      else q.tf = /^true$/i.test(q.answers[0]);
+      if(q.answers.length !== 1 || !/^(true|false)\.?$/i.test(q.answers[0])) q.errs.push("needs one line that says “Answer: True” or “Answer: False”.");
+      else q.tf = /^true\.?$/i.test(q.answers[0]);
     }
     if(q.kind === "match"){
       if(q.pairs.length < 2) q.errs.push("needs at least two lines like “item = its match”.");
