@@ -12,7 +12,7 @@
 
      No build step, no framework, no scripts from a CDN. The only outside
      requests are the two Google Fonts (without them it falls back to system
-     fonts and still works) and the usage count in count.js (GoatCounter).
+     fonts and still works) and the usage count in count.js (Firestore).
 
      The look matches the Sentence Starters page: light background, white
      cards, one blue accent, light/dark following the computer's setting.
@@ -226,7 +226,12 @@
   var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   var qlTools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
-  function qlClean(x){ return (x && typeof x.href === "string" && x.href) ? { label: String(x.label || ""), href: x.href } : null; }
+  /* Keep a saved link only if it is a web address or a tool on this shelf,
+     so a stored "javascript:" link can never be clicked. */
+  function qlOk(href){
+    return /^https?:\/\//i.test(href) || qlTools.some(function(t){ return t.file === href; });
+  }
+  function qlClean(x){ return (x && typeof x.href === "string" && qlOk(x.href)) ? { label: String(x.label || ""), href: x.href } : null; }
   function qlLoad(){
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(QL_KEY) || "null"); } catch(e){}
@@ -283,6 +288,13 @@
     (isTool || !cur ? fTool : fName).focus();
   }
   function qlClose(){ if(dlg.close){ dlg.close(); } else { dlg.removeAttribute("open"); } }
+  /* Save and Empty rebuild the tiles, so the button that opened the dialog is
+     gone: put the keyboard back on the same tile. */
+  function qlDone(){
+    qlSave(); qlRender(); qlClose();
+    var tile = qlList.children[qlIdx], el = tile && tile.querySelector("a,button");
+    if(el) el.focus();
+  }
   /* A tool and a website are either/or: choosing one empties the other. */
   fTool.addEventListener("change", function(){ if(fTool.value){ fName.value = ""; fUrl.value = ""; } fMsg.textContent = ""; });
   [fName, fUrl].forEach(function(f){ f.addEventListener("input", function(){ if(f.value) fTool.value = ""; fMsg.textContent = ""; }); });
@@ -300,10 +312,10 @@
       if(/\s/.test(url) || !/^https?:\/\/[^\/.]+\.[^\/]/i.test(url)){ fMsg.textContent = "That doesn't look like a web address. Try something like classroom.google.com"; fUrl.focus(); return; }
       pick = { label: name, href: url };
     }
-    qlLinks[qlIdx] = pick; qlSave(); qlRender(); qlClose();
+    qlLinks[qlIdx] = pick; qlDone();
   });
   document.getElementById("ql-cancel").addEventListener("click", qlClose);
-  fClear.addEventListener("click", function(){ qlLinks[qlIdx] = null; qlSave(); qlRender(); qlClose(); });
+  fClear.addEventListener("click", function(){ qlLinks[qlIdx] = null; qlDone(); });
   qlRender();
 
   var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
