@@ -146,7 +146,7 @@
         </div>
         <label class="f" for="roster">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name, Pocket"></textarea>
-        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. Pockets follow the roster order. To keep a student's number, add a <b>Pocket</b> column, or start the line with the number: <b>7, Reyes, Maria</b>. A name in brackets is the one printed: <b>Garcia, Edgar (Adrian)</b> prints <b>Adrian</b>.</p>
+        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. Pockets follow the roster order. To keep a student's number, add a <b>Pocket</b> column, or start the line with the number: <b>7, Reyes, Maria</b>. A name in brackets is the one printed: <b>Smith, Alexander (Alex)</b> prints <b>Alex</b>.</p>
         <div class="row">
           <button type="button" id="bUpload">Upload roster</button>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
@@ -345,7 +345,7 @@
     return w.toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); });
   }
 
-  // Pull a bracketed or quoted nickname: "Garcia, Edgar A (Adrian)".
+  // Pull a bracketed or quoted nickname: "Smith, Alexander J (Alex)".
   function pullPref(s){
     var m = s.match(/[(\[“"]\s*([^)\]”"]+?)\s*[)\]”"]/);
     if(!m) return { rest: s, pref: "" };
@@ -360,7 +360,7 @@
     var pref = p.pref || lastP.pref;
     var first = p.rest, last = lastP.rest;
     var words = first.split(/\s+/).filter(Boolean);
-    // drop trailing middle initials ("Edgar A", "Edgar A.")
+    // drop trailing middle initials ("Alexander J", "Alexander J.")
     while(words.length > 1 && /^[A-Za-zÀ-ÿ]\.?$/.test(words[words.length - 1])) words.pop();
     var shown;
     if(pref) shown = pref;

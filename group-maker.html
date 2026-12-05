@@ -129,7 +129,12 @@
   body.show #bShow{display:none}
 
   /* Teacher settings drawer: closed on every load, never on the projector or the printout. */
-  details.secret{padding:0}
+  details.secret{padding:0;background:#fcefed;border-color:#e9b9b1}
+  details.secret>summary{color:#9b3426!important}
+  @media (prefers-color-scheme:dark){
+    details.secret{background:#2a1c1b;border-color:#5c332d}
+    details.secret>summary{color:#ffab94!important}
+  }
   details.secret>summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
   details.secret>summary::-webkit-details-marker{display:none}
   details.secret>summary::before{content:"";width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;transition:transform .15s}
@@ -208,7 +213,7 @@
         </div>
         <label class="f" for="roster">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name"></textarea>
-        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. A name in brackets is the one shown: <b>Garcia, Edgar (Adrian)</b> shows <b>Adrian</b>.</p>
+        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. A name in brackets is the one shown: <b>Smith, Alexander (Alex)</b> shows <b>Alex</b>.</p>
         <div class="row">
           <button type="button" id="bUpload">Upload roster</button>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx" hidden>
@@ -393,7 +398,7 @@
     return w.toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); });
   }
 
-  // Pull a bracketed or quoted nickname: "Garcia, Edgar A (Adrian)".
+  // Pull a bracketed or quoted nickname: "Smith, Alexander J (Alex)".
   function pullPref(s){
     var m = s.match(/[(\[“"]\s*([^)\]”"]+?)\s*[)\]”"]/);
     if(!m) return { rest: s, pref: "" };
@@ -408,7 +413,7 @@
     var pref = p.pref || lastP.pref;
     var first = p.rest, last = lastP.rest;
     var words = first.split(/\s+/).filter(Boolean);
-    // drop trailing middle initials ("Edgar A", "Edgar A.")
+    // drop trailing middle initials ("Alexander J", "Alexander J.")
     while(words.length > 1 && /^[A-Za-zÀ-ÿ]\.?$/.test(words[words.length - 1])) words.pop();
     var shown;
     if(pref) shown = pref;
