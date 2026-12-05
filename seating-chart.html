@@ -2,192 +2,236 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seating Chart — 24 chairs, 3 pods</title>
+<meta name="color-scheme" content="light dark">
+<title>Seating Chart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
 
 <style>
   :root{
-    --bg:#101820;
-    --slate:#1D2833;
-    --slate-2:#27333F;
-    --paper:#FBFAF7;
-    --ink:#16202A;
-    --muted:#93A4B2;
-    --brass:#D4A24C;
-    --rosewood:#A85E45;
-    --line:rgba(255,255,255,.10);
-    --font-ui:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    --font-name:"Barlow Condensed","Arial Narrow",-apple-system,sans-serif;
-    --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#f1f4f7;
+    --card:#ffffff;
+    --ink:#17202b;
+    --muted:#566373;
+    --line:#d5dce4;
+    --line-strong:#aab6c2;
+    --accent:#1d57b3;
+    --accent-ink:#ffffff;
+    --accent-soft:#e3ecfa;
+    --field:#ffffff;
+    --btn:#eef2f6;
+    --btn-hover:#e2e8ef;
+    --floor:#fbfcfd;
+    --chair:#ffffff;
+    --chair-line:#b3becb;
+    --vacant:#f2f5f8;
+    --board:#2f3b48;
+    --board-ink:#ffffff;
+    --desk:#e7ecf2;
+    --desk-line:#8f9dab;
+    --door:#fdf3e3;
+    --door-line:#b07d2a;
+    --warn:#a33b2b;
+    --font-ui:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-head:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-name:"Atkinson Hyperlegible",-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#11161c;
+      --card:#19212a;
+      --ink:#e7ecf2;
+      --muted:#9ba8b7;
+      --line:#2d3845;
+      --line-strong:#4f5d6b;
+      --accent:#86b4ff;
+      --accent-ink:#0f1419;
+      --accent-soft:#1f2f48;
+      --field:#131a21;
+      --btn:#242d37;
+      --btn-hover:#2e3945;
+      --floor:#141b22;
+      --chair:#212a34;
+      --chair-line:#56636f;
+      --vacant:#18202a;
+      --board:#c9d3dd;
+      --board-ink:#0f1419;
+      --desk:#26313d;
+      --desk-line:#6d7c8b;
+      --door:#3a2f1c;
+      --door-line:#d6a85a;
+      --warn:#f08a78;
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg);
-    color:#E8EEF3;
-    font-family:var(--font-ui);
-    font-size:14px;
-    line-height:1.45;
+    background:var(--bg);color:var(--ink);
+    font-family:var(--font-ui);font-size:17px;line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1440px;margin:0 auto;padding:20px 18px 56px}
+  .wrap{max-width:1440px;margin:0 auto;padding:18px 18px 56px}
 
   /* ---------- header ---------- */
   header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
-    padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
-  a.home{display:inline-block;margin-bottom:8px;color:var(--brass);text-decoration:none;
-    font-family:var(--font-mono);font-size:12px;letter-spacing:.06em}
+    padding-bottom:14px;margin-bottom:16px}
+  a.home{display:inline-block;margin-bottom:6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
   a.home:hover{text-decoration:underline}
-  a.home:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-  .titleblock h1{
-    font-family:var(--font-name);font-weight:700;font-size:34px;letter-spacing:.02em;
-    margin:0;line-height:1;text-transform:uppercase;
+  a.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .titleblock h1{font-family:var(--font-head);font-weight:700;font-size:34px;margin:0;line-height:1.05}
+  .titleblock p{margin:6px 0 0;color:var(--muted);font-size:17px}
+  .idfields{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input.field,select,textarea,input[type=number]{
+    background:var(--field);border:1px solid var(--line-strong);color:var(--ink);
+    font-family:var(--font-ui);font-size:17px;padding:8px 10px;border-radius:6px;
   }
-  .titleblock p{margin:6px 0 0;color:var(--muted);font-size:13px}
-  .idfields{display:flex;gap:8px;flex-wrap:wrap}
-  input.field{
-    background:var(--slate);border:1px solid var(--line);color:#E8EEF3;
-    font-family:var(--font-ui);font-size:13px;padding:8px 10px;border-radius:6px;min-width:120px;
-  }
-  input.field:focus,textarea:focus,select:focus,button:focus-visible{
-    outline:2px solid var(--brass);outline-offset:1px;
-  }
+  input.field{min-width:140px}
+  input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,
+  [tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   /* ---------- controls ---------- */
-  .panel{background:var(--slate);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
-  .panel h2{
-    font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--brass);margin:0 0 10px
-  }
-  .cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.15fr);gap:16px;align-items:start}
-  textarea{
-    width:100%;min-height:118px;resize:vertical;background:#141D26;border:1px solid var(--line);
-    color:#E8EEF3;border-radius:6px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;
-  }
-  .hint{color:var(--muted);font-size:12px;margin:8px 0 0}
-  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(16,24,32,.05)}
+  .panel h2{font-family:var(--font-head);font-size:19px;font-weight:700;margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.15fr);gap:18px;align-items:start}
+  textarea{width:100%;min-height:118px;resize:vertical;line-height:1.5;font-size:15px}
+  .hint{color:var(--muted);font-size:15px;margin:8px 0 0}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
   button{
-    font-family:var(--font-ui);font-size:13px;font-weight:500;cursor:pointer;
-    background:var(--slate-2);color:#E8EEF3;border:1px solid var(--line);
-    padding:8px 12px;border-radius:6px;transition:background .12s ease,border-color .12s ease;
+    font-family:var(--font-ui);font-size:15px;font-weight:700;cursor:pointer;
+    background:var(--btn);color:var(--ink);border:1px solid var(--line);
+    padding:8px 13px;border-radius:8px;transition:background .12s ease,border-color .12s ease;
   }
-  button:hover{background:#32404E;border-color:rgba(212,162,76,.5)}
-  button.primary{background:var(--brass);color:#171008;border-color:var(--brass);font-weight:700}
-  button.primary:hover{background:#E0B160}
-  button:disabled{opacity:.4;cursor:default}
-  button:disabled:hover{background:var(--slate-2);border-color:var(--line)}
-  .toggles{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;
-    padding-top:12px;border-top:1px solid var(--line)}
-  label.ctl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
-  select{background:var(--slate-2);border:1px solid var(--line);color:#E8EEF3;
-    font-family:var(--font-ui);font-size:12.5px;padding:6px 8px;border-radius:6px}
-  input[type=range]{accent-color:var(--brass);width:104px}
-  .count{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
-  .count b{color:var(--brass);font-weight:600}
+  button:hover{background:var(--btn-hover);border-color:var(--line-strong)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.45;cursor:default}
+  button:disabled:hover{background:var(--btn);border-color:var(--line)}
+  .toggles{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:14px;
+    padding-top:14px;border-top:1px solid var(--line)}
+  label.ctl{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--muted)}
+  label.ctl select{font-size:15px;padding:6px 8px}
+  input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+  .count{font-size:15px;color:var(--muted);font-weight:400}
+  .count b{color:var(--accent)}
 
   /* ---------- roster bench ---------- */
-  .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin-top:4px}
-  .chip{
-    font-family:var(--font-name);font-size:17px;font-weight:600;letter-spacing:.01em;
-    background:#141D26;border:1px solid var(--line);border-radius:5px;padding:4px 9px;cursor:pointer;
-  }
-  .chip:hover{border-color:var(--brass)}
-  .chip.sel{background:var(--brass);color:#171008;border-color:var(--brass)}
-  .empty-note{color:var(--muted);font-size:12.5px;font-style:italic}
+  .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:4px}
+  .chip{font-family:var(--font-name);font-size:16px;font-weight:700;background:var(--field);
+    border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px}
+  .chip:hover{border-color:var(--accent)}
+  .chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .empty-note{color:var(--muted);font-size:15px;font-style:italic}
+
+  /* ---------- arrange toolbar ---------- */
+  .arrange h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .arrange .group-label{font-size:14px;color:var(--muted);font-weight:700;margin-right:2px}
+  .selbar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
+    gap:8px;align-items:center;min-height:44px}
+  .selbar .what{font-weight:700;margin-right:4px}
+  .selbar input.field{min-width:180px}
+  button.danger{color:var(--warn)}
 
   /* ---------- chart ---------- */
-  .chart{
-    background:var(--paper);color:var(--ink);border-radius:10px;padding:26px 30px 22px;
-    box-shadow:0 1px 0 rgba(255,255,255,.06);
-    aspect-ratio:11/8.5;max-width:1440px;margin:0 auto;
-    display:flex;flex-direction:column;
-  }
-  .chart .room-fit{flex:0 0 auto}
-  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
-  .chart-head .who{font-family:var(--font-name);text-transform:uppercase;font-weight:700;
-    font-size:32px;letter-spacing:.03em;line-height:1}
-  .chart-head .when{font-family:var(--font-mono);font-size:13px;color:#5C6B78;letter-spacing:.06em}
+  .chart{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;
+    padding:22px 26px 20px;max-width:1440px;margin:0 auto;box-shadow:0 1px 2px rgba(16,24,32,.05)}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+  .chart-head .who{font-family:var(--font-head);font-weight:700;font-size:30px;line-height:1.05}
+  .chart-head .when{font-size:15px;color:var(--muted)}
 
-  .room-fit{width:100%;margin:auto;overflow:hidden}
-  .room{display:flex;flex-direction:column;gap:10px;padding-top:8px;
-    width:1040px;transform-origin:top left}
-  .board{
-    position:relative;height:34px;display:flex;align-items:center;justify-content:center;
-  }
-  .board svg{position:absolute;inset:0;width:100%;height:100%}
-  .board span{
-    position:relative;font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;
-    text-transform:uppercase;color:#5C6B78;background:var(--paper);padding:0 12px;
-  }
-  .pods{display:flex;justify-content:center;align-items:center;gap:24px;
-    padding:26px 0 26px;flex-wrap:nowrap}
-  .pod{display:flex;flex-direction:column;gap:6px;transition:transform .2s ease}
-  .row{display:flex;gap:5px}
+  .room-fit{width:100%;overflow-x:auto;overflow-y:hidden;position:relative}
+  .room-fit::after{content:"";display:block;width:var(--room-w,100%);height:1px}
+  .room{position:absolute;left:0;top:0;transform-origin:top left;background:var(--floor);
+    border:2px solid var(--line-strong);border-radius:6px}
+  .room.arranging{background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:20px 20px}
+
+  .group,.shape{position:absolute;transform-origin:50% 50%}
+  .group{padding:4px;border-radius:8px;border:1.5px solid transparent}
+  .group .rows{display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;gap:5px;align-items:center}
+  .arranging .group,.arranging .shape{cursor:grab;touch-action:none}
+  .arranging .group:hover{border-color:var(--line-strong)}
+  .group.picked,.shape.picked{outline:3px solid var(--accent);outline-offset:3px}
+  .dragging{cursor:grabbing!important;opacity:.85}
+
   .seat{
-    width:74px;height:74px;border:1.5px solid #C9C2B4;border-radius:5px;
-    background:#fff;position:relative;display:flex;align-items:center;justify-content:center;
+    width:74px;height:74px;border:1.5px solid var(--chair-line);border-radius:6px;
+    background:var(--chair);position:relative;display:flex;align-items:center;justify-content:center;
     padding:6px 4px;cursor:pointer;user-select:none;transition:border-color .12s,box-shadow .12s;
   }
-  .seat:hover{border-color:var(--rosewood)}
-  .seat.sel{border-color:var(--rosewood);box-shadow:0 0 0 2px rgba(168,94,69,.28)}
-  .seat.dragover{border-color:var(--rosewood);background:#FBF2EE}
-  .seat.vacant{border-style:dashed;background:#F6F4EF}
+  .arranging .seat{cursor:inherit}
+  .room:not(.arranging) .seat:hover{border-color:var(--accent)}
+  .seat.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .seat.dragover{border-color:var(--accent);background:var(--accent-soft)}
+  .seat.vacant{border-style:dashed;background:var(--vacant)}
   /* One line, always — autosize() below shrinks the type (and squeezes it a
      little) until the name fits across the chair. Wrapping is the last
      resort for a name too long to fit even at the floor size, and even then
      it breaks between words only: a chart that reads "Christoph / er R." is
      worse than one that reads small. */
   .seat .nm{
-    font-family:var(--font-name);font-weight:600;line-height:1.05;text-align:center;
-    font-size:26px;letter-spacing:.005em;width:100%;
+    font-family:var(--font-name);font-weight:700;line-height:1.05;text-align:center;
+    font-size:26px;width:100%;
     white-space:nowrap;overflow-wrap:normal;hyphens:none;transform-origin:50% 50%;
   }
   .seat .nm.wrapped{white-space:normal}
 
-  .history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-  .histrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-  .histrow:last-child{border-bottom:0}
-  .histrow .when{font-family:var(--font-mono);font-size:12px;color:#E8EEF3;min-width:150px}
-  .histrow .what{font-size:12.5px;color:var(--muted);flex:1}
-  .histrow .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--brass);border:1px solid rgba(212,162,76,.45);border-radius:3px;padding:2px 6px}
-  .histrow button{padding:5px 10px;font-size:12.5px}
-  .addseat,.delseat{
-    font-family:var(--font-ui);cursor:pointer;line-height:1;padding:0;
-    border:1px dashed #B9B1A1;background:#F6F4EF;color:#7A7062;border-radius:4px;
-  }
-  .addseat{width:22px;height:74px;font-size:16px;align-self:center}
-  .addseat:hover{border-color:var(--rosewood);color:var(--rosewood);background:#FBF2EE}
-  .delseat{
-    position:absolute;top:-7px;right:-7px;width:20px;height:20px;font-size:14px;
-    border-style:solid;border-color:var(--rosewood);color:var(--rosewood);background:#fff;border-radius:50%;
-  }
-  .delseat:hover{background:var(--rosewood);color:#fff}
-  .overflow{margin-top:10px;font-family:var(--font-name);font-size:20px;color:var(--rosewood)}
-  .overflow b{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
-    color:#6D7A85;font-weight:600;display:block;margin-bottom:3px}
+  .shape{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px;
+    font-weight:700;font-size:15px;text-align:center;line-height:1.1;padding:2px 6px;user-select:none}
+  .shape span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+  .shape.board{background:var(--board);color:var(--board-ink);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+  .shape.desk{background:var(--desk);border:1.5px solid var(--desk-line)}
+  .shape.door{background:var(--door);border:1.5px solid var(--door-line);border-radius:2px}
+  .shape.picked{overflow:visible}
+  .handle{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--card);cursor:nwse-resize;touch-action:none}
+
+  .addseat,.delseat{font-family:var(--font-ui);cursor:pointer;line-height:1;padding:0;font-weight:700}
+  .addseat{width:24px;height:74px;font-size:18px;border:1px dashed var(--line-strong);
+    background:var(--vacant);color:var(--muted);border-radius:6px}
+  .addseat:hover{border-color:var(--accent);color:var(--accent)}
+  .delseat{position:absolute;top:-8px;right:-8px;width:22px;height:22px;font-size:15px;
+    border:1.5px solid var(--warn);color:var(--warn);background:var(--card);border-radius:50%;z-index:2}
+  .delseat:hover{background:var(--warn);color:var(--card)}
+
+  .overflow{margin-top:10px;font-family:var(--font-name);font-size:19px;color:var(--warn)}
+  .overflow b{font-size:14px;color:var(--muted);display:block;margin-bottom:3px}
+
+  /* ---------- layout picker ---------- */
+  .picker{padding:26px 10px 30px;text-align:center}
+  .picker h2{font-family:var(--font-head);font-size:24px;margin:0 0 6px}
+  .picker p{color:var(--muted);margin:0 0 16px}
+  .picker .howmany{display:inline-flex;gap:10px;align-items:center;font-weight:700;margin-bottom:18px}
+  .picker input[type=number]{width:90px;font-size:18px}
+  .layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-width:980px;margin:0 auto}
+  .layouts button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;
+    background:var(--field);border:1.5px solid var(--line);border-radius:12px;font-size:16px}
+  .layouts button:hover{border-color:var(--accent)}
+  .layouts svg{width:110px;height:70px}
+  .layouts small{font-weight:400;color:var(--muted);font-size:14px}
 
   @media (max-width:820px){
     .cols{grid-template-columns:1fr}
-    .pods{flex-wrap:wrap;gap:22px}
-    .chart{aspect-ratio:auto}
+    .chart{padding:14px}
+    .titleblock h1{font-size:28px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
   /* ---------- print ---------- */
   @page{size:letter landscape;margin:.3in}
   @media print{
-    html,body{height:100%}
+    :root{--card:#fff;--ink:#000;--muted:#333;--floor:#fff;--chair:#fff;--chair-line:#333;--vacant:#fff;
+      --board:#2f3b48;--board-ink:#fff;--desk:#eee;--desk-line:#555;--door:#fff;--door-line:#555;--line-strong:#555}
     body{background:#fff;color:#000}
-    .wrap{max-width:none;padding:0;height:100%}
+    .wrap{max-width:none;padding:0}
     header.top,.panel,.noprint{display:none!important}
-    .chart{background:#fff;border-radius:0;padding:0;box-shadow:none;
-      aspect-ratio:auto;max-width:none;height:100%;page-break-inside:avoid}
+    .chart{border:0;border-radius:0;padding:0;box-shadow:none;max-width:none;page-break-inside:avoid}
     .chart-head{border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:10px}
-    .seat{border-color:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .addseat,.delseat{display:none!important}
+    .room{background:#fff!important;background-image:none!important}
+    .seat,.shape{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .addseat,.delseat,.handle{display:none!important}
+    .group.picked,.shape.picked{outline:0}
   }
 </style>
 
@@ -197,13 +241,13 @@
     <div class="titleblock">
       <a class="home" href="index.html">&larr; Home</a>
       <h1>Seating Chart</h1>
-      <p>24 chairs &middot; pods A, B, C left to right &middot; two rows of four each, B set forward</p>
+      <p>Set up your room once. Seat each period's roster in it.</p>
     </div>
     <div class="idfields noprint">
-      <input class="field" id="fClass" placeholder="Class name" value="Guitar">
-      <select class="field" id="periodSel" style="min-width:130px"></select>
+      <input class="field" id="fClass" placeholder="Class name" aria-label="Class name">
+      <select class="field" id="periodSel" aria-label="Period" style="min-width:130px"></select>
       <button id="bAddPeriod">+ Period</button>
-      <span class="count" id="saveState" style="align-self:center"></span>
+      <span class="count" id="saveState"></span>
     </div>
   </header>
 
@@ -211,8 +255,8 @@
     <div class="cols">
       <div>
         <h2>Roster</h2>
-        <textarea id="roster" spellcheck="false" placeholder="Paste from Infinite Campus — one student per line.&#10;&#10;Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam"></textarea>
-        <p class="hint">Handles <b>Last, First</b> or <b>First Last</b>, tab or comma columns, and numbered lists. A name in brackets is the one that gets seated &mdash; <b>Rodriguez, Jonathan (Jon)</b> sits as <b>Jon R.</b></p>
+        <textarea id="roster" spellcheck="false" aria-label="Roster" placeholder="Paste your roster here, one student per line.&#10;&#10;Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam"></textarea>
+        <p class="hint">Handles <b>Last, First</b> or <b>First Last</b>, tab or comma columns, and numbered lists. A name in brackets is the one that gets seated: <b>Rodriguez, Jonathan (Jon)</b> sits as <b>Jon R.</b></p>
         <div class="btnrow">
           <button class="primary" id="bFill">Fill seats</button>
           <button id="bUpload">Upload roster</button>
@@ -245,78 +289,98 @@
       </label>
       <label class="ctl">View
         <select id="view">
-          <option value="bottom">Board at bottom — what you see</option>
-          <option value="top">Board at top — room map</option>
+          <option value="bottom">Board at bottom (what you see)</option>
+          <option value="top">Board at top (room map)</option>
         </select>
       </label>
-      <label class="ctl">U angle
-        <input type="range" id="angle" min="0" max="22" value="8" step="1">
-        <span class="count" id="angleVal">8&deg;</span>
-      </label>
-      <label class="ctl">Pod B forward
-        <input type="range" id="depth" min="0" max="60" value="22" step="2">
-        <span class="count" id="depthVal">22</span>
-      </label>
-      <button id="bEdit">Add or remove chairs</button>
+      <button id="bArrange">Arrange the room</button>
       <span style="flex:1"></span>
       <button id="bPrint">Print</button>
       <button id="bHistory">Previous versions</button>
     </div>
 
     <div class="history" id="historyPanel" hidden>
-      <h2>Previous versions &mdash; <span id="histWho"></span></h2>
+      <h2 style="margin-top:14px">Previous versions: <span id="histWho"></span></h2>
       <div id="histList"></div>
       <div class="btnrow">
-        <button id="bExport">Save all versions to a file</button>
+        <button id="bExport">Save all to a file</button>
         <button id="bImport">Open a saved file</button>
         <input type="file" id="fileIn" accept=".json" hidden>
-        <span class="count" id="fileMsg" style="align-self:center"></span>
+        <span class="count" id="fileMsg"></span>
       </div>
     </div>
   </section>
 
+  <section class="panel arrange noprint" id="arrangePanel" hidden>
+    <h2>Arrange the room <span class="count">Drag anything to move it. Every period uses this same room.</span></h2>
+    <div class="btnrow" id="addRow">
+      <span class="group-label">Add seats:</span>
+      <button data-add="chair">Chair</button>
+      <button data-add="pair">Pair</button>
+      <button data-add="t4">Table of 4</button>
+      <button data-add="t6">Table of 6</button>
+      <button data-add="row5">Row of 5</button>
+      <span class="group-label" style="margin-left:10px">Add to the room:</span>
+      <button data-add="desk">Teacher desk</button>
+      <button data-add="door">Door</button>
+      <button data-add="board">Board</button>
+      <span style="flex:1"></span>
+      <button id="bStartOver">Start over with a layout</button>
+      <button class="primary" id="bDoneArrange">Done</button>
+    </div>
+    <div class="selbar" id="selBar"></div>
+  </section>
+
   <section class="chart" id="chart">
     <div class="chart-head">
-      <div class="who" id="chartWho">Guitar &mdash; Period 1</div>
+      <div class="who" id="chartWho">Seating chart</div>
       <div class="when" id="chartWhen"></div>
     </div>
+    <div class="picker noprint" id="picker" hidden></div>
     <div class="room-fit" id="roomFit"><div class="room" id="room"></div></div>
     <div class="overflow" id="overflow"></div>
   </section>
+
 </div>
 
 <script>
 (function(){
   "use strict";
 
-  var DEF_PODS = 3, DEF_ROWS = 2, DEF_COLS = 4;
-  var nextId = 1, edit = false;
+  /* ---------- the room ----------
+     One room, shared by every period; each period only keeps who sits where.
+     Coordinates are room units on a fixed W x H floor, drawn with the board
+     at the TOP (the "room map" view); "what you see" turns the whole room
+     half a turn when it draws, so nothing stored depends on the view.
 
-  function newPods(){
-    var pods = [];
-    for(var p = 0; p < DEF_PODS; p++){
-      var rows = [];
-      for(var r = 0; r < DEF_ROWS; r++){
-        var cells = [];
-        for(var c = 0; c < DEF_COLS; c++) cells.push(nextId++);
-        rows.push(cells);
-      }
-      pods.push(rows);
-    }
-    return pods;
-  }
+     room.items is a list of:
+       seats: {id, kind:"seats", x, y, rot, rows:[[chairId, ...], ...]}
+              x, y = centre; rows[0] is the row nearest the board and each
+              row reads left to right on the room map. A single chair is
+              rows [[id]], a table of 4 is [[a,b],[c,d]].
+       shape: {id, kind:"board"|"desk"|"door", x, y, w, h, rot, label}
+     Chair ids are never reused (room.nextId only grows), so a chair that is
+     removed and later brought back by Undo or an old version keeps its
+     students in every period. */
+  var W = 1100, H = 720, CH = 74, GAPX = 5, GAPY = 6, PAD = 4;
+  var SHAPES = {
+    board: { w: 460, h: 28, label: "Board" },
+    desk:  { w: 150, h: 70, label: "Teacher desk" },
+    door:  { w: 84,  h: 28, label: "Door" }
+  };
+  var KIND_NAME = { board: "Board", desk: "Teacher desk", door: "Door" };
+
+  function emptyRoom(){ return { nextId: 1, items: [] }; }
+  var room = emptyRoom();
+  var arrange = false, picking = false, picked = null;   // picked = item id
 
   var state = {
-    students: [],        // [{first,last,full}]
-    pods: null,          // [pod][row] -> array of chair ids
-    assign: {},          // chair id -> student index
+    students: [],        // [{first,last,full,given}]
+    assign: {},          // chair id -> student index (this period)
     nameStyle: "firstInitial",
     view: "bottom",
-    angle: 8,
-    depth: 22,
     sameSize: true       // one type size across the whole chart
   };
-  state.pods = newPods();
   var selSeat = null, selBench = null;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -327,11 +391,7 @@
   /* A name in parentheses is the name the student actually goes by, and it
      wins: "Rodriguez, Jonathan (Jon)" seats as Jon R. The roster's version is
      kept on the side and shown when you hover the chair, so the chart still
-     matches the gradebook when you need it to.
-
-     Note this was silently broken before, not merely unhandled — nameish()
-     rejects the brackets, so that line used to fall all the way through and
-     seat the student as "Rodriguez". */
+     matches the gradebook when you need it to. */
   var PAREN = /\s*\(([^)]*)\)\s*/;
   /* Not every parenthetical is a name. Roster exports carry program codes in
      the same brackets, and a student seated as "IEP W." on a chart projected
@@ -407,117 +467,228 @@
     }
     return s.last ? s.first + " " + s.last.charAt(0) + "." : s.first;
   }
-  // The long form, for hover and screen readers — the chart itself is
+  // The long form, for hover and screen readers: the chart itself is
   // abbreviated, and a student who goes by a different name than the roster
   // lists still has to be findable in the gradebook.
   function whoLong(i){
     var s = state.students[i];
     if(!s) return "";
-    return s.given ? s.full + " — " + s.given + " on the roster" : s.full;
+    return s.given ? s.full + " (" + s.given + " on the roster)" : s.full;
   }
 
-  /* ---------- chairs ---------- */
-  // canonical: board at TOP, pod 0 = page left, row 0 = front, col 0 = left
-  function allIds(){
+  /* ---------- room helpers ---------- */
+  function chairIdsOf(rm){
     var out = [];
-    state.pods.forEach(function(rows){ rows.forEach(function(c){ out = out.concat(c); }); });
+    (rm.items || []).forEach(function(it){
+      if(it.kind === "seats") it.rows.forEach(function(r){ out = out.concat(r); });
+    });
     return out;
   }
+  function allIds(){ return chairIdsOf(room); }
   function seatCount(){ return allIds().length; }
-  // reading order as the teacher sees it: pods left to right, front row first
+  function chairSet(){
+    var s = {};
+    allIds().forEach(function(id){ s[id] = true; });
+    return s;
+  }
+  function itemById(id){
+    for(var i = 0; i < room.items.length; i++) if(room.items[i].id === id) return room.items[i];
+    return null;
+  }
+  function groupSize(it){
+    var cols = 0;
+    it.rows.forEach(function(r){ if(r.length > cols) cols = r.length; });
+    return [cols * CH + Math.max(0, cols - 1) * GAPX + PAD * 2,
+            it.rows.length * CH + Math.max(0, it.rows.length - 1) * GAPY + PAD * 2];
+  }
+  /* Fill order: front of the room first. Groups are taken in bands from the
+     board back, and across each band from the teacher's left (the right of
+     the room map, since the teacher faces the class); inside a group, front
+     row first, the same way across. Table-mates stay next to each other in
+     the roster order. */
   function orderIds(){
+    var groups = room.items.filter(function(it){ return it.kind === "seats"; });
+    groups.sort(function(a, b){
+      var ba = Math.round(a.y / 90), bb = Math.round(b.y / 90);
+      return ba !== bb ? ba - bb : b.x - a.x;
+    });
     var out = [];
-    for(var p = state.pods.length - 1; p >= 0; p--)
-      for(var r = 0; r < state.pods[p].length; r++)
-        out = out.concat(state.pods[p][r].slice().reverse());
+    groups.forEach(function(g){
+      g.rows.forEach(function(r){ out = out.concat(r.slice().reverse()); });
+    });
     return out;
   }
   function studentAt(id){
     return state.assign.hasOwnProperty(id) ? state.assign[id] : null;
+  }
+  // An assignment whose chair is gone from the room is kept, not deleted, so
+  // Undo can bring the chair back with its student. It just doesn't count.
+  function liveAssign(){
+    var have = chairSet(), out = {};
+    Object.keys(state.assign).forEach(function(k){ if(have[k]) out[k] = state.assign[k]; });
+    return out;
   }
   function seatOf(studentIdx){
     var ids = allIds();
     for(var i = 0; i < ids.length; i++) if(state.assign[ids[i]] === studentIdx) return ids[i];
     return null;
   }
-  function addSeat(pi, ri, where){
-    mark("adding a chair");
-    var flip = state.view === "bottom";
-    var arr = state.pods[pi][ri];
-    if((where === "start") === flip) arr.push(nextId++); else arr.unshift(nextId++);
-    render();
-  }
-  function removeSeat(id){
-    mark("removing a chair");
-    state.pods.forEach(function(rows){
-      rows.forEach(function(cells){
-        var i = cells.indexOf(id);
-        if(i > -1) cells.splice(i, 1);
-      });
+  function newId(){ return room.nextId++; }
+  function newItemId(){ return "i" + room.nextId++; }
+
+  function seatsItem(x, y, shape, rot){
+    var rows = shape.map(function(n){
+      var r = []; for(var c = 0; c < n; c++) r.push(newId()); return r;
     });
-    delete state.assign[id];
-    if(selSeat === id) selSeat = null;
-    render();
+    return { id: newItemId(), kind: "seats", x: x, y: y, rot: rot || 0, rows: rows };
+  }
+  function shapeItem(kind, x, y, rot, w, h){
+    var d = SHAPES[kind];
+    return { id: newItemId(), kind: kind, x: x, y: y, rot: rot || 0,
+             w: w || d.w, h: h || d.h, label: d.label };
   }
 
-  function layout(){
-    var flip = state.view === "bottom";
+  /* ---------- ready-made layouts ----------
+     Each builds a fresh room for n chairs, with the board at the front, a
+     teacher desk and a door. Everything can be dragged after. */
+  function furniture(){
+    return [ shapeItem("board", W / 2, 26), shapeItem("desk", 120, 92), shapeItem("door", W - 16, H - 110, 90) ];
+  }
+  // n chairs into groups of `size`, the last group holding the remainder
+  function split(n, size){
     var out = [];
-    for(var i = 0; i < state.pods.length; i++){
-      var pi = flip ? (state.pods.length - 1 - i) : i;
-      var rows = [];
-      for(var r = 0; r < state.pods[pi].length; r++){
-        var ri = flip ? (state.pods[pi].length - 1 - r) : r;
-        var cells = state.pods[pi][ri].slice();
-        if(flip) cells.reverse();
-        rows.push({ ri: ri, cells: cells });
-      }
-      var base = (pi - 1) * -1;                 // left pod +1, center 0, right -1
-      out.push({ pi: pi, rows: rows, deg: base * state.angle,
-                 ty: (pi === 1 ? state.depth : 0) * (flip ? 1 : -1) });
-    }
+    while(n > 0){ out.push(Math.min(size, n)); n -= size; }
     return out;
+  }
+  // lay groups of w x h out in a centred grid in the seating area
+  function grid(items, perRow, w, h, top){
+    var bottom = H - 30, rows = Math.ceil(items.length / perRow);
+    var gx = Math.min(70, (W - 60 - perRow * w) / Math.max(1, perRow - 1));
+    var gy = Math.max(10, Math.min(60, (bottom - top - rows * h) / Math.max(1, rows - 1)));
+    var totalH = rows * h + (rows - 1) * gy;
+    var y0 = top + Math.max(0, (bottom - top - totalH) / 2) + h / 2;
+    items.forEach(function(it, i){
+      var r = Math.floor(i / perRow), inRow = Math.min(perRow, items.length - r * perRow);
+      var c = i - r * perRow;
+      var rowW = inRow * w + (inRow - 1) * gx;
+      it.x = Math.round(W / 2 - rowW / 2 + w / 2 + c * (w + gx));
+      it.y = Math.round(y0 + r * (h + gy));
+    });
+  }
+  var LAYOUTS = {
+    rows: function(n){
+      // Rows of single desks with an aisle down the middle once a row is wide.
+      var rowsN = Math.max(1, Math.ceil(n / 10));
+      while(rowsN < 6 && Math.ceil(n / rowsN) > (n > 40 ? 10 : 8)) rowsN++;
+      var per = Math.ceil(n / rowsN), items = [], left = n;
+      for(var r = 0; r < rowsN && left > 0; r++){
+        var k = Math.min(per, left); left -= k;
+        if(per >= 6){
+          var a = Math.ceil(k / 2), b = k - a;
+          items.push(seatsItem(0, 0, [a]));
+          if(b) items.push(seatsItem(0, 0, [b]));
+          else items.push(null);
+        } else items.push(seatsItem(0, 0, [k]));
+      }
+      if(per >= 6){
+        var pitch = Math.min(CH + 34, (H - 190) / rowsN);
+        items.forEach(function(it, i){
+          if(!it) return;
+          var r = Math.floor(i / 2), side = i % 2;
+          var gw = groupSize(it)[0];
+          // keep each half against the aisle so short rows don't drift
+          it.x = Math.round(side ? W / 2 + 35 + gw / 2 : W / 2 - 35 - gw / 2);
+          it.y = Math.round(180 + pitch * r + CH / 2);
+        });
+        return items.filter(Boolean);
+      }
+      grid(items, 1, per * CH + (per - 1) * GAPX, CH + PAD * 2, 150);
+      return items;
+    },
+    t4: function(n){ return tables(n, 4, 2); },
+    t6: function(n){ return tables(n, 6, 3); },
+    pairs: function(n){
+      var items = split(n, 2).map(function(k){ return seatsItem(0, 0, [k]); });
+      var per = Math.min(5, Math.max(2, Math.ceil(Math.sqrt(items.length * 1.6))));
+      grid(items, per, 2 * CH + GAPX + PAD * 2, CH + PAD * 2, 150);
+      return items;
+    },
+    u: function(n){
+      // A U open toward the board; chairs past what the U holds go in rows
+      // inside it.
+      var items = [];
+      var arms = Math.min(5, Math.floor(n / 3));
+      var bottom = Math.min(10, n - 2 * arms);
+      var rest = n - 2 * arms - bottom;
+      var by = H - 30 - CH / 2 - PAD;
+      var bw = Math.max(bottom * CH + (bottom - 1) * GAPX, 480);
+      if(bottom) items.push(seatsItem(W / 2, by, [bottom]));
+      if(arms){
+        var col = []; for(var a = 0; a < arms; a++) col.push(1);
+        var armH = arms * CH + (arms - 1) * GAPY;
+        var ay = by - CH / 2 - 20 - armH / 2, ax = bw / 2 + CH / 2 + 20;
+        items.push(seatsItem(Math.round(W / 2 - ax), Math.round(ay), col));
+        items.push(seatsItem(Math.round(W / 2 + ax), Math.round(ay), col));
+      }
+      if(rest > 0){
+        var rowsN = Math.ceil(rest / 10), per = Math.ceil(rest / rowsN);
+        var top = 175, room_ = by - CH / 2 - 20 - top;
+        var pitch = Math.min(100, room_ / rowsN), y0 = top + (room_ - pitch * rowsN) / 2 + pitch / 2;
+        for(var r = 0; r < rowsN && rest > 0; r++){
+          var k = Math.min(per, rest); rest -= k;
+          items.push(seatsItem(W / 2, Math.round(y0 + r * pitch), [k]));
+        }
+      }
+      return items;
+    },
+    blank: function(){ return []; }
+  };
+  function tables(n, size, cols){
+    var items = split(n, size).map(function(k){
+      var shape = []; while(k > 0){ shape.push(Math.min(cols, k)); k -= cols; }
+      return seatsItem(0, 0, shape);
+    });
+    var w = cols * CH + (cols - 1) * GAPX + PAD * 2, h = 2 * CH + GAPY + PAD * 2;
+    var per = Math.max(1, Math.min(Math.floor((W - 60) / (w + 40)), Math.ceil(Math.sqrt(items.length * 1.7))));
+    // more tables than fit in the rows the room has: put more in each row
+    var maxRows = Math.max(1, Math.floor((H - 30 - 150 + 16) / (h + 16)));
+    per = Math.min(Math.floor((W - 40) / (w + 10)), Math.max(per, Math.ceil(items.length / maxRows)));
+    grid(items, per, w, h, 150);
+    return items;
+  }
+  function buildLayout(kind, n){
+    var floor = room.nextId;                 // never reuse a chair id
+    room = emptyRoom();
+    room.nextId = floor;
+    room.items = furniture().concat(LAYOUTS[kind](n));
   }
 
   /* ---------- render ---------- */
+  var flip = function(){ return state.view === "bottom"; };
+  function px(it){ return flip() ? W - it.x : it.x; }
+  function py(it){ return flip() ? H - it.y : it.y; }
+
   function render(){
-    var room = $("room");
-    room.innerHTML = "";
+    var rm = $("room");
+    rm.innerHTML = "";
+    rm.style.width = W + "px"; rm.style.height = H + "px";
+    rm.classList.toggle("arranging", arrange);
+    var hasItems = room.items.length > 0;
+    $("picker").hidden = !(picking || !hasItems);
+    $("roomFit").hidden = !$("picker").hidden;
+    if(!$("picker").hidden) renderPicker();
+    if(picked && !itemById(picked)) picked = null;
 
-    var board = document.createElement("div");
-    board.className = "board";
-    board.innerHTML = '<svg viewBox="0 0 800 34" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M8,' + (state.view === "bottom" ? "8 Q400,30 792,8" : "26 Q400,4 792,26") +
-      '" fill="none" stroke="#C9C2B4" stroke-width="1.5"/></svg>' +
-      '<span>Front of room &middot; board</span>';
-
-    var pods = document.createElement("div");
-    pods.className = "pods";
-
-    layout().forEach(function(p){
-      var pod = document.createElement("div");
-      pod.className = "pod";
-      pod.style.transform = "translateY(" + p.ty + "px) rotate(" + p.deg + "deg)";
-
-      var body = document.createElement("div");
-      p.rows.forEach(function(rw){
-        var row = document.createElement("div");
-        row.className = "row";
-        if(edit) row.appendChild(addBtn(p.pi, rw.ri, "start"));
-        rw.cells.forEach(function(id){ row.appendChild(seatEl(id)); });
-        if(edit) row.appendChild(addBtn(p.pi, rw.ri, "end"));
-        body.appendChild(row);
-      });
-
-      pod.appendChild(body);
-      pods.appendChild(pod);
+    room.items.forEach(function(it){
+      rm.appendChild(it.kind === "seats" ? groupEl(it) : shapeEl(it));
     });
 
-    if(state.view === "bottom"){ room.appendChild(pods); room.appendChild(board); }
-    else { room.appendChild(board); room.appendChild(pods); }
-
     renderBench();
-    $("chartWho").textContent = ($("fClass").value || "Class") + " — " + current;
+    renderSelBar();
+    $("arrangePanel").hidden = !arrange;
+    $("bArrange").classList.toggle("primary", arrange);
+    $("bArrange").textContent = arrange ? "Done arranging" : "Arrange the room";
+    $("chartWho").textContent = ($("fClass").value || "Seating chart") + " — " + current;
     $("chartWhen").textContent = new Date().toLocaleDateString(undefined,
       { weekday:"short", month:"short", day:"numeric", year:"numeric" });
     autosize();
@@ -526,23 +697,90 @@
     persist();
   }
 
-  function addBtn(pi, ri, where){
+  function place3(el, it){
+    el.style.left = px(it) + "px";
+    el.style.top = py(it) + "px";
+    el.style.transform = "translate(-50%,-50%) rotate(" + (it.rot || 0) + "deg)";
+  }
+
+  function groupEl(it){
+    var g = document.createElement("div");
+    g.className = "group" + (picked === it.id ? " picked" : "");
+    g.dataset.id = it.id;
+    place3(g, it);
+    var body = document.createElement("div");
+    body.className = "rows";
+    var showEdit = arrange && picked === it.id;
+    // Drawing half a turn round = rows and chairs in reverse order, with the
+    // same tilt. That keeps every name upright in both views.
+    var ris = it.rows.map(function(_, i){ return i; });
+    if(flip()) ris.reverse();
+    ris.forEach(function(ri){
+      var row = document.createElement("div");
+      row.className = "row";
+      var cells = it.rows[ri].slice();
+      if(flip()) cells.reverse();
+      if(showEdit) row.appendChild(addBtn(it, ri, "start"));
+      cells.forEach(function(id){ row.appendChild(seatEl(id, showEdit)); });
+      if(showEdit) row.appendChild(addBtn(it, ri, "end"));
+      body.appendChild(row);
+    });
+    g.appendChild(body);
+    if(arrange) dragify(g, it);
+    return g;
+  }
+
+  function shapeEl(it){
+    var s = document.createElement("div");
+    s.className = "shape " + it.kind + (picked === it.id ? " picked" : "");
+    s.dataset.id = it.id;
+    s.style.width = it.w + "px";
+    s.style.height = it.h + "px";
+    place3(s, it);
+    var t = document.createElement("span");
+    t.textContent = it.label;
+    s.appendChild(t);
+    s.setAttribute("title", it.label);
+    if(arrange){
+      dragify(s, it);
+      if(picked === it.id){
+        var h = document.createElement("div");
+        h.className = "handle";
+        h.title = "Drag to resize";
+        resizify(h, s, it);
+        s.appendChild(h);
+      }
+    }
+    return s;
+  }
+
+  function addBtn(it, ri, where){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "addseat";
     b.textContent = "+";
     b.title = "Add a chair to this row";
     b.setAttribute("aria-label","Add a chair to this row");
-    b.addEventListener("click", function(e){ e.stopPropagation(); addSeat(pi, ri, where); });
+    b.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      mark("adding a chair");
+      var arr = it.rows[ri];
+      if((where === "start") === flip()) arr.push(newId()); else arr.unshift(newId());
+      clampItem(it, true);
+      render();
+    });
     return b;
   }
 
-  function seatEl(id){
+  function seatEl(id, showDel){
     var d = document.createElement("div");
     var sIdx = studentAt(id);
     d.className = "seat" + (sIdx === null ? " vacant" : "") + (selSeat === id ? " sel" : "");
-    d.setAttribute("tabindex","0");
-    d.setAttribute("role","button");
+    if(!arrange){
+      d.setAttribute("tabindex","0");
+      d.setAttribute("role","button");
+    }
 
     if(sIdx !== null){
       var nm = document.createElement("div");
@@ -551,25 +789,29 @@
       d.appendChild(nm);
       d.setAttribute("aria-label", whoLong(sIdx));
       d.setAttribute("title", whoLong(sIdx));
-      d.setAttribute("draggable","true");
-      d.addEventListener("dragstart", function(e){
-        selSeat = id; e.dataTransfer.setData("text/plain", String(id));
-      });
     } else {
       d.setAttribute("aria-label","Empty chair");
     }
 
-    if(edit){
+    if(showDel){
       var x = document.createElement("button");
       x.type = "button";
       x.className = "delseat";
       x.innerHTML = "&times;";
       x.title = "Remove this chair";
       x.setAttribute("aria-label","Remove this chair");
+      x.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
       x.addEventListener("click", function(e){ e.stopPropagation(); removeSeat(id); });
       d.appendChild(x);
     }
+    if(arrange) return d;
 
+    if(sIdx !== null){
+      d.setAttribute("draggable","true");
+      d.addEventListener("dragstart", function(e){
+        selSeat = id; e.dataTransfer.setData("text/plain", String(id));
+      });
+    }
     d.addEventListener("dragover", function(e){ e.preventDefault(); d.classList.add("dragover"); });
     d.addEventListener("dragleave", function(){ d.classList.remove("dragover"); });
     d.addEventListener("drop", function(e){
@@ -591,7 +833,342 @@
     return d;
   }
 
+  function removeSeat(id){
+    mark("removing a chair");
+    room.items.forEach(function(it){
+      if(it.kind !== "seats") return;
+      it.rows.forEach(function(cells){
+        var i = cells.indexOf(id);
+        if(i > -1) cells.splice(i, 1);
+      });
+      it.rows = it.rows.filter(function(r){ return r.length; });
+    });
+    room.items = room.items.filter(function(it){ return it.kind !== "seats" || it.rows.length; });
+    if(selSeat === id) selSeat = null;
+    render();
+  }
+
+  /* ---------- dragging things around the room ---------- */
+  var scale = 1, justDragged = false, pointerBusy = false;
+  function toRoom(dx, dy){
+    var k = scale || 1, s = flip() ? -1 : 1;
+    return [s * dx / k, s * dy / k];
+  }
+  // keep the whole piece, turned or not, inside the room's walls
+  function clampItem(it, exact){
+    var sz = it.kind === "seats" ? groupSize(it) : [it.w, it.h];
+    var a = (it.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    var ex = Math.min(W / 2, (c * sz[0] + s * sz[1]) / 2), ey = Math.min(H / 2, (s * sz[0] + c * sz[1]) / 2);
+    var x = exact ? it.x : Math.round(it.x / 5) * 5, y = exact ? it.y : Math.round(it.y / 5) * 5;
+    it.x = Math.round(Math.max(ex, Math.min(W - ex, x)));
+    it.y = Math.round(Math.max(ey, Math.min(H - ey, y)));
+  }
+  function dragify(el, it){
+    el.setAttribute("tabindex","0");
+    el.setAttribute("role","button");
+    el.setAttribute("aria-label", describeItem(it) + ". Drag or use the arrow keys to move it.");
+    el.addEventListener("focus", function(){
+      if(pointerBusy || picked === it.id) return;
+      picked = it.id;
+      renderSoon(it.id);
+    });
+    el.addEventListener("pointerdown", function(e){
+      if(e.button !== 0) return;
+      pointerBusy = true;
+      var sx = e.clientX, sy = e.clientY, x0 = it.x, y0 = it.y, moved = false;
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      function mv(ev){
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if(!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+        if(!moved){ moved = true; mark("moving that"); el.classList.add("dragging"); }
+        var d = toRoom(dx, dy);
+        it.x = x0 + d[0]; it.y = y0 + d[1];
+        clampItem(it);
+        place3(el, it);
+      }
+      function up(){
+        el.removeEventListener("pointermove", mv);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        pointerBusy = false;
+        picked = it.id;
+        justDragged = moved;
+        render();
+        var again = document.querySelector('[data-id="' + it.id + '"]');
+        if(again) again.focus({ preventScroll: true });
+      }
+      el.addEventListener("pointermove", mv);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  }
+  function resizify(h, el, it){
+    h.addEventListener("pointerdown", function(e){
+      e.stopPropagation(); e.preventDefault();
+      var sx = e.clientX, sy = e.clientY, w0 = it.w, h0 = it.h, x0 = it.x, y0 = it.y, moved = false;
+      try{ h.setPointerCapture(e.pointerId); }catch(err){}
+      var a = (it.rot || 0) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+      function mv(ev){
+        var dx = (ev.clientX - sx) / scale, dy = (ev.clientY - sy) / scale;
+        if(!moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+        if(!moved){ moved = true; mark("resizing that"); }
+        // the drag measured along the shape's own sides, on screen
+        var lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;
+        var nw = Math.max(24, Math.min(W, Math.round((w0 + lx) / 2) * 2));
+        var nh = Math.max(18, Math.min(H, Math.round((h0 + ly) / 2) * 2));
+        // keep the opposite corner still: the centre moves half the growth
+        var gx = (nw - w0) / 2, gy = (nh - h0) / 2;
+        var cx = gx * cos - gy * sin, cy = gx * sin + gy * cos;
+        if(flip()){ cx = -cx; cy = -cy; }
+        it.w = nw; it.h = nh; it.x = x0 + cx; it.y = y0 + cy;
+        el.style.width = nw + "px"; el.style.height = nh + "px";
+        place3(el, it);
+      }
+      function up(){
+        h.removeEventListener("pointermove", mv);
+        h.removeEventListener("pointerup", up);
+        h.removeEventListener("pointercancel", up);
+        clampItem(it, true);
+        render();
+      }
+      h.addEventListener("pointermove", mv);
+      h.addEventListener("pointerup", up);
+      h.addEventListener("pointercancel", up);
+    });
+  }
+  var soonT = null;
+  function renderSoon(focusId){
+    clearTimeout(soonT);
+    soonT = setTimeout(function(){
+      render();
+      var again = focusId && document.querySelector('[data-id="' + focusId + '"]');
+      if(again) again.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  function describeItem(it){
+    if(it.kind !== "seats") return it.label || KIND_NAME[it.kind];
+    var n = 0; it.rows.forEach(function(r){ n += r.length; });
+    if(n === 1) return "A chair";
+    if(it.rows.length === 1 || it.rows.every(function(r){ return r.length === 1; }))
+      return "A row of " + n + " chairs";
+    return "A table with " + n + " chairs";
+  }
+
+  /* ---------- the arrange toolbar ---------- */
+  function freeSpot(it){
+    // drop a new piece in the middle, nudged until it isn't on top of another
+    var x = W / 2, y = H / 2, tries = 0;
+    var busy = function(){
+      return room.items.some(function(o){ return Math.abs(o.x - x) < 40 && Math.abs(o.y - y) < 40; });
+    };
+    while(busy() && tries++ < 30){ x += 30; y += 20; if(x > W - 80){ x = 120; } if(y > H - 60){ y = 120; } }
+    it.x = x; it.y = y;
+  }
+  var ADD = {
+    chair: function(){ return seatsItem(0, 0, [1]); },
+    pair:  function(){ return seatsItem(0, 0, [2]); },
+    t4:    function(){ return seatsItem(0, 0, [2, 2]); },
+    t6:    function(){ return seatsItem(0, 0, [3, 3]); },
+    row5:  function(){ return seatsItem(0, 0, [5]); },
+    desk:  function(){ return shapeItem("desk", 0, 0); },
+    door:  function(){ return shapeItem("door", 0, 0); },
+    board: function(){ return shapeItem("board", 0, 0); }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-add]"), function(b){
+    b.addEventListener("click", function(){
+      mark("adding " + b.textContent.toLowerCase());
+      var it = ADD[b.getAttribute("data-add")]();
+      freeSpot(it);
+      clampItem(it, true);
+      room.items.push(it);
+      picked = it.id;
+      render();
+    });
+  });
+
+  function turn(it, deg){
+    mark("turning that");
+    it.rot = (((it.rot || 0) + deg) % 360 + 360) % 360;
+    if(it.rot > 180) it.rot -= 360;
+    clampItem(it, true);
+    render();
+  }
+  function renderSelBar(){
+    var bar = $("selBar");
+    bar.innerHTML = "";
+    if(!arrange) return;
+    var it = picked ? itemById(picked) : null;
+    if(!it){
+      bar.innerHTML = '<span class="hint" style="margin:0">Click a table, chair or shape to turn it, rename it or remove it. ' +
+        'Arrow keys move the one you picked.</span>';
+      return;
+    }
+    var what = document.createElement("span");
+    what.className = "what";
+    what.textContent = describeItem(it) + ":";
+    bar.appendChild(what);
+    var btn = function(text, fn, cls){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = text;
+      if(cls) b.className = cls;
+      b.addEventListener("click", fn);
+      bar.appendChild(b);
+      return b;
+    };
+    if(it.kind !== "seats"){
+      var lab = document.createElement("label");
+      lab.className = "ctl";
+      lab.textContent = "Name ";
+      var inp = document.createElement("input");
+      inp.className = "field"; inp.value = it.label; inp.maxLength = 40;
+      var marked = false;
+      inp.addEventListener("input", function(){
+        if(!marked){ mark("renaming that"); marked = true; }
+        it.label = inp.value;
+        var el = document.querySelector('[data-id="' + it.id + '"] span');
+        if(el) el.textContent = inp.value;
+        persist();
+      });
+      inp.addEventListener("change", function(){ render(); });
+      lab.appendChild(inp);
+      bar.appendChild(lab);
+    }
+    btn("↺ Turn left", function(){ turn(it, -15); }).title = "Turn 15 degrees";
+    btn("Turn right ↻", function(){ turn(it, 15); }).title = "Turn 15 degrees";
+    if(it.rot) btn("Straighten", function(){ mark("straightening that"); it.rot = 0; render(); });
+    if(it.kind === "seats"){
+      btn("Add a row", function(){
+        mark("adding a row");
+        var n = it.rows[0] ? it.rows[0].length : 1, r = [];
+        for(var c = 0; c < n; c++) r.push(newId());
+        it.rows.push(r);
+        clampItem(it, true);
+        render();
+      });
+      var hint = document.createElement("span");
+      hint.className = "count";
+      hint.textContent = "+ adds a chair, × removes one.";
+      bar.appendChild(hint);
+    }
+    btn("Copy", function(){
+      mark("copying that");
+      var c = JSON.parse(JSON.stringify(it));
+      c.id = newItemId();
+      if(c.kind === "seats") c.rows = c.rows.map(function(r){ return r.map(function(){ return newId(); }); });
+      c.x = it.x + 40; c.y = it.y + 40;
+      clampItem(c, true);
+      room.items.push(c);
+      picked = c.id;
+      render();
+    });
+    btn("Remove", function(){ removeItem(it); }, "danger");
+  }
+  function removeItem(it){
+    mark("removing " + describeItem(it).toLowerCase());
+    room.items = room.items.filter(function(o){ return o !== it; });
+    picked = null;
+    render();
+  }
+  document.addEventListener("keydown", function(e){
+    if(!arrange || !picked) return;
+    var t = e.target;
+    if(t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    var it = itemById(picked);
+    if(!it) return;
+    var step = e.shiftKey ? 1 : 10, d = null;
+    if(e.key === "ArrowLeft") d = [-step, 0];
+    if(e.key === "ArrowRight") d = [step, 0];
+    if(e.key === "ArrowUp") d = [0, -step];
+    if(e.key === "ArrowDown") d = [0, step];
+    if(d){
+      e.preventDefault();
+      mark("moving that");
+      var r = flip() ? [-d[0], -d[1]] : d;
+      it.x += r[0]; it.y += r[1];
+      clampItem(it, true);
+      render();
+      var again = document.querySelector('[data-id="' + it.id + '"]');
+      if(again) again.focus({ preventScroll: true });
+      return;
+    }
+    if((e.key === "Delete" || e.key === "Backspace") && t && t.dataset && t.dataset.id){
+      e.preventDefault(); removeItem(it);
+    }
+    if(e.key === "Escape"){ picked = null; render(); }
+  });
+  $("room").addEventListener("pointerdown", function(e){
+    if(arrange && e.target === $("room") && picked){ picked = null; render(); }
+  });
+
+  function setArrange(on){
+    arrange = on;
+    picked = null; selSeat = selBench = null;
+    render();
+  }
+  $("bArrange").addEventListener("click", function(){ setArrange(!arrange); });
+  $("bDoneArrange").addEventListener("click", function(){ setArrange(false); });
+  $("bStartOver").addEventListener("click", function(){ picking = true; render(); });
+
+  /* ---------- the layout picker ---------- */
+  var PICKS = [
+    ["rows", "Rows", "Single desks facing the board"],
+    ["t4", "Tables of 4", "Pods of four"],
+    ["t6", "Tables of 6", "Pods of six"],
+    ["pairs", "Pairs", "Two desks side by side"],
+    ["u", "U-shape", "Open toward the board"],
+    ["blank", "Empty room", "Board, desk and door. Add the rest yourself"]
+  ];
+  function miniSvg(kind){
+    var r = function(x, y, w, h){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5"/>'; };
+    var s = '<svg viewBox="0 0 110 70" aria-hidden="true"><rect x="30" y="3" width="50" height="4" rx="1" fill="currentColor"/>' +
+      '<g fill="none" stroke="currentColor" stroke-width="1.4">', x, y;
+    if(kind === "rows") for(y = 0; y < 4; y++) for(x = 0; x < 8; x++) s += r(10 + x * 11 + (x > 3 ? 4 : 0), 16 + y * 13, 8, 8);
+    if(kind === "t4") for(y = 0; y < 2; y++) for(x = 0; x < 3; x++){ s += r(12 + x * 32, 16 + y * 26, 9, 9) + r(22 + x * 32, 16 + y * 26, 9, 9) + r(12 + x * 32, 26 + y * 26, 9, 9) + r(22 + x * 32, 26 + y * 26, 9, 9); }
+    if(kind === "t6") for(y = 0; y < 2; y++) for(x = 0; x < 3; x++) for(var c = 0; c < 3; c++){ s += r(8 + x * 33 + c * 9, 16 + y * 26, 8, 8) + r(8 + x * 33 + c * 9, 25 + y * 26, 8, 8); }
+    if(kind === "pairs") for(y = 0; y < 3; y++) for(x = 0; x < 4; x++){ s += r(8 + x * 25, 17 + y * 17, 9, 9) + r(18 + x * 25, 17 + y * 17, 9, 9); }
+    if(kind === "u"){ for(x = 0; x < 8; x++) s += r(16 + x * 10, 58, 8, 8); for(y = 0; y < 4; y++){ s += r(4, 16 + y * 10, 8, 8) + r(98, 16 + y * 10, 8, 8); } }
+    if(kind === "blank") s += r(6, 12, 18, 9) + r(92, 62, 12, 5);
+    return s + "</g></svg>";
+  }
+  var pickN = 24;
+  function renderPicker(){
+    var p = $("picker");
+    var first = room.items.length === 0;
+    var students = parseRoster($("roster").value).length;
+    if(students && first) pickN = students;
+    p.innerHTML =
+      "<h2>" + (first ? "Pick a layout to start" : "Start over with a layout") + "</h2>" +
+      "<p>" + (first ? "You can drag every table, chair and shape after." :
+        "This replaces the room for every period. Undo brings the old one back.") + "</p>" +
+      '<label class="howmany">How many seats? <input type="number" id="pickN" min="1" max="60" value="' + pickN + '"></label>' +
+      '<div class="layouts" id="pickList"></div>' +
+      (first ? "" : '<p style="margin-top:16px"><button id="pickCancel">Keep the room I have</button></p>');
+    var list = $("pickList");
+    PICKS.forEach(function(pk){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = miniSvg(pk[0]) + "<span></span><small></small>";
+      b.querySelector("span").textContent = pk[1];
+      b.querySelector("small").textContent = pk[2];
+      b.addEventListener("click", function(){
+        var n = Math.max(1, Math.min(60, parseInt($("pickN").value, 10) || 24));
+        pickN = n;
+        mark("picking a layout");
+        buildLayout(pk[0], n);
+        picking = false;
+        picked = null;
+        if(pk[0] === "blank") arrange = true;
+        render();
+      });
+      list.appendChild(b);
+    });
+    if(!first) $("pickCancel").addEventListener("click", function(){ picking = false; render(); });
+  }
+
+  /* ---------- seating ---------- */
   function tapSeat(id){
+    if(arrange) return;
     if(selBench !== null){ place(selBench, id); selBench = null; return; }
     if(selSeat === null){ if(studentAt(id) !== null) selSeat = id; render(); return; }
     if(selSeat === id){ selSeat = null; render(); return; }
@@ -606,20 +1183,21 @@
   }
   function place(studentIdx, id){
     mark("seating that name");
-    var at = seatOf(studentIdx);
-    if(at !== null) delete state.assign[at];
+    // also drop any leftover seat in a chair that has been removed
+    Object.keys(state.assign).forEach(function(k){ if(state.assign[k] === studentIdx) delete state.assign[k]; });
     state.assign[id] = studentIdx;
     selSeat = null; render();
   }
 
   function renderBench(){
     var bench = $("bench"); bench.innerHTML = "";
+    var live = liveAssign();
     var unseated = [], seatedSet = {};
-    Object.keys(state.assign).forEach(function(k){ seatedSet[state.assign[k]] = true; });
+    Object.keys(live).forEach(function(k){ seatedSet[live[k]] = true; });
     state.students.forEach(function(s,i){ if(!seatedSet[i]) unseated.push(i); });
 
     if(!state.students.length){
-      bench.innerHTML = '<span class="empty-note">Paste a roster above, then choose Fill seats.</span>';
+      bench.innerHTML = '<span class="empty-note">Paste a roster, then choose Fill seats.</span>';
     } else if(!unseated.length){
       bench.innerHTML = '<span class="empty-note">Everyone has a seat.</span>';
     } else {
@@ -628,37 +1206,37 @@
         c.className = "chip" + (selBench === i ? " sel" : "");
         c.textContent = label(i);
         c.title = whoLong(i);
-        c.addEventListener("click", function(){ selBench = (selBench === i ? null : i); selSeat = null; render(); });
+        c.addEventListener("click", function(){
+          if(arrange) setArrange(false);
+          selBench = (selBench === i ? null : i); selSeat = null; render();
+        });
         c.setAttribute("draggable","true");
         c.addEventListener("dragstart", function(e){ selBench = i; e.dataTransfer.setData("text/plain",""); });
         bench.appendChild(c);
       });
     }
 
-    var seated = Object.keys(state.assign).length;
+    var seated = Object.keys(live).length;
     $("cnt").innerHTML = "&mdash; <b>" + seated + "</b>/" + seatCount() + " seated" +
       (unseated.length ? " &middot; " + unseated.length + " waiting" : "");
 
     var ov = $("overflow");
+    ov.innerHTML = "";
     if(unseated.length){
-      ov.innerHTML = "<b>Not seated (" + unseated.length + ")</b>" +
-        unseated.map(function(i){ return label(i); }).join("  &middot;  ");
-    } else { ov.innerHTML = ""; }
+      var b = document.createElement("b");
+      b.textContent = "Not seated (" + unseated.length + ")";
+      ov.appendChild(b);
+      ov.appendChild(document.createTextNode(unseated.map(function(i){ return label(i); }).join("  ·  ")));
+    }
   }
 
   /* ---------- fitting a name to its chair ----------
-     Every name gets the largest type that still fits on ONE line. The old
-     version measured a name that was allowed to wrap, so scrollWidth never
-     exceeded the chair and the loop only ever reacted to height — which is
-     why long names sat there on two lines. Names are measured with
-     white-space:nowrap now, so the width is the real width.
-
-     Three steps, in order of how much they cost the reader:
+     Every name gets the largest type that still fits on ONE line. Three
+     steps, in order of how much they cost the reader:
        1. shrink the type                (down to NAME_MIN)
-       2. squeeze it horizontally        (down to SQUEEZE — Barlow Condensed
-                                          takes a few percent without looking
-                                          it, and even type is easier to read
-                                          across a room than tiny type)
+       2. squeeze it horizontally        (down to SQUEEZE: even type is
+                                          easier to read across a room than
+                                          tiny type)
        3. wrap between words             (last resort, never mid-word)      */
   var NAME_MAX = 30,     // biggest type any name gets
       NAME_MIN = 11,     // floor before we start squeezing / wrapping
@@ -679,7 +1257,7 @@
       return [nm.parentNode.clientWidth - padX, nm.parentNode.clientHeight - padY];
     };
 
-    // Pass 1 — the biggest each name can be on its own.
+    // Pass 1: the biggest each name can be on its own.
     var smallest = NAME_MAX, largest = 0;
     Array.prototype.forEach.call(names, function(nm){
       var b = box(nm), got = fitName(nm, b[0], b[1]);
@@ -688,13 +1266,10 @@
     });
     if(!state.sameSize) return;
 
-    // Pass 2 — put everyone on one size. "Ji K." at 30px beside
-    // "Bartholomew F." at 12px reads as a mistake, so the chart drops to the
-    // size the longest name can hold. The exception is the name that's far
+    // Pass 2: put everyone on one size. The exception is the name that's far
     // longer than anyone else's: shrinking twenty-three names to suit one
     // costs more than it buys, so the common size never falls below
-    // UNIFORM_SPREAD of the largest — a name that still doesn't fit there is
-    // left to take its own smaller size alone.
+    // UNIFORM_SPREAD of the largest.
     var common = Math.max(smallest, Math.floor(largest * UNIFORM_SPREAD));
     Array.prototype.forEach.call(names, function(nm){
       var b = box(nm);
@@ -707,16 +1282,13 @@
   function fitName(nm, maxW, maxH, cap){
     nm.className = "nm";
     nm.style.transform = "";
-
-    // Start at the largest size the chair's height allows, then measure.
     var size = Math.min(cap || NAME_MAX, Math.floor(maxH / LINE));
     nm.style.fontSize = size + "px";
     if(nm.scrollWidth <= maxW) return size;            // fits outright
 
     // Text width is very close to linear in font size, so one ratio jump
-    // lands on the right size without a loop. Only go as small as the point
-    // where a SQUEEZE-sized horizontal squeeze closes the remaining gap.
-    var perPx = nm.scrollWidth / size;                 // width per px of type
+    // lands on the right size without a loop.
+    var perPx = nm.scrollWidth / size;
     size = Math.max(NAME_MIN, Math.min(size, Math.floor(maxW / perPx / SQUEEZE)));
     nm.style.fontSize = size + "px";
     if(nm.scrollWidth <= maxW) return size;
@@ -727,42 +1299,45 @@
       return size;
     }
 
-    // Too long for one line even squeezed — let it wrap between words and
+    // Too long for one line even squeezed: let it wrap between words and
     // shrink until both lines fit.
     nm.className = "nm wrapped";
     while(size > WRAP_MIN && (nm.scrollWidth > maxW || nm.scrollHeight > maxH)){
       size -= 1;
       nm.style.fontSize = size + "px";
     }
-    // A single unbreakable word (one very long surname) can still be wider
-    // than the chair. Squeeze that rather than let it spill over the border.
     if(nm.scrollWidth > maxW){
       nm.style.transform = "scaleX(" + Math.max(0.7, Math.round(maxW / nm.scrollWidth * 100) / 100) + ")";
     }
     return size;
   }
 
-  var DESIGN_W = 1010;
-  function fit(){
-    var box = $("roomFit"), room = $("room");
-    var k = (box.clientWidth || DESIGN_W) / DESIGN_W;
-    if(!(k > 0.1)) k = 1;
-    room.style.transform = "scale(" + k + ")";
-    box.style.height = Math.ceil(room.offsetHeight * k) + "px";
+  function fit(k){
+    var box = $("roomFit"), rm = $("room");
+    if(!k){
+      k = (box.clientWidth || W) / (W + 4);
+      if(!(k > 0.1)) k = 1;
+      // On a phone the whole room would be too small to read or drag, so
+      // keep it at a usable size and let the room box scroll sideways.
+      if(k < 0.55) k = 0.55;
+    }
+    scale = k;
+    rm.style.transform = "scale(" + k + ")";
+    box.style.height = Math.ceil((H + 4) * k) + "px";
+    rm.parentNode.style.setProperty("--room-w", Math.ceil((W + 4) * k) + "px");
   }
-  window.addEventListener("resize", fit);
-  // The first paint can happen before Barlow Condensed arrives, in which case
-  // every name was measured in the fallback face and sized for the wrong
-  // widths. Re-fit once the real font is in.
+  window.addEventListener("resize", function(){ fit(); });
+  // The first paint can happen before the name font arrives, in which case
+  // every name was measured in the fallback face. Re-fit once it's in.
   if(document.fonts && document.fonts.ready){
     document.fonts.ready.then(function(){ autosize(); fit(); });
   }
+  // Letter landscape less the margins is about 998 x 758 CSS px; the chart's
+  // heading takes about 60 of that.
   window.addEventListener("beforeprint", function(){
-    var room = $("room");
-    room.style.transform = "translateX(10px) scale(.98)";
-    $("roomFit").style.height = Math.ceil(room.offsetHeight * .98) + "px";
+    fit(Math.min(990 / (W + 4), 690 / (H + 4)));
   });
-  window.addEventListener("afterprint", fit);
+  window.addEventListener("afterprint", function(){ fit(); });
 
   /* ---------- actions ---------- */
   function readRoster(){
@@ -781,6 +1356,7 @@
     var ids = orderIds();
     for(var k = 0; k < Math.min(idx.length, ids.length); k++) state.assign[ids[k]] = idx[k];
     selSeat = selBench = null;
+    if(!ids.length && idx.length) status("Pick a layout first: the room has no chairs yet.");
     render();
   }
 
@@ -803,99 +1379,70 @@
   $("sameSize").addEventListener("change", function(e){
     mark("that type size change"); state.sameSize = e.target.checked; render();
   });
-  // A slider fires "input" on every pixel of the drag, so one mark per drag
-  // (not per pixel) — otherwise a single nudge would cost twenty undos.
-  // "change" fires once, when the handle is let go, which ends the gesture.
-  function slider(id, what, apply){
-    var dragging = false;
-    $(id).addEventListener("input", function(e){
-      if(!dragging){ mark(what); dragging = true; }
-      apply(+e.target.value);
-      render();
-    });
-    $(id).addEventListener("change", function(){ dragging = false; });
-    $(id).addEventListener("blur", function(){ dragging = false; });
-  }
-  slider("angle", "that angle change", function(v){
-    state.angle = v; $("angleVal").innerHTML = v + "&deg;";
-  });
-  slider("depth", "that pod change", function(v){
-    state.depth = v; $("depthVal").textContent = v;
-  });
   $("fClass").addEventListener("input", function(){ render(); });
-  $("bEdit").addEventListener("click", function(){
-    edit = !edit;
-    $("bEdit").textContent = edit ? "Done with chairs" : "Add or remove chairs";
-    $("bEdit").classList.toggle("primary", edit);
-    selSeat = selBench = null;
-    render();
+  $("roster").addEventListener("input", function(){
+    if(!$("picker").hidden && room.items.length === 0){
+      var n = parseRoster($("roster").value).length;
+      if(n && $("pickN")) $("pickN").value = n;
+    }
   });
   $("bPrint").addEventListener("click", function(){ window.print(); });
 
-  /* ---------- saved charts ---------- */
-  /* Every site under jhoffmanteacher.github.io shares one localStorage, so a
-     key must start with this repo's name. Before 2026-12-05 this chart saved
-     under a guitar-class key (it was first built there); boot() copies that
-     data across once, and leaves the old copy where it is. */
-  var STORE_KEY = "teachertools:seating-chart:v1";
-  var OLD_KEYS = ["guitar-class:seating-charts:v1"];
-  var charts = { "Period 4": null, "Period 7": null };
+  /* ---------- saved charts ----------
+     Every site under jhoffmanteacher.github.io shares one localStorage, so a
+     key must start with this repo's name.
+
+     v2 (2026-12-05) holds one shared room plus each period's seating:
+       { format:2, room, charts:{period: periodState}, current, versions }
+     v1 kept a fixed set of pods inside every period. boot() reads v1 (or the
+     even older guitar-class key) when there is no v2 yet, turns it into a
+     room with upgrade(), and leaves the old copy where it is, so the old
+     page still opens it. */
+  var STORE_KEY = "teachertools:seating-chart:v2";
+  var OLD_KEYS = ["teachertools:seating-chart:v1", "guitar-class:seating-charts:v1"];
+  var charts = { "Period 1": null };
   var versions = {};                 // period name -> [{t, sig, snap}], newest first
-  var current = "Period 4";
+  var current = "Period 1";
   var VERSION_GAP = 90000, MAX_VERSIONS = 12;
+  var NO_SAVE = "not saved (use Save all to a file)";
   var LS_OK = (function(){
-    try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }
-    catch(e){ return false; }
+    try{ localStorage.setItem("teachertools:__t","1"); localStorage.removeItem("teachertools:__t"); return true; }
+    catch(err){ return false; }
   })();
-  var HOST_OK = !!(window.storage && window.storage.set);
-  var NO_SAVE = "changes are not being saved here";
+  var HOST_OK = !!(window.storage && window.storage.get && window.storage.set);
   var saveTimer = null, booting = true;
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
-  function snapshot(){
+  // what one period keeps
+  function periodSnap(){
     return clone({ cls: $("fClass").value, roster: $("roster").value,
-      students: state.students, pods: state.pods, assign: state.assign, nextId: nextId,
-      nameStyle: state.nameStyle, view: state.view, angle: state.angle, depth: state.depth,
-      sameSize: state.sameSize });
+      students: state.students, assign: state.assign,
+      nameStyle: state.nameStyle, view: state.view, sameSize: state.sameSize });
   }
-  function applySnapshot(d){
+  // a period plus the room, for versions and undo
+  function fullSnap(){
+    var s = periodSnap();
+    s.room = clone(room);
+    return s;
+  }
+  function applyPeriod(d){
     d = d || {};
     if(d.cls !== undefined) $("fClass").value = d.cls;
     $("roster").value = d.roster || "";
     state.students = d.students || [];
-    if(d.pods && d.pods.length){
-      state.pods = d.pods;
-      state.assign = d.assign || {};
-      var mx = 0;
-      allIds().forEach(function(i){ if(i > mx) mx = i; });
-      nextId = Math.max(d.nextId || 0, mx + 1);
-    } else {
-      state.pods = newPods();
-      state.assign = {};
-      if(d.seats && d.seats.length === 24){          // charts saved before chairs were editable
-        var legacy = [], n = 0;
-        for(var p = 2; p >= 0; p--)
-          for(var r = 0; r < 2; r++)
-            for(var c = 3; c >= 0; c--) legacy[n++] = p*8 + r*4 + c;
-        var ids = orderIds();
-        for(var k = 0; k < ids.length; k++){
-          var st = d.seats[legacy[k]];
-          if(st !== null && st !== undefined) state.assign[ids[k]] = st;
-        }
-      }
-    }
-    if(d.nameStyle) state.nameStyle = d.nameStyle;
-    if(d.view) state.view = d.view;
-    if(d.angle !== undefined) state.angle = d.angle;
-    if(d.depth !== undefined) state.depth = d.depth;
-    if(d.sameSize !== undefined) state.sameSize = d.sameSize;
+    state.assign = d.assign || {};
+    state.nameStyle = d.nameStyle || "firstInitial";
+    state.view = d.view || "bottom";
+    state.sameSize = d.sameSize !== undefined ? d.sameSize : true;
     $("nameStyle").value = state.nameStyle;
     $("view").value = state.view;
     $("sameSize").checked = state.sameSize;
-    $("angle").value = state.angle; $("angleVal").innerHTML = state.angle + "&deg;";
-    $("depth").value = state.depth; $("depthVal").textContent = state.depth;
     selSeat = selBench = null;
     status("");
+  }
+  function applyFull(d){
+    if(d.room) room = d.room;
+    applyPeriod(d);
     render();
   }
   function fillPeriodSel(){
@@ -908,30 +1455,34 @@
     });
     sel.value = current;
   }
+  function payload(pretty){
+    return JSON.stringify({ format: 2, room: room, charts: charts, current: current, versions: versions },
+      null, pretty ? 1 : 0);
+  }
   function persist(){
     if(booting) return;
-    charts[current] = snapshot();
+    charts[current] = periodSnap();
     noteVersion();
-    var payload = JSON.stringify({ charts: charts, current: current, versions: versions });
+    var body = payload();
     if(!LS_OK && !HOST_OK){ $("saveState").textContent = NO_SAVE; return; }
-    $("saveState").textContent = "saving\u2026";
+    $("saveState").textContent = "saving…";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
+      saveTimer = null;
       if(LS_OK){
         try{
-          localStorage.setItem(STORE_KEY, payload);
+          localStorage.setItem(STORE_KEY, body);
           $("saveState").textContent = "saved";
           return;
         }catch(err){
           LS_OK = false;
           $("saveState").textContent = err && err.name === "QuotaExceededError"
-            ? "storage full \u2014 delete an old period"
-            : NO_SAVE;
+            ? "storage full: save to a file" : NO_SAVE;
           if(!HOST_OK) return;
         }
       }
       try{
-        window.storage.set(STORE_KEY, payload, false)
+        window.storage.set(STORE_KEY, body, false)
           .then(function(){ $("saveState").textContent = "saved"; })
           .catch(function(){ HOST_OK = false; $("saveState").textContent = NO_SAVE; });
       }catch(err){
@@ -940,13 +1491,21 @@
     }, 400);
   }
 
+  // A change made just before the tab closes would otherwise wait out the
+  // 400 ms above and be lost; write it now.
+  window.addEventListener("pagehide", function(){
+    if(!saveTimer || !LS_OK || booting) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    try{ localStorage.setItem(STORE_KEY, payload()); }catch(err){}
+  });
+
   function sig(sn){
-    return JSON.stringify([sn.cls, sn.roster, sn.assign, sn.pods,
-                           sn.nameStyle, sn.view, sn.angle, sn.depth, sn.sameSize]);
+    return JSON.stringify([sn.cls, sn.roster, sn.assign, sn.room,
+                           sn.nameStyle, sn.view, sn.sameSize]);
   }
   function noteVersion(){
     var list = versions[current] = versions[current] || [];
-    var snap = charts[current], s = sig(snap), now = Date.now(), top = list[0];
+    var snap = fullSnap(), s = sig(snap), now = Date.now(), top = list[0];
     if(top && top.sig === s) return;
     if(top && (now - top.t) < VERSION_GAP) list[0] = { t: now, sig: s, snap: snap };
     else list.unshift({ t: now, sig: s, snap: snap });
@@ -958,10 +1517,11 @@
       { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
   }
   function describe(sn){
-    var chairs = 0;
-    (sn.pods || []).forEach(function(rows){ rows.forEach(function(c){ chairs += c.length; }); });
-    var seated = Object.keys(sn.assign || {}).length;
-    return seated + " of " + chairs + " chairs filled";
+    if(!sn.room) sn = upgradeSnap(sn);
+    var ids = chairIdsOf(sn.room || { items: [] }), have = {}, seated = 0;
+    ids.forEach(function(id){ have[id] = true; });
+    Object.keys(sn.assign || {}).forEach(function(k){ if(have[k]) seated++; });
+    return seated + " of " + ids.length + " chairs filled";
   }
   function renderHistory(){
     var list = versions[current] || [];
@@ -975,15 +1535,16 @@
     }
     list.forEach(function(v, i){
       var row = document.createElement("div");
-      row.className = "histrow";
+      row.className = "btnrow";
+      row.style.marginTop = "6px";
       var when = document.createElement("span");
-      when.className = "when"; when.textContent = stamp(v.t);
+      when.style.minWidth = "150px"; when.textContent = stamp(v.t);
       var what = document.createElement("span");
-      what.className = "what"; what.textContent = describe(v.snap);
+      what.className = "count"; what.style.flex = "1"; what.textContent = describe(v.snap);
       row.appendChild(when); row.appendChild(what);
       if(i === 0){
-        var tag = document.createElement("span");
-        tag.className = "tag"; tag.textContent = "now";
+        var tag = document.createElement("b");
+        tag.className = "count"; tag.textContent = "now";
         row.appendChild(tag);
       } else {
         var b = document.createElement("button");
@@ -998,22 +1559,26 @@
     var list = versions[current] || [], v = list[i];
     if(!v) return;
     mark("going back to an earlier version", true);
-    charts[current] = snapshot();
+    charts[current] = periodSnap();
     noteVersion();
-    applySnapshot(clone(v.snap));
+    var snap = clone(v.snap);
+    // A version from before the shared room has no room of its own.
+    if(!snap.room) snap = upgradeSnap(snap);
+    // Ids only grow: keep the counter past every chair either room has used.
+    if(snap.room) snap.room.nextId = Math.max(snap.room.nextId || 1, room.nextId);
+    applyFull(snap);
     renderHistory();
   }
   $("bExport").addEventListener("click", function(){
-    charts[current] = snapshot();
+    charts[current] = periodSnap();
     noteVersion();
-    var payload = JSON.stringify({ charts: charts, current: current, versions: versions }, null, 1);
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
     var name = "seating-charts-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + ".json";
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+    a.href = URL.createObjectURL(new Blob([payload(true)], {type:"application/json"}));
     a.download = name;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
     var periods = Object.keys(charts).length;
     $("fileMsg").textContent = "Saved " + periods + (periods === 1 ? " period" : " periods") + " to " + name;
   });
@@ -1025,14 +1590,14 @@
     var r = new FileReader();
     r.onload = function(){
       try{
-        var d = JSON.parse(r.result);
-        if(!d || !d.charts || !Object.keys(d.charts).length) throw new Error("shape");
+        var d = upgrade(JSON.parse(r.result));
+        if(!d) throw new Error("shape");
         mark("opening that file", true);
-        charts = d.charts;
-        versions = d.versions || {};
-        current = (d.current && charts.hasOwnProperty(d.current)) ? d.current : Object.keys(charts)[0];
+        room = d.room; charts = d.charts; versions = d.versions; current = d.current;
         fillPeriodSel();
-        applySnapshot(charts[current]);
+        applyPeriod(charts[current]);
+        picking = false; picked = null;
+        render();
         renderHistory();
         var n = Object.keys(charts).length;
         $("fileMsg").textContent = "Opened " + n + (n === 1 ? " period" : " periods") + " from " + f.name;
@@ -1050,62 +1615,193 @@
     if(!p.hidden) renderHistory();
   });
 
+  function switchPeriod(n){
+    charts[current] = periodSnap();
+    current = n;
+    if(!charts.hasOwnProperty(n)) charts[n] = null;
+    fillPeriodSel();
+    applyPeriod(charts[n]);
+  }
   $("periodSel").addEventListener("change", function(e){
-    charts[current] = snapshot();
-    current = e.target.value;
-    applySnapshot(charts[current]);
-    persist();
+    switchPeriod(e.target.value);
+    render();
     if(!$("historyPanel").hidden) renderHistory();
   });
   $("bAddPeriod").addEventListener("click", function(){
-    var n = window.prompt("Name for the new chart", "Period ");
+    var n = window.prompt("Name for the new period", "Period ");
     if(n === null) return;
     n = n.trim();
     if(!n) return;
-    if(!charts.hasOwnProperty(n)){
-      charts[current] = snapshot();
-      charts[n] = null;
-    }
-    current = n;
-    fillPeriodSel();
-    applySnapshot(charts[n]);
-    persist();
+    var cls = $("fClass").value;
+    switchPeriod(n);
+    if(!charts[n] || !charts[n].cls) $("fClass").value = cls;   // same class name to start
+    render();
   });
 
-  function adopt(raw){
-    var d = raw ? JSON.parse(raw) : null;
-    if(d && d.charts && Object.keys(d.charts).length){
-      charts = d.charts;
-      current = (d.current && charts.hasOwnProperty(d.current)) ? d.current : Object.keys(charts)[0];
-      versions = d.versions || {};
+  /* ---------- reading older saves ----------
+     v1 saved, per period: pods = [pod][row] -> [chair ids] (board at the top,
+     pod 0 on the left, row 0 at the front), plus angle and depth for the
+     pods' U tilt and how far the middle pod sat forward. Charts from before
+     chairs were editable have seats = 24 student slots instead.
+
+     The new room is built from the period with the most chairs, so nobody
+     loses a seat. Every other period's names are moved chair by chair by
+     position: pod p, row r, chair c goes to the same spot. */
+  function legacyPods(sn){
+    // -> {pods, assign} in v1 terms, or null
+    if(!sn) return null;
+    if(sn.pods && sn.pods.length) return { pods: sn.pods, assign: sn.assign || {} };
+    var pods = [], id = 1, p, r, c;
+    for(p = 0; p < 3; p++){
+      var rows = [];
+      for(r = 0; r < 2; r++){ var cells = []; for(c = 0; c < 4; c++) cells.push(id++); rows.push(cells); }
+      pods.push(rows);
     }
+    var assign = {};
+    if(sn.seats && sn.seats.length === 24){
+      // the oldest order: slot n = pod*8 + row*4 + col, read pods right to left
+      var legacy = [], n = 0, ids = [];
+      for(p = 2; p >= 0; p--) for(r = 0; r < 2; r++) for(c = 3; c >= 0; c--) legacy[n++] = p*8 + r*4 + c;
+      for(p = pods.length - 1; p >= 0; p--) for(r = 0; r < pods[p].length; r++) ids = ids.concat(pods[p][r].slice().reverse());
+      for(var k = 0; k < ids.length; k++){
+        var st = sn.seats[legacy[k]];
+        if(st !== null && st !== undefined) assign[ids[k]] = st;
+      }
+    }
+    return { pods: pods, assign: assign };
+  }
+  function countPods(pods){
+    var n = 0;
+    pods.forEach(function(rows){ rows.forEach(function(c){ n += c.length; }); });
+    return n;
+  }
+  // v1 pods -> room items, centred, middle pod forward, tilted like the old U
+  function podsToRoom(pods, angle, depth, rm){
+    rm = rm || emptyRoom();
+    var at = [];                                  // at[p][r][c] -> new chair id
+    var sizes = pods.map(function(rows){
+      var cols = 0; rows.forEach(function(c){ if(c.length > cols) cols = c.length; });
+      return [cols * CH + Math.max(0, cols - 1) * GAPX + PAD * 2, rows.length * CH + Math.max(0, rows.length - 1) * GAPY + PAD * 2];
+    });
+    var sum = 0, n = Math.max(1, pods.length - 1);
+    sizes.forEach(function(s){ sum += s[0]; });
+    // as roomy as the old chart, closer together when there are wide pods
+    var gap = Math.max(16, Math.min(40, (W - 60 - sum) / n));
+    var total = sum + gap * (pods.length - 1);
+    var x = W / 2 - total / 2, mid = (pods.length - 1) / 2;
+    rm.items.push(shapeItem("board", W / 2, 26));
+    pods.forEach(function(rows, p){
+      var sz = sizes[p];
+      at[p] = [];
+      var it = { id: "i" + rm.nextId++, kind: "seats", x: Math.round(x + sz[0] / 2),
+        y: Math.round(H / 2 + 20 - (p === Math.round(mid) && pods.length === 3 ? (depth || 0) : 0)),
+        rot: Math.round((mid - p) * (angle || 0)), rows: [] };
+      rows.forEach(function(cells, r){
+        at[p][r] = [];
+        it.rows.push(cells.map(function(_, c){ var nid = rm.nextId++; at[p][r][c] = nid; return nid; }));
+      });
+      it.rows = it.rows.filter(function(r){ return r.length; });
+      if(it.rows.length) rm.items.push(it);
+      x += sz[0] + gap;
+    });
+    return { room: rm, at: at };
+  }
+  // move one period's v1 seating onto a room built by podsToRoom
+  function mapAssign(lp, at){
+    var out = {};
+    lp.pods.forEach(function(rows, p){
+      rows.forEach(function(cells, r){
+        cells.forEach(function(oldId, c){
+          var nid = at[p] && at[p][r] && at[p][r][c];
+          if(nid !== undefined && lp.assign.hasOwnProperty(oldId)) out[nid] = lp.assign[oldId];
+        });
+      });
+    });
+    return out;
+  }
+  function cleanPeriod(sn, assign){
+    if(!sn) return null;
+    return { cls: sn.cls, roster: sn.roster || "", students: sn.students || [], assign: assign,
+      nameStyle: sn.nameStyle, view: sn.view, sameSize: sn.sameSize };
+  }
+  // one v1 snapshot (a version) -> a full v2 snapshot with its own room
+  function upgradeSnap(sn){
+    var lp = legacyPods(sn);
+    // Right after an upgrade the room remembers where each v1 chair went, so
+    // an old version only puts names back into today's room: it never swaps
+    // the room out from under the other periods.
+    if(room.legacyAt){
+      var keep = cleanPeriod(sn, mapAssign(lp, room.legacyAt));
+      keep.room = clone(room);
+      return keep;
+    }
+    var built = podsToRoom(lp.pods, sn.angle !== undefined ? sn.angle : 8, sn.depth !== undefined ? sn.depth : 22,
+      { nextId: room.nextId, items: [] });
+    var out = cleanPeriod(sn, mapAssign(lp, built.at));
+    out.room = built.room;
+    return out;
+  }
+  // a whole saved payload (v1 or v2) -> {room, charts, current, versions}, or null
+  function upgrade(d){
+    if(!d || !d.charts || !Object.keys(d.charts).length) return null;
+    var names = Object.keys(d.charts);
+    var cur = (d.current && d.charts.hasOwnProperty(d.current)) ? d.current : names[0];
+    if(d.format === 2 && d.room){
+      return { room: d.room, charts: d.charts, current: cur, versions: d.versions || {} };
+    }
+    // v1: build the shared room from the period with the most chairs
+    var src = null, best = -1;
+    names.forEach(function(n){
+      var lp = legacyPods(d.charts[n]);
+      var k = lp ? countPods(lp.pods) : -1;
+      if(k > best || (k === best && n === cur)){ best = k; src = n; }
+    });
+    if(best < 0) src = null;                  // no period was ever set up
+    var srcSnap = (src && d.charts[src]) || {};
+    var built = src ? podsToRoom(legacyPods(srcSnap).pods, srcSnap.angle !== undefined ? srcSnap.angle : 8,
+      srcSnap.depth !== undefined ? srcSnap.depth : 22) : { room: emptyRoom(), at: [] };
+    if(src) built.room.legacyAt = built.at;
+    var charts2 = {};
+    names.forEach(function(n){
+      var sn = d.charts[n], lp = legacyPods(sn);
+      charts2[n] = sn ? cleanPeriod(sn, mapAssign(lp, built.at)) : null;
+    });
+    // Old versions keep their own pods; they become rooms of their own when
+    // you go back to one (restoreVersion), so they're stored as they were.
+    return { room: built.room, charts: charts2, current: cur, versions: d.versions || {} };
+  }
+
+  function adopt(raw){
+    var d = raw ? upgrade(JSON.parse(raw)) : null;
+    if(d){ room = d.room; charts = d.charts; current = d.current; versions = d.versions; }
   }
   function boot(){
     var start = function(msg){
       fillPeriodSel();
-      applySnapshot(charts[current]);
+      applyPeriod(charts[current]);
+      render();
       booting = false;
+      persist();
       $("saveState").textContent = msg;
     };
     if(LS_OK){
       try{
         var raw = localStorage.getItem(STORE_KEY);
-        for(var k = 0; raw === null && k < OLD_KEYS.length; k++){
-          raw = localStorage.getItem(OLD_KEYS[k]);
-          if(raw !== null) localStorage.setItem(STORE_KEY, raw);
-        }
+        for(var k = 0; raw === null && k < OLD_KEYS.length; k++) raw = localStorage.getItem(OLD_KEYS[k]);
         adopt(raw);
       }catch(err){ LS_OK = false; }
       start(LS_OK ? "saved" : NO_SAVE);
       return;
     }
     if(HOST_OK){
-      Promise.resolve()
-        .then(function(){ return window.storage.get(STORE_KEY, false); })
-        .then(function(r){
-          if(r && r.value) return r;
-          return Promise.resolve(window.storage.get(OLD_KEYS[0], false)).catch(function(){ return null; });
-        })
+      var tryKeys = [STORE_KEY].concat(OLD_KEYS);
+      var next = function(i){
+        if(i >= tryKeys.length) return Promise.resolve(null);
+        return Promise.resolve(window.storage.get(tryKeys[i], false))
+          .catch(function(){ return null; })
+          .then(function(r){ return (r && r.value) ? r : next(i + 1); });
+      };
+      next(0)
         .then(function(r){ adopt(r && r.value); start("saved"); })
         .catch(function(){ start(""); });
       return;
@@ -1114,66 +1810,46 @@
   }
 
   /* ---------- undo / redo ----------
-     Separate from "Previous versions" below on purpose: that's a timeline of
-     saved charts you can go back to hours later, this is the one-click take-
-     back for the swap you just made. Stacks are per period, kept in memory
-     only — an undo you'd want tomorrow is a version, not an undo.
+     Separate from "Previous versions" on purpose: that's a timeline you can
+     go back to hours later, this is the one-click take-back for what you just
+     did. One stack for the whole page, in memory only. Each step remembers
+     the period it happened in and the room, so undoing a room change made
+     while looking at Period 3 works from any period (it switches back).
 
-     What's tracked: the students, the chairs, who's in which chair, and the
-     display settings. The roster box and the class name are only put back for
-     the three actions that rewrite them themselves (loading a file, opening a
-     version, uploading a roster) — those pass text:true. Every other undo
-     leaves the text boxes alone, so an undo can never eat something you just
-     typed there; the boxes have their own Ctrl-Z for that. */
-  var undoStacks = {}, redoStacks = {}, UNDO_MAX = 60;
+     The roster box and the class name are only put back for the actions that
+     rewrite them themselves (opening a file or a version, uploading a roster):
+     those pass text:true. Every other undo leaves the text boxes alone. */
+  var undoStack = [], redoStack = [], UNDO_MAX = 60;
 
-  function undoSnap(){
-    return clone({ students: state.students, pods: state.pods, assign: state.assign,
-      nextId: nextId, nameStyle: state.nameStyle, view: state.view,
-      angle: state.angle, depth: state.depth, sameSize: state.sameSize,
-      cls: $("fClass").value, roster: $("roster").value });
-  }
+  function undoSnap(){ return fullSnap(); }
   function applyUndoSnap(d, withText){
-    if(withText){ $("fClass").value = d.cls; $("roster").value = d.roster; }
-    state.students = d.students; state.pods = d.pods; state.assign = d.assign;
-    nextId = d.nextId;
-    state.nameStyle = d.nameStyle; state.view = d.view;
-    state.angle = d.angle; state.depth = d.depth; state.sameSize = d.sameSize;
-    $("nameStyle").value = state.nameStyle;
-    $("view").value = state.view;
-    $("sameSize").checked = state.sameSize;
-    $("angle").value = state.angle; $("angleVal").innerHTML = state.angle + "&deg;";
-    $("depth").value = state.depth; $("depthVal").textContent = state.depth;
-    selSeat = selBench = null;
+    var cls = $("fClass").value, roster = $("roster").value;
+    room = d.room;
+    applyPeriod(d);
+    if(!withText){ $("fClass").value = cls; $("roster").value = roster; }
     render();
   }
   // Call this BEFORE changing anything, with a plain-English name for what's
-  // about to happen — it becomes the Undo button's tooltip.
+  // about to happen: it becomes the Undo button's tooltip.
   function mark(what, withText){
     if(booting) return;
-    var u = undoStacks[current] = undoStacks[current] || [];
-    u.push({ what: what, text: !!withText, snap: undoSnap() });
-    if(u.length > UNDO_MAX) u.shift();
-    redoStacks[current] = [];
+    undoStack.push({ what: what, text: !!withText, period: current, snap: undoSnap() });
+    if(undoStack.length > UNDO_MAX) undoStack.shift();
+    redoStack = [];
   }
-  function undo(){
-    var u = undoStacks[current] || [];
-    if(!u.length) return;
-    var e = u.pop();
-    (redoStacks[current] = redoStacks[current] || []).push({ what: e.what, text: e.text, snap: undoSnap() });
+  function step(from, to){
+    if(!from.length) return;
+    var e = from.pop();
+    if(e.period !== current && (charts.hasOwnProperty(e.period))) switchPeriod(e.period);
+    to.push({ what: e.what, text: e.text, period: current, snap: undoSnap() });
     applyUndoSnap(e.snap, e.text);
   }
-  function redo(){
-    var r = redoStacks[current] || [];
-    if(!r.length) return;
-    var e = r.pop();
-    (undoStacks[current] = undoStacks[current] || []).push({ what: e.what, text: e.text, snap: undoSnap() });
-    applyUndoSnap(e.snap, e.text);
-  }
+  function undo(){ step(undoStack, redoStack); }
+  function redo(){ step(redoStack, undoStack); }
   function updateUndoUI(){
-    var u = undoStacks[current] || [], r = redoStacks[current] || [];
     var ub = $("bUndo"), rb = $("bRedo");
     if(!ub || !rb) return;
+    var u = undoStack, r = redoStack;
     ub.disabled = !u.length;
     rb.disabled = !r.length;
     ub.title = u.length ? "Undo " + u[u.length - 1].what + " (Ctrl-Z)" : "Nothing to undo yet";
@@ -1192,7 +1868,9 @@
     if(k === "y" || e.shiftKey) redo(); else undo();
   });
 
-  /* ---------- roster upload ---------- */
+  /* ---------- roster upload ----------
+     PDF rosters are read with pdf.js, fetched from a public CDN only when a
+     PDF is uploaded. The file itself never leaves the browser. */
   var PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
   function status(msg){ $("upStatus").textContent = msg || ""; }
 
@@ -1258,7 +1936,7 @@
     e.target.value = "";
     if(!f) return;
     var isPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
-    status("Reading " + f.name + "\u2026");
+    status("Reading " + f.name + "…");
 
     var done = function(lines){
       var kept = lines.map(function(l){ return l.trim(); }).filter(Boolean).filter(keepLine);
@@ -1269,7 +1947,7 @@
       mark("that roster upload", true);
       $("roster").value = kept.join("\n");
       readRoster(); fill("order");
-      status("Found " + kept.length + " name" + (kept.length === 1 ? "" : "s") +
+      if(seatCount()) status("Found " + kept.length + " name" + (kept.length === 1 ? "" : "s") +
              " in " + f.name + ". Check the list above and edit it if anything came through wrong.");
     };
 
@@ -1278,8 +1956,8 @@
       fr.onload = function(){
         pdfToLines(new Uint8Array(fr.result)).then(done).catch(function(err){
           status(err && err.message === "no-pdfjs"
-            ? "The PDF reader couldn't load — you may be offline. Paste the roster text instead."
-            : "That PDF couldn't be read. If it's a scan, the names are images, not text — paste them instead.");
+            ? "The PDF reader couldn't load. You may be offline. Paste the roster text instead."
+            : "That PDF couldn't be read. If it's a scan, the names are images, not text. Paste them instead.");
         });
       };
       fr.readAsArrayBuffer(f);
@@ -1290,6 +1968,7 @@
     }
   });
 
+  window.__seating = { upgrade: upgrade, room: function(){ return room; }, orderIds: orderIds };
   boot();
 })();
 </script>

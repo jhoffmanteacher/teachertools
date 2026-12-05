@@ -26,10 +26,12 @@ Every tool page must:
   `seating-chart.html`
 - work on laptops and desktops (about 1440 to 1920 wide) and on phones (390 wide) with no page-level horizontal
   scroll
-- use the shelf's look (see `index.html` and `sentence-starters.html`): light background `#f1f4f7`, white cards
-  with a `#d5dce4` border and 6px corners, accent `#1d57b3`, light/dark following the computer's setting
-  (`prefers-color-scheme`), Bricolage Grotesque for headings and Atkinson Hyperlegible for everything else (Google
-  Fonts, falling back to system fonts), body text 17px or larger
+- use the site's one look, the Claude Starter Kit look (copy the `:root` tokens from `claude-starter-kit.html`;
+  `index.html`, `sentence-starters.html` and `seating-chart.html` use them too): light background `#f1f4f7`, white
+  cards with a `#d5dce4` border and 6px corners, ink `#17202b`, muted `#566373`, accent `#1d57b3`; dark mode
+  following the computer's setting (`prefers-color-scheme`) with `#11161c` background, `#19212a` cards and accent
+  `#86b4ff`; Bricolage Grotesque for headings and Atkinson Hyperlegible for everything else (Google Fonts, falling
+  back to system fonts); body text 17px or larger
 - need no libraries. The one exception is a library loaded lazily for an optional feature, the way
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
 - (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry and the storage prefix)
@@ -46,7 +48,8 @@ Every tool page must:
 ## Saved data and storage keys
 
 Every site under `jhoffmanteacher.github.io` shares **one** browser storage space, guitar-class included. So:
-- name every `localStorage` key `teachertools:<tool>:v1`, never a bare key or another repo's prefix
+- name every `localStorage` key `teachertools:<tool>:v<N>`, never a bare key or another repo's prefix. Bump
+  `<N>` when the saved shape changes (the seating chart is on v2)
 - when a key is renamed, copy the old data across once on load and leave the old key in place (see `OLD_KEYS` in
   `seating-chart.html`)
 - for anything the teacher must keep between computers, offer **Save file / Open file** (a `.json` file on their own
