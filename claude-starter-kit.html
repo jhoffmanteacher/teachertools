@@ -178,8 +178,10 @@
     return "I'm a teacher, and I'm working in a Claude project. " + (m ? "I want to make this: " + m : "First, ask me what I'm making.") + "\n\n" +
       "Interview me so you can fill in the sentence starters below for this job. Ask one question at a time and wait for my answer. Give each question 2 to 4 answers I can pick by number, plus \"Skip\". If I skip, move on and leave that blank as it is.\n\n" +
       "When you have enough, stop asking. Then:\n" +
-      "1. Give me the 3 starters I should send first for this job, filled in, in order, each ready to copy.\n" +
-      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me whether to save each one to this project's memory or add it to the Project instructions.\n\n" +
+      "1. Show me the 3 starters you'd use first for this job, filled in, in order.\n" +
+      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me whether to save each one to this project's memory or add it to the Project instructions.\n" +
+      "3. Once the rules are saved, ask me \"Want me to start on starter 1 now?\" If I say yes, do it as if I had sent it. Then offer starters 2 and 3 the same way, so I never have to copy one back to you.\n\n" +
+      "End every message with a question or a clear next step for me.\n\n" +
       "Never ask me for student names or other student information.\n\n" +
       "Starters:\n" + starterListText();
   }
