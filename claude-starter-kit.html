@@ -8,31 +8,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
-  CLAUDE STARTER KIT FOR TEACHERS — copy-ready requests ("sentence starters") for teachers starting out with Claude.
-  The full app. Its simple twin is sentence-starters.html (the starters only).
+  CLAUDE STARTER KIT FOR TEACHERS — the short version (2026-12-05).
+  Two steps: set up a Claude project, then copy one interview prompt into it.
+  Claude asks the rest one question at a time. The starters themselves, with
+  their blanks and Copy buttons, live on sentence-starters.html.
 
   One self-contained page: no library, no build step, no call to any outside
   service except the Google Fonts link above. The page never calls Claude.
 
-  Every group and starter is drawn from DATA below. The starters and their
-  "Why it works" lines are Jonathan's wording: never reword, add or remove one
-  without asking him.
+  DATA below is the starter list the interview prompt carries. It is
+  Jonathan's wording and stays identical to sentence-starters.html
+  (tools/checks.mjs check 8). The interview prompt wording is his approved
+  text: do not reword it without asking him.
 
-  Words in [square brackets] become blanks a teacher types into. Typed blanks
-  are kept in this browser only, under STORE_KEY (prefixed "teachertools:",
-  because every jhoffmanteacher.github.io site shares one storage space).
-  Nothing a teacher types is ever inserted as HTML: blanks are read and written
-  with textContent only.
+  Old saved data: the full app (until 2026-12-05) kept blanks, ticked rules,
+  stars and the teacher's own starters under STORE_KEY. This page only READS
+  that key, once, for the teacher's own starters, which it adds to the
+  prompt's list. It never writes or deletes anything, so the saved data stays
+  where it was. "What are you making?" is not saved.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--mark:#ffe37d;--mark-ink:#2e2500;--bonus:#1f7a4d;
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--mark:#5b4a0c;--mark-ink:#ffeaa6;--bonus:#6fd3a0}}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff}}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
   body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
-  .wrap{max-width:1400px;margin:0 auto;padding:0 28px}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 28px 40px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -41,121 +43,28 @@
   a.home:hover{text-decoration:underline}
   h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px;max-width:24ch}
   .intro{margin:0 0 10px;font-size:1.06rem;max-width:70ch}
-  .local{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px;color:var(--muted);font-size:.95rem}
-  .local p{margin:0}
 
-  .boxes{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start;margin:18px 0}
+  .steps{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start;margin:18px 0}
   .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:0}
-  .box h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 8px}
+  .box h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+  .num{flex:none;display:inline-grid;place-items:center;width:2rem;height:2rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.05rem/1 var(--font-display)}
   .box p{margin:0 0 10px}
   .box ol{margin:0 0 10px;padding-left:1.4em}
   .box li{margin:0 0 6px}
-  .box .note{color:var(--muted);font-size:.95rem;margin:0}
+  .note{color:var(--muted);font-size:.95rem;margin:0}
 
-  nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
-  nav.jump .row{max-width:1400px;margin:0 auto;padding:10px 28px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-  nav.jump a{flex:none;display:inline-block;padding:5px 13px;border:1px solid var(--accent);border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
-  nav.jump a.bonus{border-color:var(--bonus);color:var(--bonus)}
-  nav.jump a:hover{text-decoration:underline}
-
-  section.group{padding-top:26px}
-  [id]{scroll-margin-top:64px}
-  .ghead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
-  .num{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 1.1rem/1 var(--font-display)}
-  .ghead h2{font:700 1.55rem/1.15 var(--font-display);margin:0;letter-spacing:-.01em}
-  .gblurb{margin:0 0 14px;color:var(--muted);max-width:80ch}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;align-items:start}
-  .bonus-tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--bonus);margin:0 0 2px}
-
-  .starter{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px 14px;margin:0}
-  .starter>.row:last-of-type,.starter>.examples{padding-bottom:12px}
-  .group.bonus .starter{border-left:5px solid var(--bonus)}
-  .row{display:flex;align-items:flex-start;gap:12px}
-  .row .text{flex:1;min-width:0}
-  .line{font-size:1.14rem;font-weight:700;line-height:1.45}
-  .sub{margin-top:10px}
-  .sub .text{font-weight:700;line-height:1.45}
-  .label{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:1px}
-  .group.bonus .label{color:var(--bonus)}
-  .why{border-top:1px dashed var(--line);color:var(--muted);font-size:.98rem;margin:0;padding-top:9px}
-  .why .label{display:inline;margin-right:6px;color:var(--muted)}
-
-  .slot{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
-  .slot:empty::before{content:attr(data-hint);opacity:.72;font-style:italic;font-weight:400}
-  .slot:focus{outline:2px solid var(--accent);outline-offset:1px}
-
-  .copy,.plain{flex:none;font:700 .85rem/1.2 var(--font-body);padding:6px 12px;border:1px solid var(--accent);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer;min-width:4.6rem}
-  .copy.done{background:var(--accent);color:var(--surface)}
-  .group.bonus .copy{border-color:var(--bonus);color:var(--bonus)}
-  .group.bonus .copy.done{background:var(--bonus);color:var(--surface)}
-  .copy:hover,.plain:hover{text-decoration:underline}
-
-  /* My project rules */
-  .rules-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
-  .rlist{list-style:none;margin:0;padding:0}
-  .rlist .rule{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-weight:700;line-height:1.45}
-  .rlist.own .rule{font-weight:400}
-  .rlist .rule:last-child{border-bottom:0}
-  .rlist input[type=checkbox]{flex:none;width:1.15rem;height:1.15rem;margin:.2em 0 0;accent-color:var(--accent)}
-  .rlist .rtext{flex:1;min-width:0}
-  .plain.small{min-width:0;padding:3px 9px;font-size:.8rem}
-  .addrule{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-  .addrule label{display:block;font-weight:700;margin-bottom:4px}
-  .addrow{display:flex;gap:8px}
-  .addrow input{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
-  .addrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .rules-out{position:sticky;top:70px}
-  .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:6px 0 10px;min-height:5.5em;max-height:60vh;overflow:auto}
-  #rulesOut:empty::before{content:"Tick a rule to see it here.";color:var(--muted)}
+  .flabel{display:block;font-weight:700;margin:0 0 4px}
+  textarea{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:14px 0 10px;max-height:20em;overflow:auto}
   .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .outfoot{display:flex;gap:12px;align-items:flex-start}
-  .outfoot .hint{flex:1;margin:0;color:var(--muted);font-size:.95rem}
-  .which{margin:0 0 18px}
-  .which-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
-  .which-grid #reqWrap[hidden]{display:none}
-  .which .flabel{display:block;font-weight:700;margin:0 0 4px}
-  .which textarea{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
-  .which textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .which .note{margin:6px 0 0}
-  .which .out{margin-top:0;max-height:22em}
-  .which .outfoot{justify-content:space-between;align-items:center}
-  .copy:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
-  nav.jump a.rules{border-style:dashed}
+  .outfoot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .copy{flex:none;font:700 .95rem/1.2 var(--font-body);padding:8px 16px;border:1px solid var(--accent);border-radius:5px;background:var(--accent);color:var(--surface);cursor:pointer;min-width:9rem}
+  .copy:hover{text-decoration:underline}
+  .more{margin:24px 0 0;color:var(--muted)}
 
-  /* My starters */
-  .star{flex:none;font:400 1.25rem/1 var(--font-body);width:2.1rem;height:2.1rem;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
-  .star[aria-pressed="true"]{color:#c58a00;border-color:#e2b23b;background:var(--mark)}
-  @media (prefers-color-scheme:dark){.star[aria-pressed="true"]{color:var(--mark-ink)}}
-  .star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .emptynote{margin:0;color:var(--muted);font-style:italic}
-  .starter.own{border-left:5px solid var(--accent)}
-  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  .acts .ask{font-weight:700}
-  .plain.danger{border-color:#b3261e;color:#b3261e}
-  @media (prefers-color-scheme:dark){.plain.danger{border-color:#ff8a80;color:#ff8a80}}
-  .addstarter{margin-top:14px;max-width:760px}
-  .subhead{font:700 1.1rem/1.2 var(--font-display);margin:0 0 8px}
-  .sform label{display:block;font-weight:700;margin:8px 0 4px}
-  .sform textarea,.sform input{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
-  .sform textarea:focus,.sform input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .formbtns{display:flex;gap:8px;margin-top:10px}
-  .fileask{background:var(--surface);border:1px solid var(--line);border-left:6px solid #c58a00;border-radius:6px;padding:12px 16px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .fileask p{margin:0;flex:1 1 320px}
-  .fileask[hidden]{display:none}
-  .filemsg{margin:6px 0 0;color:var(--muted);font-size:.95rem;min-height:1.2em}
-
-  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
-  footer p{margin:0 0 8px}
-
-  @media (max-width:900px){ .boxes,.rules-grid,.which-grid{grid-template-columns:minmax(0,1fr)} .rules-out{position:static} }
-  @media (max-width:520px){
-    body{font-size:16px}
-    .cards{grid-template-columns:minmax(0,1fr)}
-    .wrap,nav.jump .row{padding-left:14px;padding-right:14px}
-    .starter{padding:14px 14px 12px}
-    .row{gap:10px}
-  }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  @media (max-width:900px){ .steps{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:520px){ body{font-size:16px} .wrap{padding-left:14px;padding-right:14px} .box{padding:14px 14px} }
 </style>
 </head>
 <body>
@@ -163,77 +72,36 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Claude Starter Kit for Teachers</h1>
-    <p class="intro">Most of these <span id="count">24</span> starters come from the requests that did the most work while one teacher built class websites, lessons and handouts with Claude.</p>
-    <div class="local">
-      <p>What you type is saved in this browser only. Leave out student names.</p>
-      <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
-      <button type="button" class="plain" id="saveFile">Save file</button>
-      <button type="button" class="plain" id="openFile">Open file</button>
-      <input type="file" id="openPicker" accept=".json,application/json" hidden>
-    </div>
-    <div class="fileask" id="fileAsk" role="group" aria-labelledby="fileAskText" hidden>
-      <p id="fileAskText">Opening this file replaces everything this page has saved in this browser: typed blanks, ticked rules, your rules, stars and your starters.</p>
-      <button type="button" class="copy" id="fileYes">Replace</button>
-      <button type="button" class="plain" id="fileNo">Cancel</button>
-    </div>
-    <p class="filemsg" id="fileMsg" role="status"></p>
+    <p class="intro">Two steps. Set up a project, then paste one prompt into it. Claude interviews you one question at a time and hands back the requests and rules that fit your job.</p>
   </header>
 
-  <div class="boxes">
+  <div class="steps">
   <section class="box" id="project">
-    <h2>First, set up a project</h2>
-    <p>These starters are written for the new version of Projects (beta). A project is one conversation where Claude acts as the Project coordinator: you say what you need, and it starts a thread for each job.</p>
+    <h2><span class="num">1</span>Set up a project</h2>
+    <p>The interview is written for the new version of Projects (beta). A project is one conversation where Claude acts as the Project coordinator: you say what you need, and it starts a thread for each job.</p>
     <ol>
       <li>Open <strong>Projects</strong> in the sidebar and choose <strong>New project</strong>. Name it. If you see a <strong>Project coordinator</strong> switch, leave it on.</li>
-      <li>Click the gear in the project header, then <strong>Memory &gt; Project instructions</strong>. Once you have your <a href="#setup">Get set up</a> rules, paste them there, and every new thread starts with them.</li>
+      <li>Click the gear in the project header, then <strong>Memory &gt; Project instructions</strong>. The rules you settle in the interview go there, and every new thread starts with them.</li>
       <li>Send every job in that one conversation. Claude decides what becomes a thread and tells you what is waiting on you.</li>
       <li>When you settle something, say “remember this.” It goes into the project's memory for later threads.</li>
     </ol>
     <p class="note">The new version is in beta and still rolling out, so your account may not have it yet. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">Claude's help page on projects</a> has the details.</p>
   </section>
 
-  <section class="box">
-    <h2>If you only take three habits</h2>
-    <ol>
-      <li><a href="#who">Say who will use it and where.</a> Claude designs for an imaginary user until you describe the real one.</li>
-      <li><a href="#mockups">Ask to see options before anything is built.</a> Reacting to a picture is easier than describing one.</li>
-      <li><a href="#review">Ask for a review whose job is to find problems.</a> Then pick the fixes by number.</li>
-    </ol>
+  <section class="box" id="which">
+    <h2><span class="num">2</span>Copy your interview prompt</h2>
+    <label class="flabel" for="making">What are you making? (optional)</label>
+    <textarea id="making" rows="2" autocomplete="off"></textarea>
+    <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
+    <pre class="out" id="reqOut" tabindex="0" aria-label="Your interview prompt, ready to paste"></pre>
+    <div class="outfoot">
+      <p class="note">Open your project first, then paste this there.</p>
+      <button type="button" class="copy" id="reqCopy">Copy the prompt</button>
+    </div>
   </section>
   </div>
 
-  <section class="box which" id="which">
-    <h2>Not sure which starter to use?</h2>
-    <div class="which-grid">
-      <div>
-        <label class="flabel" for="making">What are you making?</label>
-        <textarea id="making" rows="3" autocomplete="off"></textarea>
-        <p class="note">Leave out student names.</p>
-        <div class="formbtns">
-          <button type="button" class="copy" id="writeReq" disabled>Write my request</button>
-          <button type="button" class="plain" id="walkMe">Walk me through it</button>
-        </div>
-        <p class="note">Walk me through it: open your project first, then paste this there. <a href="#project">First, set up a project</a></p>
-      </div>
-      <div id="reqWrap" hidden>
-        <pre class="out" id="reqOut" tabindex="0" aria-label="Your request, ready to paste"></pre>
-        <div class="outfoot">
-          <a href="https://claude.ai" target="_blank" rel="noopener">Open Claude</a>
-          <button type="button" class="copy" id="reqCopy">Copy</button>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<nav class="jump" aria-label="Jump to a group"><div class="row" id="jump"></div></nav>
-
-<div class="wrap">
-  <main id="groups"></main>
-  <footer>
-    <p>Groups 1 to 3 follow the order a project runs, from getting set up to saving the routine. The Bonus section applies the same habits to handouts.</p>
-    <p>The original requests named real lessons, screens and files. Those details are removed, and nothing here comes from student work or student information.</p>
-  </footer>
+  <p class="more">Want the starters themselves, with blanks to fill in? <a href="sentence-starters.html">Starting with Claude Sentence Frames</a></p>
 </div>
 
 <script>
@@ -278,548 +146,29 @@
     ]
   };
 
-  var EXAMPLE_PREFIX = "Remember this for every thread in this project: ";
+  /* Old saved data (see the note at the top): read only, never written. */
   var STORE_KEY = "teachertools:claude-starter-kit:v1";
-  // This kit began as sentence-starters.html (2026-12-05). Blanks a teacher typed there
-  // are copied across once, the first time the kit finds nothing of its own.
-  var OLD_KEYS = ["teachertools:sentence-starters:v1"];
-
-  /* Storage guard, the way seating-chart.html does it: with storage blocked
-     the page still renders and copies; it just forgets on reload. */
-  var LS_OK = (function(){
-    try{ var k = STORE_KEY + ":test"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }
-    catch(e){ return false; }
-  })();
-
-  /* Everything this page keeps, in one object under STORE_KEY:
-     blanks (typed values, "<lineId>#<n>"), ticks and ownRules (Part 2),
-     stars and ownStarters (Part 3). Save file / Open file move this object
-     between computers. */
-  var state;
-  function emptyState(){ return { v:1, blanks:{}, ticks:{}, ownRules:[], stars:{}, ownStarters:[] }; }
-  /* Copy only what a page like this could have written: strings and true. */
-  function cleanState(got){
-    var st = emptyState();
-    if(!got || typeof got !== "object") return st;
-    if(got.blanks && typeof got.blanks === "object"){
-      Object.keys(got.blanks).forEach(function(k){ if(typeof got.blanks[k] === "string") st.blanks[k] = got.blanks[k]; });
-    }
-    if(got.ticks && typeof got.ticks === "object"){
-      Object.keys(got.ticks).forEach(function(k){ if(got.ticks[k] === true) st.ticks[k] = true; });
-    }
-    if(Array.isArray(got.ownRules)){
-      got.ownRules.forEach(function(o){
-        if(o && typeof o.id === "string" && typeof o.text === "string" && o.text.trim())
-          st.ownRules.push({ id:o.id, text:o.text, on:o.on !== false });
-      });
-    }
-    if(got.stars && typeof got.stars === "object"){
-      Object.keys(got.stars).forEach(function(k){ if(got.stars[k] === true) st.stars[k] = true; });
-    }
-    if(Array.isArray(got.ownStarters)){
+  var ownStarters = [];
+  try{
+    var got = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(got && Array.isArray(got.ownStarters)){
       got.ownStarters.forEach(function(o){
-        if(o && typeof o.id === "string" && /^own-[a-z0-9]+$/.test(o.id) && typeof o.text === "string" && o.text.trim())
-          st.ownStarters.push({ id:o.id, text:o.text, note: typeof o.note === "string" ? o.note : "" });
+        if(o && typeof o.text === "string" && o.text.trim()) ownStarters.push(o.text.replace(/\s+/g, " ").trim());
       });
     }
-    return st;
-  }
-  state = emptyState();
-  if(LS_OK){
-    try{
-      var raw = localStorage.getItem(STORE_KEY);
-      for(var k = 0; raw === null && k < OLD_KEYS.length; k++){
-        raw = localStorage.getItem(OLD_KEYS[k]);
-        if(raw !== null) localStorage.setItem(STORE_KEY, raw);
-      }
-      if(raw) state = cleanState(JSON.parse(raw));
-    }catch(e){ /* a broken saved value is ignored, not fatal */ }
-  }
-  function save(){
-    if(!LS_OK) return;
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ LS_OK = false; }
-  }
+  }catch(e){ /* storage blocked or a broken saved value: the page works without it */ }
 
-  function el(tag, cls, text){
-    var n = document.createElement(tag);
-    if(cls) n.className = cls;
-    if(text != null) n.textContent = text;
-    return n;
-  }
-
-  /* "Say [this] and [that]" -> text and blank parts. */
-  function parts(text){
-    var out = [], re = /\[([^\]]*)\]/g, last = 0, m;
-    while((m = re.exec(text))){
-      if(m.index > last) out.push({ text: text.slice(last, m.index) });
-      out.push({ hint: m[1] });
-      last = re.lastIndex;
-    }
-    if(last < text.length) out.push({ text: text.slice(last) });
-    return out;
-  }
-
-  /* contenteditable "plaintext-only" where the browser has it; "true" otherwise,
-     with paste and Enter handled below so only plain text ever goes in. */
-  var EDIT_MODE = (function(){
-    var t = document.createElement("span");
-    try{ t.contentEditable = "plaintext-only"; }catch(e){ return "true"; }
-    return t.contentEditable === "plaintext-only" ? "plaintext-only" : "true";
-  })();
-
-  function slotValue(s){ return s.textContent.replace(/\s+/g, " ").trim(); }
-
-  function onSlotInput(e){
-    var s = e.target;
-    // Keep the blank as one plain text node: no markup, no stray <br>.
-    if(s.children.length){ var t = s.textContent; s.textContent = t; placeCaretAtEnd(s); }
-    if(s.textContent === "" && s.innerHTML !== "") s.innerHTML = "";
-    var key = s.getAttribute("data-key");
-    var v = s.textContent.replace(/[\r\n]+/g, " ");
-    if(v.trim() === "") delete state.blanks[key]; else state.blanks[key] = v;
-    // The same blank can appear in more than one place: keep them in step.
-    document.querySelectorAll('.slot[data-key="' + key + '"]').forEach(function(o){
-      if(o !== s && o.textContent !== v) o.textContent = v;
-    });
-    save();
-    refreshRules();
-  }
-  function placeCaretAtEnd(n){
-    var r = document.createRange(); r.selectNodeContents(n); r.collapse(false);
-    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-  }
-  function onSlotKey(e){ if(e.key === "Enter"){ e.preventDefault(); } }
-  function onSlotPaste(e){
-    e.preventDefault();
-    var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/[\r\n]+/g, " ");
-    if(!document.execCommand || !document.execCommand("insertText", false, t)){
-      var sel = window.getSelection();
-      if(sel.rangeCount){ var r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(document.createTextNode(t)); r.collapse(false); }
-      onSlotInput({ target: e.currentTarget });
-    }
-  }
-
-  /* Build a sentence with its blanks into `into`. */
-  function renderText(lineId, text, into){
-    var n = 0;
-    parts(text).forEach(function(p){
-      if(p.text != null){ into.appendChild(document.createTextNode(p.text)); return; }
-      var key = lineId + "#" + (n++);
-      var s = el("span", "slot");
-      s.contentEditable = EDIT_MODE;
-      s.setAttribute("role", "textbox");
-      s.setAttribute("aria-label", p.hint);
-      s.setAttribute("data-hint", p.hint);
-      s.setAttribute("data-key", key);
-      s.spellcheck = true;
-      if(state.blanks[key]) s.textContent = state.blanks[key];
-      s.addEventListener("input", onSlotInput);
-      s.addEventListener("keydown", onSlotKey);
-      s.addEventListener("paste", onSlotPaste);
-      into.appendChild(s);
-    });
-  }
-
-  /* The text a Copy button gives: typed value, or [the hint] where empty. */
-  function lineText(node){
-    var out = "";
-    node.childNodes.forEach(function(c){
-      if(c.nodeType === 3) out += c.nodeValue;
-      else if(c.classList && c.classList.contains("slot")){
-        var v = slotValue(c);
-        out += v ? v : "[" + c.getAttribute("data-hint") + "]";
-      }
-    });
-    return out;
-  }
-
-  function fallbackCopy(text){
-    var ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    var ok = false;
-    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-  function selectNode(n){
-    var r = document.createRange(); r.selectNodeContents(n);
-    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-  }
-  function flash(btn, word){
-    btn.textContent = word; btn.classList.add("done");
-    clearTimeout(btn._t);
-    btn._t = setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
-  }
-  function doCopy(btn, textNode, prefix){
-    copyText(btn, (prefix || "") + lineText(textNode), textNode);
-  }
-  function copyText(btn, text, selectTarget){
-    function fail(){
-      if(fallbackCopy(text)) flash(btn, "Copied");
-      else { selectNode(selectTarget); flash(btn, "Selected"); }
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ flash(btn, "Copied"); }, fail);
-    } else fail();
-  }
-
-  /* One copyable line: [label] text + Copy button. */
-  function copyLine(lineId, text, opts){
-    var row = el("div", "row" + (opts.sub ? " sub" : ""));
-    var box = el("div", "text");
-    if(opts.label) box.appendChild(el("span", "label", opts.label));
-    var t = el("span", opts.sub ? "said" : "line said");
-    t.setAttribute("data-line", lineId);
-    renderText(lineId, text, t);
-    box.appendChild(t);
-    var b = el("button", "copy", "Copy");
-    b.type = "button";
-    b.setAttribute("aria-label", "Copy" + (opts.label ? " " + opts.label.toLowerCase() : "") + ": " + text.replace(/\[([^\]]*)\]/g, "$1").slice(0, 60));
-    b.addEventListener("click", function(){ doCopy(b, t, opts.prefix); });
-    row.appendChild(box); row.appendChild(b);
-    return row;
-  }
-
-  /* ── My project rules (Part 2) ──
-     The 9 lines marked "rule": true, in data order. A rule's wording is its
-     ruleText if it has one, else its text. Its blanks share keys with the
-     same line's strip, so one value shows in both places. */
-  var RULES = [];
-  DATA.starters.forEach(function(s){
-    if(s.rule) RULES.push({ id:s.id, text:s.ruleText || s.text });
-    (s.examples || []).forEach(function(x){ if(x.rule) RULES.push({ id:x.id, text:x.text }); });
-  });
-  var RULES_HEAD = "Rules for every thread in this project:";
-  var rulesUi = null;
-
-  function tickBox(id, checked, labelledBy, onChange){
-    var c = document.createElement("input");
-    c.type = "checkbox"; c.id = "tick-" + id; c.checked = checked;
-    c.setAttribute("aria-labelledby", labelledBy);
-    c.addEventListener("change", function(){ onChange(c.checked); });
-    return c;
-  }
-
-  function buildRules(){
-    var sec = el("section", "group rules-sec");
-    sec.id = "rules";
-    var head = el("div", "ghead");
-    head.appendChild(el("h2", null, "My project rules"));
-    sec.appendChild(head);
-    var grid = el("div", "rules-grid");
-    var listCard = el("div", "starter rules-list");
-    var ul = el("ul", "rlist");
-    RULES.forEach(function(rule){
-      var li = el("li", "rule");
-      var t = el("span", "rtext said");
-      t.id = "rt-" + rule.id;
-      renderText(rule.id, rule.text, t);
-      li.appendChild(tickBox(rule.id, !!state.ticks[rule.id], t.id, function(on){
-        if(on) state.ticks[rule.id] = true; else delete state.ticks[rule.id];
-        save(); refreshRules();
-      }));
-      li.appendChild(t);
-      ul.appendChild(li);
-    });
-    listCard.appendChild(ul);
-    var ownUl = el("ul", "rlist own");
-    listCard.appendChild(ownUl);
-
-    var add = el("div", "addrule");
-    var lab = el("label", null, "Add your own rule");
-    lab.setAttribute("for", "ownRule");
-    var inp = document.createElement("input");
-    inp.type = "text"; inp.id = "ownRule"; inp.autocomplete = "off";
-    var addBtn = el("button", "copy", "Add"); addBtn.type = "button";
-    function addOwn(){
-      var v = inp.value.replace(/\s+/g, " ").trim();
-      if(!v) return;
-      state.ownRules.push({ id:"own-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:v, on:true });
-      inp.value = "";
-      save(); drawOwn(); refreshRules();
-    }
-    addBtn.addEventListener("click", addOwn);
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addOwn(); } });
-    var row = el("div", "addrow"); row.appendChild(inp); row.appendChild(addBtn);
-    add.appendChild(lab); add.appendChild(row);
-    listCard.appendChild(add);
-
-    var outCard = el("div", "starter rules-out");
-    outCard.appendChild(el("span", "label", "Your rules, ready to paste"));
-    var out = el("pre", "out");
-    out.id = "rulesOut"; out.tabIndex = 0;
-    out.setAttribute("aria-label", "Your rules, ready to paste");
-    out.setAttribute("aria-live", "polite");
-    var copyBtn = el("button", "copy", "Copy"); copyBtn.type = "button"; copyBtn.id = "rulesCopy";
-    copyBtn.setAttribute("aria-label", "Copy your rules");
-    copyBtn.addEventListener("click", function(){ var t = rulesBlock(); if(t) copyText(copyBtn, t, out); });
-    outCard.appendChild(out);
-    var foot = el("div", "outfoot");
-    foot.appendChild(el("p", "hint", "Paste this into your project: the gear in the project header, then Memory > Project instructions."));
-    foot.appendChild(copyBtn);
-    outCard.appendChild(foot);
-
-    grid.appendChild(listCard); grid.appendChild(outCard);
-    sec.appendChild(grid);
-
-    function drawOwn(){
-      ownUl.textContent = "";
-      state.ownRules.forEach(function(o){
-        var li = el("li", "rule");
-        var t = el("span", "rtext", o.text);   // shown as text, never as HTML
-        t.id = "rt-" + o.id;
-        li.appendChild(tickBox(o.id, o.on, t.id, function(on){ o.on = on; save(); refreshRules(); }));
-        li.appendChild(t);
-        var rm = el("button", "plain small", "Remove"); rm.type = "button";
-        rm.setAttribute("aria-label", "Remove rule: " + o.text.slice(0, 60));
-        rm.addEventListener("click", function(){
-          state.ownRules = state.ownRules.filter(function(x){ return x !== o; });
-          save(); drawOwn(); refreshRules();
-        });
-        li.appendChild(rm);
-        ownUl.appendChild(li);
-      });
-    }
-    drawOwn();
-    rulesUi = { out:out, copy:copyBtn };
-    return sec;
-  }
-
-  function rulesBlock(){
-    var lines = [];
-    RULES.forEach(function(rule){
-      if(!state.ticks[rule.id]) return;
-      var t = document.getElementById("rt-" + rule.id);
-      if(t) lines.push(lineText(t));
-    });
-    state.ownRules.forEach(function(o){ if(o.on) lines.push(o.text); });
-    return lines.length ? RULES_HEAD + "\n- " + lines.join("\n- ") : "";
-  }
-  function refreshRules(){
-    if(!rulesUi) return;
-    var t = rulesBlock();
-    rulesUi.out.textContent = t;
-    rulesUi.copy.disabled = !t;
-  }
-
-  /* ── Draw the page from DATA ── */
-  var main = document.getElementById("groups");
-  var jump = document.getElementById("jump");
-  document.getElementById("count").textContent = String(DATA.starters.length);
-  function newId(){ return "own-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-
-  /* One built-in starter as a strip. The copy in My starters has no id, so
-     #addresses keep pointing at the strip in its group. */
-  function starterCard(s, inMine){
-    var art = el("article", "starter");
-    if(!inMine) art.id = s.id;
-    var first = copyLine(s.id, s.text, {});
-    var star = el("button", "star");
-    star.type = "button";
-    star.setAttribute("aria-pressed", state.stars[s.id] ? "true" : "false");
-    star.setAttribute("aria-label", "Star: " + s.text.replace(/\[([^\]]*)\]/g, "$1").slice(0, 60));
-    star.title = "Star it to keep it in My starters";
-    star.textContent = state.stars[s.id] ? "★" : "☆";
-    star.addEventListener("click", function(){
-      if(state.stars[s.id]) delete state.stars[s.id]; else state.stars[s.id] = true;
-      save();
-      document.querySelectorAll('.star[data-for="' + s.id + '"]').forEach(function(b){
-        b.setAttribute("aria-pressed", state.stars[s.id] ? "true" : "false");
-        b.textContent = state.stars[s.id] ? "★" : "☆";
-      });
-      drawMine();
-    });
-    star.setAttribute("data-for", s.id);
-    first.insertBefore(star, first.lastChild);
-    art.appendChild(first);
-    if(s.then) art.appendChild(copyLine(s.id + ":then", s.then, { sub:true, label:"Then" }));
-    var exBox = s.examples ? art.appendChild(el("div", "examples")) : null;
-    (s.examples || []).forEach(function(x){
-      exBox.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
-    });
-    var why = el("p", "why");
-    why.appendChild(el("span", "label", "Why it works"));
-    why.appendChild(document.createTextNode(s.why));
-    art.appendChild(why);
-    return art;
-  }
-
-  /* ── My starters (Part 3): starred strips, then the teacher's own ── */
-  var mine = { sec:null, cards:null };
-  function buildMine(){
-    var sec = el("section", "group mine-sec");
-    sec.id = "mine";
-    var head = el("div", "ghead");
-    head.appendChild(el("h2", null, "My starters"));
-    sec.appendChild(head);
-    var cards = el("div", "cards");
-    sec.appendChild(cards);
-
-    var add = el("div", "starter addstarter");
-    add.appendChild(el("h3", "subhead", "Add your own starter"));
-    var f = starterForm("", "", "Add", function(text, note){
-      state.ownStarters.push({ id:newId(), text:text, note:note });
-      save(); drawMine();
-      return true;
-    });
-    add.appendChild(f);
-    sec.appendChild(add);
-    mine.sec = sec; mine.cards = cards;
-    return sec;
-  }
-
-  /* Sentence + optional note. Words in [square brackets] become blanks. */
-  function starterForm(text, note, verb, onDone, onCancel){
-    var form = el("div", "sform");
-    var uid = newId();
-    var l1 = el("label", null, "Your starter (put a blank in [square brackets])"); l1.setAttribute("for", "t-" + uid);
-    var t = document.createElement("textarea"); t.id = "t-" + uid; t.rows = 2; t.value = text;
-    var l2 = el("label", null, "Note (optional)"); l2.setAttribute("for", "n-" + uid);
-    var n = document.createElement("input"); n.type = "text"; n.id = "n-" + uid; n.value = note; n.autocomplete = "off";
-    var row = el("div", "formbtns");
-    var go = el("button", "copy", verb); go.type = "button";
-    go.addEventListener("click", function(){
-      var v = t.value.replace(/\s+/g, " ").trim();
-      if(!v){ t.focus(); return; }
-      if(onDone(v, n.value.replace(/\s+/g, " ").trim())){ t.value = ""; n.value = ""; }
-    });
-    row.appendChild(go);
-    if(onCancel){ var c = el("button", "plain", "Cancel"); c.type = "button"; c.addEventListener("click", onCancel); row.appendChild(c); }
-    form.appendChild(l1); form.appendChild(t); form.appendChild(l2); form.appendChild(n); form.appendChild(row);
-    return form;
-  }
-
-  function ownCard(o){
-    var art = el("article", "starter own");
-    art.appendChild(copyLine(o.id, o.text, {}));          // own text is drawn as text, never as HTML
-    if(o.note){
-      var nt = el("p", "why");
-      nt.appendChild(el("span", "label", "Note"));
-      nt.appendChild(document.createTextNode(o.note));
-      art.appendChild(nt);
-    }
-    var acts = el("div", "acts");
-    var ed = el("button", "plain small", "Edit"); ed.type = "button";
-    var del = el("button", "plain small", "Delete"); del.type = "button";
-    ed.addEventListener("click", function(){
-      var f = starterForm(o.text, o.note, "Save", function(text, note){
-        if(text !== o.text){
-          Object.keys(state.blanks).forEach(function(k){ if(k.indexOf(o.id + "#") === 0) delete state.blanks[k]; });
-        }
-        o.text = text; o.note = note; save(); drawMine(); return false;
-      }, function(){ drawMine(); });
-      art.textContent = ""; art.appendChild(f);
-      f.querySelector("textarea").focus();
-    });
-    del.addEventListener("click", function(){
-      // Ask once, in place: no pop-up dialog.
-      acts.textContent = "";
-      acts.appendChild(el("span", "ask", "Delete this starter?"));
-      var yes = el("button", "plain small danger", "Yes, delete"); yes.type = "button";
-      var no = el("button", "plain small", "Keep it"); no.type = "button";
-      yes.addEventListener("click", function(){
-        state.ownStarters = state.ownStarters.filter(function(x){ return x !== o; });
-        Object.keys(state.blanks).forEach(function(k){ if(k.indexOf(o.id + "#") === 0) delete state.blanks[k]; });
-        save(); drawMine();
-      });
-      no.addEventListener("click", function(){ drawMine(); });
-      acts.appendChild(yes); acts.appendChild(no);
-      no.focus();
-    });
-    acts.appendChild(ed); acts.appendChild(del);
-    art.appendChild(acts);
-    return art;
-  }
-
-  function drawMine(){
-    var c = mine.cards;
-    c.textContent = "";
-    var starred = DATA.starters.filter(function(s){ return state.stars[s.id]; });
-    starred.forEach(function(s){ c.appendChild(starterCard(s, true)); });
-    state.ownStarters.forEach(function(o){ c.appendChild(ownCard(o)); });
-    if(!starred.length && !state.ownStarters.length) c.appendChild(el("p", "emptynote", "Star a starter, or add your own."));
-  }
-
-  function drawAll(){
-    main.textContent = ""; jump.textContent = "";
-    rulesUi = null;
-    main.appendChild(buildMine());
-    var ma = el("a", "rules", "My starters"); ma.href = "#mine"; jump.appendChild(ma);
-    DATA.groups.forEach(function(g){
-      var sec = el("section", "group" + (g.bonus ? " bonus" : ""));
-      sec.id = g.id;
-      if(g.bonus) sec.appendChild(el("span", "bonus-tag", "Bonus"));
-      var head = el("div", "ghead");
-      if(!g.bonus){ var n = el("span", "num", String(g.num)); n.setAttribute("aria-hidden", "true"); head.appendChild(n); }
-      var h = el("h2", null, g.title);
-      if(!g.bonus){ var sr = el("span", null, g.num + ". "); sr.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; h.insertBefore(sr, h.firstChild); }
-      head.appendChild(h);
-      sec.appendChild(head);
-      sec.appendChild(el("p", "gblurb", g.blurb));
-      if(g.id === "lessons"){
-        // Pointers to sibling tools on the shelf (not part of DATA, so check 8 is unaffected).
-        var more = el("p", "gblurb more");
-        more.appendChild(document.createTextNode("Building a non-fiction reading or informative article? Open "));
-        var ln = el("a", null, "Structured Reading Handouts"); ln.href = "nonfiction-article-handouts.html";
-        more.appendChild(ln); more.appendChild(document.createTextNode("."));
-        sec.appendChild(more);
-      }
-      var cards = el("div", "cards");
-      sec.appendChild(cards);
-      DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){ cards.appendChild(starterCard(s, false)); });
-      main.appendChild(sec);
-
-      var a = el("a", g.bonus ? "bonus" : null, g.bonus ? g.title : g.num + " " + g.title);
-      a.href = "#" + g.id;
-      jump.appendChild(a);
-
-      if(g.id === "setup"){
-        main.appendChild(buildRules());
-        var ra = el("a", "rules", "My project rules");
-        ra.href = "#rules";
-        jump.appendChild(ra);
-      }
-    });
-    drawMine();
-    refreshRules();
-  }
-  drawAll();
-
-  // Forget saved values for built-in blanks that no longer exist (a starter lost a blank).
-  var live = {};
-  document.querySelectorAll(".slot").forEach(function(s){ live[s.getAttribute("data-key")] = true; });
-  state.ownStarters.forEach(function(o){ parts(o.text).filter(function(p){ return p.hint != null; }).forEach(function(p, i){ live[o.id + "#" + i] = true; }); });
-  var stale = Object.keys(state.blanks).filter(function(k){ return !live[k]; });
-  if(stale.length){ stale.forEach(function(k){ delete state.blanks[k]; }); save(); }
-
-  document.getElementById("clearBlanks").addEventListener("click", function(){
-    state.blanks = {};
-    document.querySelectorAll(".slot").forEach(function(s){ s.textContent = ""; });
-    save();          // ticks, own rules, stars and own starters stay
-    refreshRules();
-  });
-
-  /* ── "Not sure which starter to use?" (Part 4) ──
-     The page never calls Claude: it writes a request the teacher pastes.
-     Blanks are always written as [the hint] here, so Claude fills them for
-     this job. Example lines are left out. What is typed here is not saved. */
+  /* The prompt. Blanks are written as [the hint], so Claude fills them for this job. */
   function starterListText(){
     var lines = [], n = 0;
     DATA.starters.forEach(function(s){
       lines.push((++n) + ". " + s.text);
       if(s.then) lines.push("   Then: " + s.then);
     });
-    state.ownStarters.forEach(function(o){ lines.push((++n) + ". " + o.text); });
+    ownStarters.forEach(function(t){ lines.push((++n) + ". " + t); });
     return lines.join("\n");
   }
   function makingText(){ return document.getElementById("making").value.replace(/\s+/g, " ").trim(); }
-  function requestText(){
-    return "I'm a teacher. I'm about to make this with you: " + makingText() + "\n\n" +
-      "Below are sentence starters I can send you. Pick the three I should send first for this job, in the order I should send them. For each one, fill in the [blanks] for my job and say in one line why it fits. Then stop and wait for me to pick.\n\n" +
-      "Starters:\n" + starterListText();
-  }
   function interviewText(){
     var m = makingText();
     return "I'm a teacher, and I'm working in a Claude project. " + (m ? "I want to make this: " + m : "First, ask me what I'm making.") + "\n\n" +
@@ -830,73 +179,44 @@
       "Never ask me for student names or other student information.\n\n" +
       "Starters:\n" + starterListText();
   }
-  (function(){
-    var making = document.getElementById("making");
-    var write = document.getElementById("writeReq");
-    var wrap = document.getElementById("reqWrap");
-    var out = document.getElementById("reqOut");
-    var cp = document.getElementById("reqCopy");
-    function show(t){ out.textContent = t; wrap.hidden = false; }
-    making.addEventListener("input", function(){ write.disabled = !makingText(); });
-    write.addEventListener("click", function(){ if(makingText()) show(requestText()); });
-    document.getElementById("walkMe").addEventListener("click", function(){ show(interviewText()); });
-    cp.addEventListener("click", function(){ if(out.textContent) copyText(cp, out.textContent, out); });
-  })();
 
-  /* ── Save file / Open file: the backup that moves between computers ── */
-  var FILE_APP = "teachertools:claude-starter-kit";
-  var fileMsg = document.getElementById("fileMsg");
-  var fileAsk = document.getElementById("fileAsk");
-  var pending = null;
-  function say(text){ fileMsg.textContent = text; }
-  document.getElementById("saveFile").addEventListener("click", function(){
-    var payload = { app:FILE_APP, v:1, saved:new Date().toISOString(), data:state };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "claude-starter-kit-backup.json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    say("Saved claude-starter-kit-backup.json to your downloads.");
-  });
-  var picker = document.getElementById("openPicker");
-  document.getElementById("openFile").addEventListener("click", function(){ picker.value = ""; picker.click(); });
-  picker.addEventListener("change", function(){
-    var file = picker.files && picker.files[0];
-    if(!file) return;
-    var rd = new FileReader();
-    rd.onload = function(){
-      var got = null;
-      try{ got = JSON.parse(String(rd.result)); }catch(e){ got = null; }
-      if(!got || got.app !== FILE_APP || !got.data || typeof got.data !== "object"){
-        pending = null; fileAsk.hidden = true;
-        say("That file isn't a backup from this page, so nothing changed.");
-        return;
-      }
-      pending = cleanState(got.data);
-      say("");
-      fileAsk.hidden = false;
-      document.getElementById("fileYes").focus();
-    };
-    rd.onerror = function(){ say("That file couldn't be read, so nothing changed."); };
-    rd.readAsText(file);
-  });
-  document.getElementById("fileYes").addEventListener("click", function(){
-    if(!pending) return;
-    state = pending; pending = null;
-    save(); drawAll();
-    fileAsk.hidden = true;
-    say("Opened. Everything from the file is back.");
-  });
-  document.getElementById("fileNo").addEventListener("click", function(){
-    pending = null; fileAsk.hidden = true; say("Nothing changed.");
-  });
-
-  // The page was drawn after load, so jump to a #starter address by hand.
-  if(location.hash.length > 1){
-    var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if(t) t.scrollIntoView({ behavior:"instant", block:"start" });
+  /* Copy, with fallbacks: execCommand, then select the text for Ctrl+C. */
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
   }
+  function flash(btn, word){
+    btn.textContent = word;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
+  }
+  function copyText(btn, text, target){
+    function fail(){
+      if(fallbackCopy(text)) flash(btn, "Copied");
+      else {
+        var r = document.createRange(); r.selectNodeContents(target);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        flash(btn, "Selected");
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash(btn, "Copied"); }, fail);
+    } else fail();
+  }
+
+  var making = document.getElementById("making");
+  var out = document.getElementById("reqOut");
+  var cp = document.getElementById("reqCopy");
+  function draw(){ out.textContent = interviewText(); }
+  making.addEventListener("input", draw);
+  cp.addEventListener("click", function(){ draw(); copyText(cp, out.textContent, out); });
+  draw();
 })();
 </script>
 </body>

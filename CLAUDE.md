@@ -60,8 +60,10 @@ Every tool page must:
 
 ## Sentence Starters and the Claude Starter Kit: keep them in step
 
-- `sentence-starters.html` is the simple page (the starters, blanks and Copy). `claude-starter-kit.html` is the full
-  app (rules builder, My starters, the request writer). Both stay, for teachers who prefer either.
+- `sentence-starters.html` is the starters page (the starters, blanks, Copy and the three habits).
+  `claude-starter-kit.html` is the short interview page: set up a project, answer "What are you making?", copy one
+  interview prompt. The prompt lists every starter from its DATA block. Keep the kit that short: the interview covers
+  the rest (Jonathan, 2026-12-05). The interview prompt's wording is his approved text.
 - Their starter data (`var DATA = {...}`) is identical. Change both files in the same commit.
   `tools/checks.mjs` check 8 fails if the two blocks differ.
 - The starters and their "Why it works" lines are Jonathan's wording. Never reword, add or remove one without

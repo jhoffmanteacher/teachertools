@@ -51,7 +51,6 @@ const WIDTHS = [{ w: 1440, h: 900, mobile: false }, { w: 390, h: 844, mobile: tr
 // A walk found on a page not listed still runs.
 const EXPECT = {
   'sentence-starters.html': ['blanks'],
-  'claude-starter-kit.html': ['blanks'],
   'seating-chart.html': ['roster'],
   'phone-pocket-poster.html': ['roster'],
   'name-picker.html': ['roster'],

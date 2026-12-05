@@ -85,7 +85,7 @@ catch { files = readdirSync(ROOT); }
 check('7', `no data files committed (${files.length} files)`,
   files.filter(f => DATA.test(f)).map(f => `${f} looks like a data file; the site is public`));
 
-// 8 — the Sentence Starters page and the Claude Starter Kit show the same
+// 8 — the Sentence Starters page shows the starters and the Claude Starter Kit's interview prompt lists the same
 // starters, so their DATA blocks must match character for character.
 const SAME_DATA = [['sentence-starters.html', 'claude-starter-kit.html']];
 const p8 = [];
