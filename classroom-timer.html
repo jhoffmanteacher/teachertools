@@ -143,15 +143,19 @@
   .board.allbig[data-n="3"],.board.allbig[data-n="5"],.board.allbig[data-n="6"]{grid-template-columns:1fr 1fr 1fr}
   .board.allbig .timer{justify-content:center;min-height:0;overflow:hidden}
   .timer.big .setup,.timer.big .remove,.board.allbig .setup,.board.allbig .remove{display:none}
-  .timer.big input.label,.board.allbig input.label{background:transparent;border-color:transparent;pointer-events:none}
-  .timer.big input.label:placeholder-shown,.board.allbig input.label:placeholder-shown{visibility:hidden}
-  .timer.big input.label{font-size:clamp(28px,5vh,64px)}
+  /* Full screen shows the note as wrapping text, so a long note is never cut off. */
+  .shownote{display:none;flex:1 1 auto;min-width:0;margin:0;padding:6px 12px;min-height:calc(1.15em + 12px);
+    font-family:var(--font-head);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+  .timer.big input.label,.board.allbig input.label{display:none}
+  .timer.big .shownote,.board.allbig .shownote{display:block}
+  .timer.big .shownote{font-size:clamp(28px,5vh,64px)}
   .timer.big .status{font-size:clamp(22px,4vh,48px);min-height:1.4em}
   .timer.big .digits{font-size:min(28vw,52vh)}
   .timer.big .over{font-size:clamp(19px,3vh,36px)}
   .timer.big .bar{width:min(90vw,1600px);height:clamp(14px,2vh,26px)}
   .board.allbig .act-big,.board.allbig .act-one,.timer.big .act-one{display:none}
-  .board.allbig input.label{font-size:clamp(22px,6cqi,56px)}
+  .board.allbig .shownote{font-size:clamp(22px,6cqi,56px)}
+  .board.allbig .timer.longnote .shownote{font-size:clamp(18px,4cqi,40px)}  /* so it fits beside the others */
   .board.allbig .status{font-size:clamp(20px,4cqi,40px)}
   .board.allbig .digits{font-size:min(28cqi,30vh)}
   .board.allbig[data-n="2"] .digits,.board.allbig[data-n="3"] .digits{font-size:min(28cqi,55vh)}
@@ -200,6 +204,7 @@
   <section class="card timer" aria-label="Timer">
     <div class="tophead">
       <input class="label" type="text" maxlength="60" placeholder="What is this timer for? (optional)" aria-label="Note for this timer">
+      <p class="shownote"></p>
       <button class="remove" type="button">Remove</button>
     </div>
     <p class="status">Ready</p>
@@ -324,6 +329,8 @@
     var ps = t.el.querySelectorAll(".preset");
     for(var i = 0; i < ps.length; i++) ps[i].classList.toggle("on", +ps[i].getAttribute("data-sec") === t.total);
     t.el.setAttribute("aria-label", t.label ? "Timer: " + t.label : "Timer");
+    t.q(".shownote").textContent = t.label;
+    t.el.classList.toggle("longnote", t.label.length > 28);
   }
   function renderAll(){
     timers.forEach(render);
