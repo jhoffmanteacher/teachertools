@@ -366,8 +366,8 @@
 
   function kindOf(s){
     s = s.toLowerCase();
-    if(/multiple\s*answers?|select\s+all|choose\s+all|check\s+all|all\s+that\s+apply/.test(s)) return "ma";
-    if(/multiple\s*choice|\bmc\b/.test(s)) return "mc";
+    if(/multiple[\s-]*answers?|select\s+all|choose\s+all|check\s+all|all\s+that\s+apply/.test(s)) return "ma";
+    if(/multiple[\s-]*choice|\bmc\b/.test(s)) return "mc";
     if(/true|\bt\s*\/\s*f\b/.test(s)) return "tf";
     if(/match/.test(s)) return "match";
     if(/fill|blank/.test(s)) return "fill";
