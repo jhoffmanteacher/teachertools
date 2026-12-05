@@ -86,7 +86,7 @@
           <li><b>Answer Claude's questions.</b> It asks one at a time: the new topic, your students' level and a few details. Say "skip" to any of them.</li>
           <li><b>Download the Word file</b> Claude makes. For a Google Doc, upload it to Google Drive and open it with Google Docs.</li>
         </ol>
-        <div class="btns"><button id="copy" type="button">Copy the prompt</button></div>
+        <div class="btns"><button id="copy" type="button">Click here to copy the request to paste into Claude</button></div>
         <p class="status" id="st" role="status"></p>
         <details>
           <summary>See the prompt</summary>
@@ -161,7 +161,7 @@
       if(ok){
         btn.textContent = "Copied";
         clearTimeout(btn._t);
-        btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
+        btn._t = setTimeout(function(){ btn.textContent = "Click here to copy the request to paste into Claude"; }, 1600);
       }
       say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the prompt\", select it and copy it.");
     }

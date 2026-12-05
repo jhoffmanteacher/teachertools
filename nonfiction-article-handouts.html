@@ -173,8 +173,9 @@
 
       <section class="step" aria-labelledby="h4s">
         <div class="shead"><span class="num">4</span><h2 id="h4s">Ask Claude to fill it in</h2></div>
+        <div class="btns"><button class="main" id="copyreq" type="button">Click here to copy the request to paste into Claude</button></div>
+        <p class="status" id="st4" role="status"></p>
         <textarea id="req" readonly aria-label="Request to paste into Claude"></textarea>
-        <div class="btns"><button class="main" id="copyreq" type="button">Copy request</button></div>
         <ol>
           <li>Open <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> and start a new chat (inside your class project, if you have one).</li>
           <li>Attach the Word template from step 3 with the paperclip or <b>+</b> button.</li>
@@ -182,7 +183,6 @@
           <li>Answer Claude's questions, then download the Word file it makes.</li>
           <li>Want a Google Doc? Upload that Word file to Google Drive, then open it with Google Docs.</li>
         </ol>
-        <p class="status" id="st4" role="status"></p>
       </section>
     </main>
 
@@ -748,7 +748,7 @@
     }
     function done(ok){
       flash(btn, ok);
-      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the text above and copy it.");
+      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the request below and copy it.");
     }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
     else fallback();
