@@ -214,6 +214,9 @@ const HELPERS = `
     near(el, re, not){ for (let a = el.parentElement; a; a = a.parentElement) {
       const b = __tt.buttons(a).filter(b => re.test(__tt.label(b)) && !(not && not.test(__tt.label(b))));
       if (b.length) return b.find(x => /primary/.test(x.className)) || b[0]; } return null; },
+    // Inside a box that scrolls or clips sideways, or fixed: not the page's own overflow.
+    clipped(e){ for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a); if (s.overflowX !== 'visible' || s.position === 'fixed') return true; } return false; },
     pageText(){ const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let s = '', n;
       while ((n = w.nextNode())) if (!n.parentElement.closest('textarea,script,style,template,option')) s += n.nodeValue + ' ';
       return s; },
@@ -307,7 +310,7 @@ for (const page of PAGES) {
     const info = await tt(`(() => ({
       title: document.title, text: document.body.innerText.trim().length,
       sw: document.documentElement.scrollWidth, iw: innerWidth,
-      wide: [...document.querySelectorAll('body *')].filter(e => __tt.vis(e) && e.getBoundingClientRect().right > ${W.w} + 1 && !e.closest('[style*="position: fixed"]'))
+      wide: [...document.querySelectorAll('body *')].filter(e => __tt.vis(e) && e.getBoundingClientRect().right > ${W.w} + 1 && !__tt.clipped(e))
               .slice(0, 3).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')),
       home: !!([...document.querySelectorAll('a.home')].find(a => a.getAttribute('href') === 'index.html' && __tt.vis(a))),
       cards: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
