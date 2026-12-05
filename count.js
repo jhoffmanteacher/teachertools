@@ -21,10 +21,10 @@
    a file:// page, or the stats page itself.
    ══════════════════════════════════════════════════════════════════════ */
 var TT_FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'AIzaSyDLm5OaVQutwp4c5ujvlWlRkkQVvpVpl0E',
+  authDomain: 'teacher-tools-52fa6.firebaseapp.com',
+  projectId: 'teacher-tools-52fa6',
+  appId: '1:998669682418:web:78121e928ddc0048a1f26b'
 };
 
 (function () {
