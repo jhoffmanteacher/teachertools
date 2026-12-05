@@ -2,102 +2,117 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Teacher Tools</title>
 
 <!-- ══════════════════════════════════════════════════════════════════════
-     The shelf. It has no content of its own — every card comes from the
-     TEACHER_TOOLS list in tools.js, so adding a tool means editing that
-     one file and nothing else.
+     The shelf. Every card comes from the TEACHER_TOOLS list in tools.js,
+     so adding a tool means editing that one file and nothing else.
 
-     Deliberately dependency-free: no build step, no framework, no CDN
-     scripts. Open it off the filesystem or serve it from GitHub Pages and
-     it behaves the same. The point of the shelf is that a tool generated
-     in one sitting can be dropped in without learning how anything here
-     is wired.
+     No build step, no framework, no scripts from a CDN. The only outside
+     request is the two Google Fonts; without them it falls back to system
+     fonts and still works.
+
+     The look matches the Sentence Starters page: light background, white
+     cards, one blue accent, light/dark following the computer's setting.
      ══════════════════════════════════════════════════════════════════════ -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 
 <style>
   :root{
-    --bg:#101820;
-    --slate:#1D2833;
-    --slate-2:#27333F;
-    --muted:#93A4B2;
-    --brass:#D4A24C;
-    --line:rgba(255,255,255,.10);
-    --font-ui:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    --font-name:"Barlow Condensed","Arial Narrow",-apple-system,sans-serif;
-    --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#f1f4f7;
+    --card:#ffffff;
+    --line:#d5dce4;
+    --ink:#18212b;
+    --muted:#4f5d6b;
+    --accent:#1d57b3;
+    --accent-soft:#e6eefa;
+    --font-body:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-display:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12171d;
+      --card:#1b222b;
+      --line:#2e3844;
+      --ink:#e9eef3;
+      --muted:#a9b6c3;
+      --accent:#7aa7f0;
+      --accent-soft:#1f2f48;
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{background:var(--bg);color:#E8EEF3;font-family:var(--font-ui);
-    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:960px;margin:0 auto;padding:44px 18px 64px}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);
+    font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:44px 24px 56px}
 
-  header.top{padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:26px}
-  h1{font-family:var(--font-name);font-weight:700;font-size:38px;letter-spacing:.02em;
-    margin:0;line-height:1;text-transform:uppercase}
-  header.top p{margin:10px 0 0;color:var(--muted);font-size:13px;max-width:60ch}
+  h1{font-family:var(--font-display);font-weight:700;font-size:44px;line-height:1.1;
+    letter-spacing:-.01em;margin:0}
+  .intro{margin:8px 0 30px;color:var(--muted);font-size:20px}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
-  a.tool{
-    display:flex;gap:13px;align-items:flex-start;text-decoration:none;color:inherit;
-    background:var(--slate);border:1px solid var(--line);border-radius:10px;padding:15px;
-    transition:background .12s ease,border-color .12s ease,transform .12s ease;
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  a.tool{display:flex;flex-direction:column;padding:26px;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    transition:border-color .12s ease,box-shadow .12s ease}
+  a.tool:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(16,32,56,.08)}
+  a.tool:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .mark{width:60px;height:60px;border-radius:6px;margin-bottom:16px;display:flex;
+    align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);
+    font-family:var(--font-display);font-weight:700;font-size:22px}
+  .mark svg{width:34px;height:34px}
+  .nm{font-family:var(--font-display);font-weight:700;font-size:28px;line-height:1.15}
+  .bl{margin:6px 0 0;color:var(--muted);font-size:19px}
+  .go{margin-top:auto;padding-top:16px;color:var(--accent);font-weight:700}
+
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:6px;
+    padding:24px;color:var(--muted)}
+
+  .foot{margin-top:34px;color:var(--muted);font-size:17px}
+
+  @media (max-width:520px){
+    .wrap{padding:28px 16px 40px}
+    h1{font-size:36px}
+    .grid{grid-template-columns:1fr}
   }
-  a.tool:hover{background:var(--slate-2);border-color:rgba(212,162,76,.5);transform:translateY(-1px)}
-  a.tool:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-  .mark{
-    flex:0 0 auto;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;
-    justify-content:center;background:rgba(212,162,76,.14);color:var(--brass);
-    font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;
-  }
-  .tool .nm{font-family:var(--font-name);font-size:21px;font-weight:600;letter-spacing:.01em;
-    line-height:1.05;margin:2px 0 0}
-  .tool .bl{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
-
-  .empty{background:var(--slate);border:1px dashed var(--line);border-radius:10px;
-    padding:22px;color:var(--muted);font-size:13px;line-height:1.6}
-  .empty code{font-family:var(--font-mono);font-size:12px;color:var(--brass)}
-
-  footer.note{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);
-    color:var(--muted);font-size:12px;line-height:1.6;max-width:70ch}
-  footer.note b{color:#C3CFD9;font-weight:600}
-
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
-  <header class="top">
-    <h1>Teacher Tools</h1>
-    <p>Standalone classroom utilities. Each one opens as its own page and works on
-       any computer in the room — nothing to install.</p>
-  </header>
+  <h1>Teacher Tools</h1>
+  <p class="intro">Free tools for your classroom. Nothing to install.</p>
 
   <div class="grid" id="grid"></div>
 
-  <footer class="note">
-    <b>If this is deployed, these pages are public.</b> Anyone who types the address can
-    open them. That's fine as long as no tool here stores real student data — paste a
-    roster in when you use it, and save the result to your own computer.
-  </footer>
+  <p class="foot">Rosters you paste stay on your computer.</p>
 </div>
 
 <script src="tools.js"></script>
 <script>
 (function(){
   "use strict";
+
+  /* Optional picture for a tool's card, keyed by its file name. A tool
+     with no entry here shows its two-letter mark from tools.js instead. */
+  var ICONS = {
+    "seating-chart.html":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/>' +
+      '<rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg>',
+    "sentence-starters.html":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<path d="M4 6h16M4 11h12M4 16h8"/><path d="M17 15l3 3-3 3"/></svg>'
+  };
+
   var grid = document.getElementById("grid");
   var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
 
   if(!tools.length){
     grid.className = "";
-    grid.innerHTML = '<div class="empty">No tools yet. Drop an <code>.html</code> file into ' +
-      'this folder and add a line to <code>tools.js</code>.</div>';
+    grid.innerHTML = '<div class="empty">No tools yet.</div>';
     return;
   }
 
@@ -109,23 +124,28 @@
     var mark = document.createElement("span");
     mark.className = "mark";
     mark.setAttribute("aria-hidden","true");
-    mark.textContent = t.mark || (t.name || "?").charAt(0).toUpperCase();
+    if(ICONS[t.file]) mark.innerHTML = ICONS[t.file];
+    else mark.textContent = t.mark || (t.name || "?").charAt(0).toUpperCase();
+    a.appendChild(mark);
 
-    var body = document.createElement("div");
-    var nm = document.createElement("div");
+    var nm = document.createElement("span");
     nm.className = "nm";
     nm.textContent = t.name || t.file;
-    body.appendChild(nm);
+    a.appendChild(nm);
 
     if(t.blurb){
-      var bl = document.createElement("p");
+      var bl = document.createElement("span");
       bl.className = "bl";
       bl.textContent = t.blurb;
-      body.appendChild(bl);
+      a.appendChild(bl);
     }
 
-    a.appendChild(mark);
-    a.appendChild(body);
+    var go = document.createElement("span");
+    go.className = "go";
+    go.setAttribute("aria-hidden","true");
+    go.textContent = "Open →";
+    a.appendChild(go);
+
     grid.appendChild(a);
   });
 })();
