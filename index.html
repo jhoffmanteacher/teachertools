@@ -97,6 +97,8 @@
 
   .nt{grid-column:1/-1;display:block;margin:6px 0 0;color:var(--muted);font-size:17px;line-height:1.4}
   .nt svg{width:16px;height:16px;margin-right:5px;vertical-align:-2px}
+  .st{grid-column:1/-1;justify-self:start;margin:10px 0 0;padding:2px 9px;border:1px dashed var(--c);border-radius:999px;
+    color:var(--c);font-size:.9rem;font-weight:700}
 
   @media (max-width:760px){
     section.cat{grid-template-columns:1fr;gap:12px}
@@ -173,9 +175,12 @@
     "nonfiction-article-handouts.html":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
       '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>',
-    "handout-builder.html":
+    "handout-templates.html":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
       '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3"/></svg>',
+    "handout-builder.html":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/><path d="M6 12h6M6 16h4"/></svg>',
     "classroom-timer.html":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
       '<circle cx="12" cy="14" r="7"/><path d="M12 14V10.5M10 3h4M12 3v4M18.5 6.5l1.5-1.5"/></svg>'
@@ -233,6 +238,13 @@
       bl.className = "bl";
       bl.textContent = t.blurb;
       a.appendChild(bl);
+    }
+
+    if(t.status){
+      var st = document.createElement("span");
+      st.className = "st";
+      st.textContent = t.status;
+      a.appendChild(st);
     }
 
     if(t.note){

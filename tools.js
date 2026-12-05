@@ -94,8 +94,17 @@ const TEACHER_TOOLS = [
     file:  'handout-builder.html',
     category: 'handouts',
     name:  'Handout Builder',
-    blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the request that has Claude fill it in.',
+    blurb: 'Give Claude a handout you already use, and get a new one in the same format with new content.',
     mark:  'HB'
+  },
+  {
+    file:  'handout-templates.html',
+    category: 'handouts',
+    name:  'Handout Templates',
+    blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the request that has Claude fill it in.',
+    // Optional. A short tag shown on the card, e.g. that a tool isn't finished.
+    status: 'Under construction',
+    mark:  'HT'
   },
   {
     file:  'sentence-starters.html',
