@@ -62,7 +62,7 @@ const TEACHER_TOOLS = [
   },
   {
     file:  'name-picker.html',
-    category: 'organization',
+    category: 'classroom',
     name:  'Random Name Picker',
     blurb: 'Pick a student at random, with no repeats until everyone has had a turn. Big enough to project.',
     note:  'Rosters you paste stay on your computer.',
