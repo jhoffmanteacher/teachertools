@@ -72,7 +72,7 @@
   input[type=text],input[type=number],select,textarea{width:100%;font:17px/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--field);border-radius:6px;padding:7px 10px}
   input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--accent)}
   ::placeholder{color:var(--muted);opacity:1}
-  textarea{min-height:230px;resize:vertical;font-size:17px;line-height:1.5}
+  textarea{min-height:150px;resize:vertical;font-size:17px;line-height:1.5}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
   .periodbar{display:flex;gap:8px;align-items:end}
   .periodbar>div{flex:1;min-width:0}
@@ -110,7 +110,6 @@
 
   .groupscard{position:sticky;top:12px}
   .groupsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
-  .groupsbar:has(+ #groups:empty){margin:0}
   #stamp:empty{display:none}
   .groupsbar h2{margin:0}
   .groupsbar .row{margin:0}
@@ -131,6 +130,7 @@
     border:2px solid var(--accent);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-60%);white-space:nowrap}
   body.dragname{cursor:grabbing;-webkit-user-select:none;user-select:none}
   .stamp{margin:12px 0 0}
+  .emptygroups{display:grid;place-items:center;min-height:150px;margin:0;text-align:center;color:var(--muted);font-size:1.25rem}
 
   /* Eight group colours, readable in light and dark. */
   .g0{--gc:#1d57b3}.g1{--gc:#17633d}.g2{--gc:#8a3c97}.g3{--gc:#a4361d}.g4{--gc:#0f6f7a}.g5{--gc:#8a5a00}.g6{--gc:#b0336a}.g7{--gc:#4a5a6e}
@@ -182,13 +182,15 @@
   @media (max-width:1000px){
     .layout{grid-template-columns:minmax(0,1fr)}
     .groupscard{position:static}
+    .side{display:flex;flex-direction:column}
+    #cardRoster{order:-1} /* stacked, the roster still comes before Make groups */
   }
   @media (max-width:520px){
     .wrap{padding:0 14px 30px}
     h1{font-size:30px}
     .card{padding:14px}
     .fields{grid-template-columns:1fr}
-    textarea{min-height:180px}
+    textarea{min-height:130px}
     .groups{grid-template-columns:1fr}
   }
 
@@ -234,7 +236,34 @@
 
   <div class="layout">
     <div class="side">
-      <section class="card" aria-labelledby="hRoster">
+      <section class="card" aria-labelledby="hMake">
+        <h2 id="hMake">Make groups</h2>
+        <fieldset class="modes">
+          <legend>How to split the class</legend>
+          <label class="mode"><input type="radio" name="mode" value="size" id="mSize"><span>Students per group</span><input type="number" id="fSize" min="2" max="20" value="4" aria-label="Students per group"></label>
+          <label class="mode"><input type="radio" name="mode" value="count" id="mCount"><span>Number of groups</span><input type="number" id="fCount" min="1" max="40" value="6" aria-label="Number of groups"></label>
+        </fieldset>
+        <div id="unevenBox">
+          <label class="f" for="fUneven">If it doesn't come out even</label>
+          <select id="fUneven">
+            <option value="smaller">Make a few groups one smaller</option>
+            <option value="bigger">Make a few groups one bigger</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="fLast"> Show last names</label>
+        <div class="herehead" style="margin-top:14px">
+          <label class="f" id="hHere" style="margin:0">Who's here today</label>
+          <button type="button" class="quiet" id="bAllHere">Everyone's here</button>
+        </div>
+        <p class="hint" style="margin:2px 0 0">Tap a name to leave that student out today.</p>
+        <ul class="chips" id="here" aria-labelledby="hHere"></ul>
+        <p class="hint" id="hereSum" style="margin:8px 0 0"></p>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="primary big" id="bMake">Make groups</button>
+        </div>
+      </section>
+
+      <section class="card" id="cardRoster" aria-labelledby="hRoster">
         <h2 id="hRoster">Roster</h2>
         <div class="periodbar">
           <div>
@@ -272,33 +301,6 @@
           <div class="nmlist" id="namesList"></div>
         </details>
         <ul class="notes" id="notes" aria-live="polite"></ul>
-      </section>
-
-      <section class="card" aria-labelledby="hMake">
-        <h2 id="hMake">Make groups</h2>
-        <fieldset class="modes">
-          <legend>How to split the class</legend>
-          <label class="mode"><input type="radio" name="mode" value="size" id="mSize"><span>Students per group</span><input type="number" id="fSize" min="2" max="20" value="4" aria-label="Students per group"></label>
-          <label class="mode"><input type="radio" name="mode" value="count" id="mCount"><span>Number of groups</span><input type="number" id="fCount" min="1" max="40" value="6" aria-label="Number of groups"></label>
-        </fieldset>
-        <div id="unevenBox">
-          <label class="f" for="fUneven">If it doesn't come out even</label>
-          <select id="fUneven">
-            <option value="smaller">Make a few groups one smaller</option>
-            <option value="bigger">Make a few groups one bigger</option>
-          </select>
-        </div>
-        <label class="check"><input type="checkbox" id="fLast"> Show last names</label>
-        <div class="herehead" style="margin-top:14px">
-          <label class="f" id="hHere" style="margin:0">Who's here today</label>
-          <button type="button" class="quiet" id="bAllHere">Everyone's here</button>
-        </div>
-        <p class="hint" style="margin:2px 0 0">Tap a name to leave that student out today.</p>
-        <ul class="chips" id="here" aria-labelledby="hHere"></ul>
-        <p class="hint" id="hereSum" style="margin:8px 0 0"></p>
-        <div class="row" style="margin-top:14px">
-          <button type="button" class="primary big" id="bMake">Make groups</button>
-        </div>
       </section>
 
       <details class="card secret" id="secret">
@@ -1186,6 +1188,7 @@
     $("bPrint").disabled = !has;
     if(!has){
       $("stamp").textContent = "";
+      box.appendChild(node("p", "emptygroups hidewhenshow", "Press Make groups to see the groups here."));
     } else {
 
       if(c.missing.length){
@@ -1588,7 +1591,6 @@
       if(g.label) t.label = g.label;
     });
     persist(); showPeriod();
-    $("names").open = true;
     status(Roster.found(groups, fname, function(l){ return "Period " + l; }) + (multi ? " Pick one under Saved periods." : "") +
       " Check the names under Edit names and nicknames.");
   }
