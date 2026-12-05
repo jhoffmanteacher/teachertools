@@ -79,7 +79,7 @@ const TEACHER_TOOLS = [
   {
     file:  'claude-starter-kit.html',
     category: 'ai',
-    name:  'Claude Starter Kit',
+    name:  'Build an App - Claude Starter Kit',
     blurb: 'Want to build an Education App for your classroom? Let Claude interview you.',
     mark:  'SK'
   },
