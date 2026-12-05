@@ -31,7 +31,8 @@
 
   Uneven splits: group sizes never differ by more than one. With "Students per
   group", the teacher picks whether the leftovers make some groups one smaller
-  (default: no group goes over the size asked) or one bigger.
+  (default: no group goes over the size asked) or one bigger (no group goes
+  under the size asked: 22 by 6 gives 8, 7, 7).
   Shuffling uses crypto.getRandomValues (Fisher-Yates). After a shuffle the
   teacher can drag a name to another group (mouse: drag; touch: press and
   hold, then drag); the move is saved in the period's groups.
@@ -942,9 +943,8 @@
     if(state.mode === "count") g = Math.min(state.count, n);
     else if(state.uneven === "smaller") g = Math.ceil(n / state.size);
     else {
+      // As many full groups as fit; the leftovers join groups one each, so no group is smaller than the size asked.
       g = Math.max(1, Math.floor(n / state.size));
-      // Leftovers join groups one each; if there are more leftovers than groups, add a group.
-      if(n - g * state.size > g) g++;
     }
     var base = Math.floor(n / g), extra = n % g, sizes = [];
     for(var i = 0; i < g; i++) sizes.push(base + (i < extra ? 1 : 0));
