@@ -439,9 +439,10 @@
         m[1].split(/\s*\|\s*/).forEach(function(x){ if(x.trim()) q.extras.push(x.trim()); });
         q.stage = "answers"; return;
       }
-      var eq = l.indexOf(" = ");
-      if(eq > 0){
-        var left = l.slice(0, eq).replace(/^(?:[a-z]|\d+)\s*[).]\s+/i, "").trim(), right = l.slice(eq + 3).trim();
+      // Padded so "item =" and "= match" (a side left empty) still read as a pair and get flagged.
+      var sp = " " + l + " ", eq = sp.indexOf(" = ");
+      if(eq >= 0){
+        var left = sp.slice(0, eq).trim().replace(/^(?:[a-z]|\d+)\s*[).]\s+/i, "").trim(), right = sp.slice(eq + 3).trim();
         q.pairs.push({ left: left, right: right }); q.stage = "answers"; return;
       }
     } else if(q.kind === "fill"){
