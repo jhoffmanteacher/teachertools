@@ -22,10 +22,10 @@
    repo. See README.md.
    ══════════════════════════════════════════════════════════════════════ */
 
-// Quick links: the box at the top right of the shelf. Always four tiles.
-// Each teacher fills their own by clicking a tile (a tool from this shelf, or
+// Quick links: a slim row of four link buttons under the shelf title.
+// Each teacher fills their own by clicking one (a tool from this shelf, or
 // any website); that choice is saved in their browser. This list is only the
-// starting set for someone who has not set any. A tile with no href starts
+// starting set for someone who has not set any. A link with no href starts
 // empty, e.g. { label: 'Google Classroom', href: 'https://classroom.google.com/' }
 const QUICK_LINKS = [
   { label: '', href: '' },
