@@ -38,7 +38,7 @@
   screen is asked for on top where it exists.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--btn-line:#8a96a3;--on-accent:#fff;--accent:#1d57b3;--warn:#a4361d;--warn-bg:#fdf0ec;
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--btn-line:#7b8794;--on-accent:#fff;--accent:#1d57b3;--warn:#a4361d;--warn-bg:#fdf0ec;
     --green:#1f8a4c;--yellow:#e0a800;--red:#c8331b;--off:#9aa6b4;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
@@ -51,7 +51,7 @@
   a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
   header{padding:22px 0 8px}
-  a.home{display:inline-block;margin-bottom:6px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:0;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
   h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
   .intro{margin:0 0 6px;font-size:20px;color:var(--ink);max-width:75ch}
@@ -92,7 +92,7 @@
   .barwrap{width:100%;max-width:900px}
   /* The "yellow line" / "red line" labels sit above the bar (never on the colored fill).
      placeLabels() puts them side by side, or on two rows when they would touch. */
-  .marks{position:relative;height:calc(1.3em + 6px);font-size:17px;font-weight:700;line-height:1.3;color:var(--muted)}
+  .marks{position:relative;height:calc(1.3em + 6px);font-size:19px;font-weight:700;line-height:1.3;color:var(--muted)}
   .marks.two{height:calc(2.6em + 10px)}
   .marks span{position:absolute;top:0;white-space:nowrap}
   .bar{position:relative;width:100%;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
@@ -152,7 +152,7 @@
         <button type="button" class="big enterfull" id="bFull">Full screen</button>
         <button type="button" class="big exitfull" id="bExit">Exit full screen</button>
       </div>
-      <div id="msg" class="msg" hidden></div>
+      <div id="msg" class="msg" role="alert" hidden></div>
       <svg class="face" viewBox="0 0 200 200" aria-hidden="true">
         <circle class="disc" cx="100" cy="100" r="96"/>
         <circle class="eye" cx="70" cy="80" r="11"/><circle class="eye" cx="130" cy="80" r="11"/>
