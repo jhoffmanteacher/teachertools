@@ -845,10 +845,12 @@
     $("bPick").disabled = !all.length || spinning;
 
     if(spinning || keepShown) return;
+    // The last student of a round shows like any other pick; the count
+    // ("0 of 28 left") and the "Start a new round" button say the round is done.
     if(!all.length) setShown("Add your roster, then press Pick a name.", true);
+    else if(p.picked.length) setShown(byKey[p.picked[p.picked.length - 1]].display, false);
     else if(finished && here > 0) setShown("Everyone has had a turn.", true);
     else if(finished) setShown("Everyone is marked absent.", true);
-    else if(p.picked.length) setShown(byKey[p.picked[p.picked.length - 1]].display, false);
     else setShown("Ready. Press Pick a name.", true);
   }
 
