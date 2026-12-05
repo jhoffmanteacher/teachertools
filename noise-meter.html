@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise Meter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  NOISE METER: the laptop's microphone in, a big green / yellow / red face and
+  bar out, to project for the class.
+
+  Privacy: the microphone is read with getUserMedia and measured with the Web
+  Audio API's AnalyserNode, entirely in this browser. No sound is recorded,
+  stored or sent: the page only keeps one number (how loud it is right now).
+  Stop releases the microphone. The only outside call is the Google Fonts link
+  above.
+
+  How loud: RMS of each audio frame, in dB below full scale, mapped onto a
+  0-100 meter. Sensitivity shifts that mapping (more sensitive = the same room
+  reads higher). The level rises fast and falls slowly so one dropped book does
+  not flash red for a frame and then vanish; the color changes only after the
+  level has stayed past a line for HOLD_MS.
+
+  Settings (sensitivity and the two lines) stay in this browser under
+  STORE_KEY, prefixed "teachertools:" because every jhoffmanteacher.github.io
+  site shares one storage space. No student data is involved.
+
+  Full screen: the meter panel fills the screen (a CSS class, so it also works
+  on iPhones, which have no element full screen), and the browser's own full
+  screen is asked for on top where it exists.
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--warn:#a4361d;--warn-bg:#fdf0ec;
+    --green:#1f8a4c;--yellow:#e0a800;--red:#c8331b;--off:#9aa6b4;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--warn:#ffab94;--warn-bg:#3a211b;
+    --green:#3fbf73;--yellow:#f2c230;--red:#ff6a4d;--off:#5d6b7a}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{padding:22px 0 8px}
+  a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
+  .intro{margin:0 0 6px;font-size:1.06rem;max-width:75ch}
+  .local{margin:0;color:var(--muted);font-size:.95rem;display:flex;gap:6px;align-items:flex-start}
+  .local svg{flex:none;width:18px;height:18px;margin-top:2px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start;margin-top:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 16px}
+  .card h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 10px}
+  .card p{margin:0 0 10px}
+  .hint{color:var(--muted);font-size:.95rem}
+
+  button{font:700 .95rem/1.2 var(--font-body);padding:8px 14px;border:1px solid var(--accent);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer}
+  button:hover{text-decoration:underline}
+  button.primary{background:var(--accent);color:var(--surface)}
+  button.quiet{border-color:var(--line);color:var(--muted)}
+  button.big{font-size:1.1rem;padding:12px 22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+  /* ── the meter ── */
+  .meter{display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 22px 22px;text-align:center;
+    --c:var(--off)}
+  .meter[data-zone="green"]{--c:var(--green)}
+  .meter[data-zone="yellow"]{--c:var(--yellow)}
+  .meter[data-zone="red"]{--c:var(--red)}
+  .face{width:min(300px,62vw);height:auto;display:block;transition:color .25s}
+  .face .disc{fill:var(--c);transition:fill .25s}
+  .face .fx{stroke:var(--surface);fill:none;stroke-width:7;stroke-linecap:round}
+  .face .eye{fill:var(--surface)}
+  .face .m{display:none}
+  .meter[data-zone="off"] .m-off,.meter[data-zone="green"] .m-green,.meter[data-zone="yellow"] .m-yellow,.meter[data-zone="red"] .m-red{display:inline}
+  .word{font:700 clamp(1.8rem,5vw,3rem)/1.1 var(--font-display);margin:0;color:var(--ink)}
+  .bar{position:relative;width:100%;max-width:900px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:background .25s}
+  .bar .line{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);opacity:.55}
+  .bar .line span{position:absolute;top:2px;left:6px;font-size:.75rem;font-weight:700;white-space:nowrap;color:var(--ink)}
+  .meter .row{justify-content:center}
+
+  .msg{border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:3px;padding:10px 14px;text-align:left;max-width:700px;width:100%}
+  .msg b{color:var(--warn)}
+  .msg ol{margin:6px 0 0;padding-left:22px}
+  .msg p{margin:0}
+
+  /* ── settings ── */
+  .set{margin:0 0 16px}
+  .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.95rem;margin:0 0 4px}
+  .set label output{font-weight:400;color:var(--muted)}
+  input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+  .ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+
+  /* ── full screen ── */
+  body.full{overflow:hidden}
+  body.full .card.meter{position:fixed;inset:0;z-index:10;margin:0;border:0;border-radius:0;justify-content:center;gap:3vh;background:var(--surface)}
+  body.full .face{width:min(48vh,70vw)}
+  body.full .word{font-size:clamp(2.4rem,8vh,6rem)}
+  body.full .bar{height:7vh;max-width:min(1400px,90vw)}
+  .exitfull{display:none}
+  body.full .exitfull{display:inline-block}
+  body.full .enterfull{display:none}
+
+  @media (max-width:1000px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:520px){
+    body{font-size:16px}
+    .wrap{padding:0 14px 30px}
+    .card{padding:14px}
+    .meter{padding:20px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Noise Meter</h1>
+    <p class="intro">Uses your computer's microphone to show how loud the room is. Put it on the projector: green is fine, yellow is getting loud, red is too loud.</p>
+    <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span>Sound is measured on this device only. Nothing is recorded, saved or sent anywhere.</span></p>
+  </header>
+
+  <div class="layout">
+    <section class="card meter" id="meter" data-zone="off" aria-labelledby="word">
+      <svg class="face" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="disc" cx="100" cy="100" r="96"/>
+        <circle class="eye" cx="70" cy="80" r="11"/><circle class="eye" cx="130" cy="80" r="11"/>
+        <g class="m m-off"><path class="fx" d="M70 134h60"/></g>
+        <g class="m m-green"><path class="fx" d="M62 124q38 34 76 0"/></g>
+        <g class="m m-yellow"><path class="fx" d="M66 136h68"/></g>
+        <g class="m m-red"><path class="fx" d="M62 146q38 -34 76 0"/></g>
+      </svg>
+      <p class="word" id="word" role="status" aria-live="polite">Not listening</p>
+      <div class="bar" aria-hidden="true">
+        <div class="fill" id="fill"></div>
+        <div class="line" id="lineY"><span>yellow</span></div>
+        <div class="line" id="lineR"><span>red</span></div>
+      </div>
+      <div id="msg" class="msg" hidden></div>
+      <div class="row">
+        <button type="button" class="primary big" id="bStart">Start listening</button>
+        <button type="button" class="big enterfull" id="bFull">Full screen</button>
+        <button type="button" class="big exitfull" id="bExit">Exit full screen</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hSet">
+      <h2 id="hSet">Settings</h2>
+      <div class="set">
+        <label for="sSens">Sensitivity <output id="oSens" for="sSens"></output></label>
+        <input type="range" id="sSens" min="1" max="10" step="1">
+        <div class="ends"><span>Less (loud room)</span><span>More (quiet room)</span></div>
+      </div>
+      <div class="set">
+        <label for="sYellow">Yellow starts at <output id="oYellow" for="sYellow"></output></label>
+        <input type="range" id="sYellow" min="10" max="90" step="5">
+      </div>
+      <div class="set">
+        <label for="sRed">Red starts at <output id="oRed" for="sRed"></output></label>
+        <input type="range" id="sRed" min="15" max="95" step="5">
+      </div>
+      <p class="hint">Try it during a normal work time first. If the meter sits in yellow when the class sounds fine, turn the sensitivity down or move the lines to the right.</p>
+      <div class="row"><button type="button" class="quiet" id="bReset">Reset settings</button></div>
+      <p class="hint" style="margin-top:14px">The browser asks once for the microphone. Your settings stay in this browser.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = "teachertools:noise-meter:v1";
+  var DEFAULTS = { sens: 5, yellow: 50, red: 75 };
+  var HOLD_MS = 600;            // a color must hold this long before the face changes
+  var WORDS = { off: "Not listening", green: "Quiet", yellow: "Getting loud", red: "Too loud" };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var meter = $("meter"), word = $("word"), fill = $("fill"), msg = $("msg");
+  var sSens = $("sSens"), sYellow = $("sYellow"), sRed = $("sRed");
+
+  // ── settings ────────────────────────────────────────────────────────────
+  var set = load();
+  function load(){
+    var s = { sens: DEFAULTS.sens, yellow: DEFAULTS.yellow, red: DEFAULTS.red };
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && typeof o === "object"){
+          if(isFinite(o.sens)) s.sens = clamp(+o.sens, 1, 10);
+          if(isFinite(o.yellow)) s.yellow = clamp(+o.yellow, 10, 90);
+          if(isFinite(o.red)) s.red = clamp(+o.red, 15, 95);
+          if(s.red <= s.yellow) s.red = Math.min(95, s.yellow + 5);
+        }
+      }
+    }catch(e){}
+    return s;
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, sens: set.sens, yellow: set.yellow, red: set.red })); }catch(e){}
+  }
+  function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+  function showSettings(){
+    sSens.value = set.sens; sYellow.value = set.yellow; sRed.value = set.red;
+    $("oSens").textContent = set.sens + " of 10";
+    $("oYellow").textContent = set.yellow + "%";
+    $("oRed").textContent = set.red + "%";
+    $("lineY").style.left = set.yellow + "%";
+    $("lineR").style.left = set.red + "%";
+  }
+  sSens.addEventListener("input", function(){ set.sens = +sSens.value; save(); showSettings(); });
+  sYellow.addEventListener("input", function(){
+    set.yellow = +sYellow.value;
+    if(set.red <= set.yellow) set.red = Math.min(95, set.yellow + 5);
+    if(set.yellow >= set.red) set.yellow = set.red - 5;
+    save(); showSettings();
+  });
+  sRed.addEventListener("input", function(){
+    set.red = +sRed.value;
+    if(set.yellow >= set.red) set.yellow = Math.max(10, set.red - 5);
+    if(set.red <= set.yellow) set.red = set.yellow + 5;
+    save(); showSettings();
+  });
+  $("bReset").addEventListener("click", function(){
+    set = { sens: DEFAULTS.sens, yellow: DEFAULTS.yellow, red: DEFAULTS.red };
+    save(); showSettings();
+  });
+  showSettings();
+
+  // ── listening ───────────────────────────────────────────────────────────
+  var ctx = null, stream = null, analyser = null, buf = null, raf = 0, wake = null;
+  var level = 0, zone = "off", pending = null, pendingSince = 0, starting = false;
+
+  function setZone(z){
+    zone = z;
+    meter.setAttribute("data-zone", z);
+    word.textContent = WORDS[z];
+  }
+  function showMsg(html){ msg.innerHTML = html; msg.hidden = false; }
+  function hideMsg(){ msg.hidden = true; msg.innerHTML = ""; }
+
+  function start(){
+    if(starting || stream) return;
+    hideMsg();
+    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showMsg("<p><b>This browser can't reach a microphone here.</b> Open the page in Chrome, Edge, Firefox or Safari from its web address (https://).</p>");
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC){ showMsg("<p><b>This browser can't measure sound.</b> Try Chrome, Edge, Firefox or Safari.</p>"); return; }
+    starting = true;
+    $("bStart").textContent = "Starting…";
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false })
+      .then(function(s){
+        stream = s;
+        ctx = new AC();
+        var src = ctx.createMediaStreamSource(s);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0;
+        src.connect(analyser);          // never connected to the speakers, never recorded
+        buf = new Float32Array(analyser.fftSize);
+        if(ctx.state === "suspended" && ctx.resume) ctx.resume();
+        level = 0; pending = null;
+        setZone("green");
+        $("bStart").textContent = "Stop";
+        $("bStart").classList.remove("primary");
+        keepAwake();
+        s.getAudioTracks().forEach(function(t){ t.addEventListener("ended", function(){ stop(); showMsg("<p><b>The microphone stopped.</b> It may have been unplugged or turned off. Press Start listening to try again.</p>"); }); });
+        tick();
+      })
+      .catch(function(err){
+        stop();
+        var n = err && err.name;
+        if(n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError"){
+          showMsg("<p><b>The microphone is blocked for this page.</b> To turn it on:</p><ol>" +
+            "<li>Click the icon at the left end of the address bar (a lock, a slider, or a crossed-out microphone).</li>" +
+            "<li>Set <b>Microphone</b> to <b>Allow</b>.</li>" +
+            "<li>Reload the page and press <b>Start listening</b>.</li></ol>" +
+            "<p class=\"hint\" style=\"margin-top:6px\">On a Mac, also check System Settings › Privacy &amp; Security › Microphone, and turn on your browser.</p>");
+        }else if(n === "NotFoundError" || n === "DevicesNotFoundError" || n === "OverconstrainedError"){
+          showMsg("<p><b>No microphone was found.</b> Plug one in, or use a laptop with a built-in microphone, then press Start listening.</p>");
+        }else if(n === "NotReadableError" || n === "TrackStartError" || n === "AbortError"){
+          showMsg("<p><b>The microphone is busy.</b> Another app (a video call, for example) may be using it. Close that app and press Start listening.</p>");
+        }else{
+          showMsg("<p><b>The microphone didn't start.</b> Reload the page and try again.</p>");
+        }
+      })
+      .then(function(){ starting = false; });
+  }
+
+  function stop(){
+    if(raf) cancelAnimationFrame(raf);
+    raf = 0;
+    if(stream) stream.getTracks().forEach(function(t){ t.stop(); });
+    stream = null;
+    if(ctx && ctx.close) ctx.close().catch(function(){});
+    ctx = null; analyser = null;
+    if(wake && wake.release) wake.release().catch(function(){});
+    wake = null;
+    level = 0; fill.style.width = "0%";
+    setZone("off");
+    $("bStart").textContent = "Start listening";
+    $("bStart").classList.add("primary");
+  }
+
+  // dB below full scale → 0..100. Sensitivity 5 maps -70 dB → 0 and -10 dB → 100;
+  // each step up or down shifts that window by 4 dB.
+  function toMeter(db){
+    var shift = (set.sens - 5) * 4;
+    return clamp((db + shift + 70) / 60 * 100, 0, 100);
+  }
+
+  var last = 0;
+  function tick(now){
+    raf = requestAnimationFrame(tick);
+    if(!analyser) return;
+    now = now || performance.now();
+    var dt = last ? Math.min(0.25, (now - last) / 1000) : 0.016;
+    last = now;
+    analyser.getFloatTimeDomainData(buf);
+    var sum = 0;
+    for(var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    var rms = Math.sqrt(sum / buf.length);
+    var db = 20 * Math.log10(rms + 1e-9);
+    var target = toMeter(db);
+    // rise fast, fall slowly
+    var k = target > level ? 1 - Math.exp(-dt / 0.08) : 1 - Math.exp(-dt / 0.9);
+    level += (target - level) * k;
+    fill.style.width = level.toFixed(1) + "%";
+    var z = level >= set.red ? "red" : level >= set.yellow ? "yellow" : "green";
+    if(z === zone){ pending = null; return; }
+    if(z !== pending){ pending = z; pendingSince = now; return; }
+    if(now - pendingSince >= HOLD_MS){ pending = null; setZone(z); }
+  }
+
+  function keepAwake(){
+    try{
+      if(navigator.wakeLock && navigator.wakeLock.request){
+        navigator.wakeLock.request("screen").then(function(w){ wake = w; }).catch(function(){});
+      }
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && stream){
+      keepAwake();
+      if(ctx && ctx.state === "suspended" && ctx.resume) ctx.resume();
+    }
+  });
+
+  $("bStart").addEventListener("click", function(){ if(stream) stop(); else start(); });
+
+  // ── full screen ─────────────────────────────────────────────────────────
+  function enterFull(){
+    document.body.classList.add("full");
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if(req){
+      try{ var p = req.call(el); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+    $("bExit").focus();
+  }
+  function exitFull(){
+    document.body.classList.remove("full");
+    var fe = document.fullscreenElement || document.webkitFullscreenElement;
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if(fe && ex){
+      try{ var p = ex.call(document); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+    $("bFull").focus();
+  }
+  function onFsChange(){
+    if(!(document.fullscreenElement || document.webkitFullscreenElement)) document.body.classList.remove("full");
+  }
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && document.body.classList.contains("full")) exitFull();
+  });
+  $("bFull").addEventListener("click", enterFull);
+  $("bExit").addEventListener("click", exitFull);
+})();
+</script>
+</body>
+</html>

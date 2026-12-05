@@ -36,6 +36,14 @@ const TOOL_CATEGORIES = [
 
 const TEACHER_TOOLS = [
   {
+    file:  'noise-meter.html',
+    category: 'classroom',
+    name:  'Noise Meter',
+    blurb: 'Project a big green, yellow or red face that shows how loud the room is.',
+    note:  'Uses your microphone. Nothing is recorded or sent.',
+    mark:  'NM'
+  },
+  {
     file:  'seating-chart.html',
     category: 'organization',
     name:  'Seating chart',
