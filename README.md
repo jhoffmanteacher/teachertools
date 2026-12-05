@@ -64,7 +64,7 @@ default branch, root folder. The shelf lands at
 |---|---|
 | `index.html` | The shelf. Builds its cards from `tools.js` |
 | `tools.js` | The list of tools — the only file you edit to add one |
-| `seating-chart.html` | 24 chairs in 3 pods; paste or upload a roster, drag names into seats, print landscape |
+| `seating-chart.html` | Any room: pick a layout (rows, tables of 4 or 6, pairs, U), drag tables, teacher desk, door and board; one room shared by every period; paste or upload a roster, seat names, print landscape |
 | `claude-starter-kit.html` | Claude Starter Kit for Teachers: copy-ready requests for teachers starting out with Claude. Type into the blanks and copy; tick rules to build one block for Project instructions; star starters and add your own; describe what you're making and it writes a request (or an interview) to paste into Claude. Never calls Claude itself. Saved in this browser, with Save file / Open file as the backup |
 | `handout-builder.html` | Handout Builder: six basic handout types for any subject (worksheet, notes with check-ins, graphic organizer, exit ticket, vocabulary page, guided notes). Downloads a blank Word template built in the browser, copies it for Google Docs, and writes the request that has Claude fill the template, add an answer key and check its work. Stores nothing |
 | `nonfiction-article-handouts.html` | Nonfiction Article Handouts: four reading-class article formats (two-read, three Main Idea strategies). Downloads a blank Word template built in the browser, copies it for Google Docs, and writes the request that has Claude fill the template. Stores nothing |
