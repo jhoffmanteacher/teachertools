@@ -38,7 +38,7 @@ const TEACHER_TOOLS = [
   },
   {
     file:  'sentence-starters.html',
-    name:  'Sentence Starters for starting a project with Claude',
+    name:  'Starting with Claude Sentence Frames',
     blurb: 'Just the starters: type into the blanks and copy the finished sentence.',
     mark:  'SS'
   }
