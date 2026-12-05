@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+// Teacher Tools: the repo checks. Run `node tools/checks.mjs` before every push;
+// GitHub runs it again after each push (.github/workflows/checks.yml).
+// Read-only, offline, no dependencies. Exit 1 when any check fails.
+//
+//   1  tools.js loads, and every TEACHER_TOOLS entry has a file and a name
+//   2  every entry's file exists, and no entry is listed twice
+//   3  every tool page in the root is listed in tools.js (no orphans)
+//   4  every page starts with <!doctype html> and has <html lang> and a viewport tag
+//   5  every tool page links back to the shelf (href="index.html")
+//   6  a page that uses browser storage keys it under "teachertools:"
+//   7  no data files are committed (the site is public; see CLAUDE.md)
+
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const fails = [];
+let passed = 0;
+function check(id, what, problems) {
+  if (problems.length) { fails.push(`${id} ${what}`); problems.forEach(p => fails.push(`     - ${p}`)); }
+  else { passed++; console.log(`  ok  ${id} ${what}`); }
+}
+
+// 1 — tools.js
+let tools = [];
+const p1 = [];
+try {
+  const ctx = {};
+  vm.runInNewContext(readFileSync(join(ROOT, 'tools.js'), 'utf8') + '\n;this.__t = TEACHER_TOOLS;', ctx);
+  tools = ctx.__t;
+  if (!Array.isArray(tools)) p1.push('TEACHER_TOOLS is not a list');
+  else tools.forEach((t, i) => {
+    if (!t || typeof t.file !== 'string' || !t.file) p1.push(`entry ${i + 1} has no file`);
+    if (!t || typeof t.name !== 'string' || !t.name) p1.push(`entry ${i + 1} has no name`);
+    if (t && t.mark !== undefined && String(t.mark).length > 2) p1.push(`${t.file}: mark is longer than 2 letters`);
+  });
+} catch (e) { p1.push(`tools.js does not load: ${e.message}`); }
+if (!Array.isArray(tools)) tools = [];
+check('1', `tools.js loads (${tools.length} tools)`, p1);
+
+// 2 — listed files exist, no duplicates
+const listed = tools.map(t => t && t.file).filter(Boolean);
+const p2 = [];
+listed.forEach(f => { if (!existsSync(join(ROOT, f))) p2.push(`${f} is listed but missing`); });
+listed.filter((f, i) => listed.indexOf(f) !== i).forEach(f => p2.push(`${f} is listed twice`));
+check('2', `every listed file exists (${listed.length} of ${listed.length} checked)`, p2);
+
+// 3 — no orphan pages
+const pages = readdirSync(ROOT).filter(f => f.endsWith('.html'));
+const toolPages = pages.filter(f => f !== 'index.html');
+check('3', `every tool page is in tools.js (${toolPages.length} pages)`,
+  toolPages.filter(f => !listed.includes(f)).map(f => `${f} is not in tools.js`));
+
+// 4, 5, 6 — per page
+const p4 = [], p5 = [], p6 = [];
+for (const f of pages) {
+  const s = readFileSync(join(ROOT, f), 'utf8');
+  if (!/^\s*<!doctype html>/i.test(s)) p4.push(`${f}: does not start with <!doctype html>`);
+  if (!/<html[^>]*\slang=/i.test(s)) p4.push(`${f}: no <html lang="…">`);
+  if (!/<meta[^>]+name=["']viewport["']/i.test(s)) p4.push(`${f}: no viewport meta tag`);
+  if (f !== 'index.html' && !/href=["']index\.html["']/.test(s)) p5.push(`${f}: no link back to index.html`);
+  if (/\b(localStorage|sessionStorage|indexedDB)\b/.test(s) && !/["'`]teachertools:/.test(s))
+    p6.push(`${f}: uses browser storage but no key starts with "teachertools:"`);
+}
+check('4', `every page has a doctype, lang and viewport (${pages.length} pages)`, p4);
+check('5', `every tool page links home (${toolPages.length} pages)`, p5);
+check('6', 'browser storage is keyed under "teachertools:"', p6);
+
+// 7 — no data files
+const DATA = /\.(csv|tsv|xlsx?|json|pdf|docx?)$/i;
+let files;
+try { files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean); }
+catch { files = readdirSync(ROOT); }
+check('7', `no data files committed (${files.length} files)`,
+  files.filter(f => DATA.test(f)).map(f => `${f} looks like a data file; the site is public`));
+
+if (fails.length) {
+  console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));
+  process.exit(1);
+}
+console.log(`\nAll ${passed} checks passed.`);
