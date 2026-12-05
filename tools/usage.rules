@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Teacher Tools usage counts: the WHOLE rules file for the separate "teacher tools"
+// Firebase project (not the guitar class project). Paste it in Firebase console →
+// Firestore Database → Rules → Publish. GitHub does not publish it.
+//
+// Anyone may ADD one usage record, in exactly the shape count.js sends; nobody may
+// change one. Only Jonathan's verified Google account reads them (usage-stats.html)
+// and may delete them. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+          && request.auth.token.email == 'jhoffman@seq.org'
+          && request.auth.token.email_verified == true;
+    }
+
+    match /ttUsage/{id} {
+      allow create: if id.matches('^[a-z0-9]{20}$')
+          && request.resource.data.keys().hasOnly(['tool', 'kind', 'visitor', 'at'])
+          && request.resource.data.keys().hasAll(['tool', 'kind', 'visitor', 'at'])
+          && request.resource.data.tool is string
+          && request.resource.data.tool.matches('^[a-z0-9-]{1,40}$')
+          && request.resource.data.kind in ['open', 'copy', 'print', 'download']
+          && request.resource.data.visitor is string
+          && request.resource.data.visitor.matches('^[a-z0-9]{16}$')
+          && request.resource.data.at == request.time;
+      allow read, delete: if isOwner();
+    }
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher Tools usage</title>
+<script src="count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  USAGE STATS — Jonathan's private page. Not on the shelf and not in tools.js
+  (tools/checks.mjs lists it in PRIVATE_PAGES).
+
+  It reads the ttUsage records that count.js saves and adds them up per tool:
+  opens, different browsers, and copy / print / download presses. The page
+  itself is public like every file here, but the RECORDS are not: the
+  database rules (tools/usage.rules) let only Jonathan's verified Google
+  account read them, so anyone else who opens this page sees only the
+  sign-in button and a refusal.
+
+  Firebase (app, auth, firestore) is loaded only on this page, only after the
+  sign-in button is pressed. The project's settings are TT_FIREBASE in count.js.
+  Record values are shown with textContent only.
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e6eefa;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-soft:#1d2a3d}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 28px 40px}
+  a{color:var(--accent)}
+  a.home{display:inline-block;margin:22px 0 6px;color:var(--accent);text-decoration:none;font-weight:700;font-size:15px}
+  a.home:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1{font-family:var(--font-display);font-weight:700;font-size:34px;margin:0;line-height:1.1}
+  .sub{margin:6px 0 18px;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:16px}
+  button{font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+  button.main,button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  #status{color:var(--muted);margin:10px 0 0}
+  .totals{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 18px;min-width:170px}
+  .stat b{display:block;font-family:var(--font-display);font-size:32px;line-height:1.1}
+  .stat span{color:var(--muted);font-size:15px}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+  th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal}
+  th{font-size:15px;color:var(--muted);font-weight:700}
+  tbody tr:last-child td{border-bottom:0}
+  .note{color:var(--muted);font-size:15px;margin-top:14px}
+  @media (max-width:600px){
+    .wrap{padding:0 14px 30px}
+    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{min-width:0;padding:10px}
+    .stat b{font-size:24px}
+    th,td{padding:8px 8px;font-size:15px;white-space:normal}
+  }
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="index.html">← Home</a>
+  <h1>Teacher Tools usage</h1>
+  <p class="sub">How often each tool is opened, and in how many different browsers. Only you can see the numbers.</p>
+
+  <div class="card" id="signin">
+    <div class="row">
+      <button class="main" type="button" id="bSignIn">Sign in with Google</button>
+      <button type="button" id="bSignOut" hidden>Sign out</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+
+  <div id="report" hidden>
+    <div class="row" style="margin-bottom:14px" role="group" aria-label="Time range">
+      <button type="button" data-days="7">Last 7 days</button>
+      <button type="button" data-days="30" aria-pressed="true">Last 30 days</button>
+      <button type="button" data-days="0">All time</button>
+    </div>
+    <div class="totals" id="totals"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Tool</th><th scope="col">Opens</th><th scope="col">Different browsers</th><th scope="col">Copies</th><th scope="col">Prints</th><th scope="col">Downloads</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">"Different browsers" is the closest count to different people: one teacher on a laptop and a phone counts twice, and clearing the browser's data counts again. Your own visits count too. Counting started the day this page went live.</p>
+  </div>
+</div>
+
+<script src="tools.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var names = { "index": "The shelf (home page)" };
+  try { TEACHER_TOOLS.forEach(function(t){ names[t.file.replace(/\.html$/, "")] = t.name; }); } catch(e) {}
+
+  var db = null, days = 30;
+  function say(t){ $("status").textContent = t; }
+
+  function load(src){
+    return new Promise(function(ok, no){
+      var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ no(new Error("Could not load " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var ready = null;
+  function firebaseReady(){
+    if (!ready) ready = load(SDK + "firebase-app-compat.js")
+      .then(function(){ return Promise.all([load(SDK + "firebase-auth-compat.js"), load(SDK + "firebase-firestore-compat.js")]); })
+      .then(function(){
+        if (!firebase.apps.length) firebase.initializeApp(TT_FIREBASE);
+        db = firebase.firestore();
+        firebase.auth().onAuthStateChanged(signedIn);
+      });
+    return ready;
+  }
+
+  function signedIn(user){
+    $("bSignOut").hidden = !user;
+    $("bSignIn").hidden = !!user;
+    if (!user) { $("report").hidden = true; say("Signed out."); return; }
+    say("Signed in as " + user.email + ". Loading…");
+    refresh();
+  }
+
+  function refresh(){
+    var q = db.collection("ttUsage");
+    if (days) q = q.where("at", ">=", new Date(Date.now() - days * 864e5));
+    q.get().then(function(snap){
+      var per = {}, everyone = {}, opens = 0;
+      snap.forEach(function(d){
+        var r = d.data(), t = String(r.tool || "?");
+        var p = per[t] || (per[t] = { open: 0, copy: 0, print: 0, download: 0, who: {} });
+        if (r.kind in p) p[r.kind]++;
+        if (r.kind === "open") { p.who[r.visitor] = 1; everyone[r.visitor] = 1; opens++; }
+      });
+      draw(per, opens, Object.keys(everyone).length, snap.size);
+      $("report").hidden = false;
+      say("Signed in as " + firebase.auth().currentUser.email + ". " + snap.size + " records read.");
+    }).catch(function(e){
+      $("report").hidden = true;
+      say(e && e.code === "permission-denied"
+        ? "This account can't read the usage numbers. Sign out and sign in with jhoffman@seq.org."
+        : "Couldn't load the numbers: " + (e && e.message || e));
+    });
+  }
+
+  function cell(tr, text){ var td = document.createElement("td"); td.textContent = text; tr.appendChild(td); }
+  function draw(per, opens, people, records){
+    var tot = $("totals"); tot.textContent = "";
+    [[opens, "opens, all tools"], [people, "different browsers"], [Object.keys(per).length, "pages used"]].forEach(function(s){
+      var d = document.createElement("div"); d.className = "stat";
+      var b = document.createElement("b"); b.textContent = s[0].toLocaleString();
+      var sp = document.createElement("span"); sp.textContent = s[1];
+      d.appendChild(b); d.appendChild(sp); tot.appendChild(d);
+    });
+    // Every shelf tool gets a row, even at zero, so an unused tool stands out.
+    Object.keys(names).forEach(function(k){ if (!per[k]) per[k] = { open: 0, copy: 0, print: 0, download: 0, who: {} }; });
+    var keys = Object.keys(per).sort(function(a, b){ return per[b].open - per[a].open || a.localeCompare(b); });
+    var body = $("rows"); body.textContent = "";
+    keys.forEach(function(k){
+      var p = per[k], tr = document.createElement("tr");
+      cell(tr, names[k] || k);
+      cell(tr, p.open.toLocaleString()); cell(tr, Object.keys(p.who).length.toLocaleString());
+      cell(tr, p.copy.toLocaleString()); cell(tr, p.print.toLocaleString()); cell(tr, p.download.toLocaleString());
+      body.appendChild(tr);
+    });
+  }
+
+  $("bSignIn").addEventListener("click", function(){
+    if (!TT_FIREBASE.projectId) { say("Counting isn't switched on yet (TT_FIREBASE in count.js is empty)."); return; }
+    say("Opening Google sign-in…");
+    firebaseReady().then(function(){
+      return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    }).catch(function(e){ say("Sign-in didn't finish: " + (e && e.message || e)); });
+  });
+  $("bSignOut").addEventListener("click", function(){ firebase.auth().signOut(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-days]"), function(b){
+    b.addEventListener("click", function(){
+      days = +b.getAttribute("data-days");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-days]"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if (db && firebase.auth().currentUser) refresh();
+    });
+  });
+  // Already signed in from an earlier visit: show the numbers without a click.
+  if (TT_FIREBASE.projectId && /github\.io$/.test(location.hostname)) firebaseReady().catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,8 @@
 //   6  a page that uses browser storage keys it under "teachertools:"
 //   7  no data files are committed (the site is public; see CLAUDE.md)
 //   8  pages that share starter data (SAME_DATA) hold identical DATA blocks
+//   9  every page loads count.js (usage counts), and count.js talks only to Firestore, keeps only
+//      its visitor id, and reads nothing a teacher typed or stored
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -58,9 +60,11 @@ check('2', `every listed file exists (${listed.length} of ${listed.length} check
 
 // 3 — no orphan pages
 const pages = readdirSync(ROOT).filter(f => f.endsWith('.html'));
+// Pages that are deliberately NOT on the shelf (Jonathan's own): exempt from check 3 only.
+const PRIVATE_PAGES = ['usage-stats.html'];
 const toolPages = pages.filter(f => f !== 'index.html');
 check('3', `every tool page is in tools.js (${toolPages.length} pages)`,
-  toolPages.filter(f => !listed.includes(f)).map(f => `${f} is not in tools.js`));
+  toolPages.filter(f => !listed.includes(f) && !PRIVATE_PAGES.includes(f)).map(f => `${f} is not in tools.js`));
 
 // 4, 5, 6 — per page
 const p4 = [], p5 = [], p6 = [];
@@ -105,6 +109,30 @@ for (const [a, b] of SAME_DATA) {
   }
 }
 check('8', `shared starter data matches (${SAME_DATA.length} pair)`, p8);
+
+// 9 — usage counts. count.js is the one outside call every page makes besides Google Fonts. It may
+// reach only Firestore, it may keep only its random visitor id (VISITOR_KEY), and it must never read
+// what a teacher typed or saved: no form values, no page text, no other storage, no URL beyond the path.
+const p9 = [];
+const countJs = existsSync(join(ROOT, 'count.js')) ? readFileSync(join(ROOT, 'count.js'), 'utf8') : null;
+if (countJs === null) p9.push('count.js is missing');
+else {
+  const code = countJs.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  (code.match(/https?:\/\/[^'"\s]+|['"]\/\/[^'"\s]+/g) || []).forEach(u => {
+    if (!/^https:\/\/firestore\.googleapis\.com\//.test(u)) p9.push(`count.js reaches ${u}; only firestore.googleapis.com is allowed`);
+  });
+  [/\.value\b/, /innerText|innerHTML|outerHTML/, /sessionStorage|indexedDB|document\.cookie/, /location\.(search|hash|href)/, /getSelection|clipboard/]
+    .forEach(re => { if (re.test(code)) p9.push(`count.js matches ${re}: it must not read what a teacher typed or saved`); });
+  code.split('\n').filter(l => /localStorage/.test(l) && !/localStorage\.(get|set)Item\(VISITOR_KEY\b/.test(l))
+    .forEach(l => p9.push(`count.js uses localStorage for something other than VISITOR_KEY: ${l.trim().slice(0, 80)}`));
+  if (!/VISITOR_KEY = 'teachertools:visitor:v1'/.test(code)) p9.push('count.js: VISITOR_KEY is not teachertools:visitor:v1');
+  // textContent is read only to see how a BUTTON's label starts; it must never be sent.
+  const sendBody = (code.match(/function send\([\s\S]*?\n  \}/) || [''])[0];
+  if (!sendBody) p9.push('count.js: no send() function found');
+  else if (/textContent|label/.test(sendBody)) p9.push('count.js: send() touches page text');
+}
+pages.forEach(f => { if (!/<script src="count\.js"( defer)?><\/script>/.test(readFileSync(join(ROOT, f), 'utf8'))) p9.push(`${f}: does not load count.js`); });
+check('9', `usage counts: count.js loaded on every page (${pages.length} pages), Firestore only`, p9);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

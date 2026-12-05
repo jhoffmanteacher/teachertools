@@ -41,6 +41,13 @@ your own machine. `seating-chart.html` is the pattern: **Save file** writes a
 If you ever do need something genuinely private, it belongs behind a real login —
 not in this repo.
 
+## Usage counts
+
+Every page loads `count.js`, which saves a tiny record (which tool, open/copy/print/download, a random
+browser id, the time) in a separate Firebase project. Nothing a teacher types is ever sent. Jonathan sees
+the totals at `usage-stats.html` after signing in with his school Google account; nobody else can read
+them. The database rules are `tools/usage.rules` (pasted into the Firebase console by hand).
+
 ## Running it locally
 
 Opening `index.html` directly off the filesystem works. If you'd rather serve it

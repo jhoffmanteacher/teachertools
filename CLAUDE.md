@@ -56,7 +56,22 @@ Every tool page must:
   back to system fonts); body text 17px or larger
 - need no libraries. The one exception is a library loaded lazily for an optional feature, the way
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
-- (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry and the storage prefix)
+- load `<script src="count.js" defer></script>` (usage counts, below)
+- (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry, the storage prefix and
+  `count.js`)
+
+## Usage counts (Firestore)
+
+The one outside call a page makes, besides Google Fonts: `count.js` saves a record in Jonathan's own **teacher-tools**
+Firebase project (NOT the guitar-class one: kept apart so nothing here can touch student saves; Jonathan, 2026-12-05).
+- A record is exactly `tool` (file name), `kind` (`open`, `copy`, `print`, `download`), `visitor` (a random id in
+  `teachertools:visitor:v1`) and `at` (server time). Never send typed text, names, rosters or a button's words.
+  `tools/checks.mjs` check 9 holds `count.js` to that.
+- `usage-stats.html` is Jonathan's private page (not in `tools.js`; `PRIVATE_PAGES` in `checks.mjs`). It loads Firebase
+  only after the sign-in click; the database rules let only his verified `jhoffman@seq.org` account read.
+- The rules are `tools/usage.rules`. GitHub does not publish them: after any change, tell Jonathan to paste the whole
+  file in Firebase console → Firestore Database → Rules → Publish. Before that, run `tools/usage-rules-test.mjs`
+  against the emulator (its header says how).
 
 ## Sentence Starters and the Claude Starter Kit: keep them in step
 
