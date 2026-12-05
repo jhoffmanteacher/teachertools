@@ -129,10 +129,12 @@
             <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
             <li><b>Attach your quiz</b>, a document or a photo, with the answer key. Use a blank copy.</li>
             <li><b>Copy the request</b> below, paste it into the chat and send.</li>
-            <li>Copy Claude's answer and paste it in step 2.</li>
           </ol>
           <div class="btns"><button id="copyConvert" type="button">Click here to copy the request to paste into Claude</button></div>
           <p class="status" id="stConvert" role="status"></p>
+          <ol class="howto" start="4">
+            <li>Copy Claude's answer and paste it in step 2.</li>
+          </ol>
           <details>
             <summary>See the request</summary>
             <textarea class="req" id="reqConvert" readonly aria-label="Request for turning a quiz you have into a Canvas quiz"></textarea>
@@ -143,11 +145,13 @@
           <ol class="howto">
             <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
             <li><b>Copy the request</b> below, paste it into the chat and send. Attach anything you want the quiz built on.</li>
-            <li><b>Answer Claude's questions.</b></li>
-            <li>Copy Claude's quiz and paste it in step 2.</li>
           </ol>
           <div class="btns"><button id="copyWrite" type="button">Click here to copy the request to paste into Claude</button></div>
           <p class="status" id="stWrite" role="status"></p>
+          <ol class="howto" start="3">
+            <li><b>Answer Claude's questions.</b></li>
+            <li>Copy Claude's quiz and paste it in step 2.</li>
+          </ol>
           <details>
             <summary>See the request</summary>
             <textarea class="req" id="reqWrite" readonly aria-label="Request for writing a new quiz with Claude"></textarea>
@@ -278,7 +282,9 @@
     "",
     FORMAT,
     "",
-    "After the code block, list anything I should check: answers you worked out yourself, questions where you weren't sure of the type, and any typo you left as it was. If there's nothing to check, say so in one line."
+    "After the code block, list anything I should check: answers you worked out yourself, questions where you weren't sure of the type, and any typo you left as it was. If there's nothing to check, say so in one line.",
+    "",
+    "Last, tell me to copy the quiz with the Copy button on the code block, then go back to the Canvas Quiz Maker page and paste it there to build the quiz."
   ].join("\n");
 
   var WRITE = [
@@ -299,7 +305,9 @@
     "",
     FORMAT,
     "",
-    "Before you send it, check that every question has its type and points, every correct choice has a *, and every fill in the blank has an Answer: line."
+    "Before you send it, check that every question has its type and points, every correct choice has a *, and every fill in the blank has an Answer: line.",
+    "",
+    "Last, tell me to copy the quiz with the Copy button on the code block, then go back to the Canvas Quiz Maker page and paste it there to build the quiz."
   ].join("\n");
 
   var SAMPLE = [
