@@ -57,6 +57,7 @@
   textarea{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
   textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
   .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-height:20em;overflow:auto}
+  @media print{ .out{max-height:none;overflow:visible} }
   .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .outfoot{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin-top:14px}
   .outfoot .note{flex:1 1 260px}
