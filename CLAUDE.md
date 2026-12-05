@@ -105,6 +105,8 @@ Every site under `jhoffmanteacher.github.io` shares **one** browser storage spac
   for a specific task that truly needs it, and give him exact step-by-step instructions.
 - Don't ask "should I proceed?" before obvious, reversible work. Pick a sensible default, do it, and say why.
   Pause only for a real fork in the road or an outward-facing step.
+- **Push when ready:** when work is done and checks pass, push or merge to main yourself. Don't wait for Jonathan
+  to approve, merge or click anything. Stop only for content or wording calls that are his.
 - **Shipping:** work in its own branch or worktree, then `git fetch` and rebase onto `origin/main`. Run the
   checks on the rebased tip and fast-forward `main`. Never force-push, and never make a merge commit without
   asking.
