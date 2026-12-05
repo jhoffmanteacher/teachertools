@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Name Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  RANDOM NAME PICKER: paste or upload a roster, then pick students at random
+  with no repeats until everyone has had a turn. Big enough to project.
+
+  One self-contained page. The only outside calls are the Google Fonts link
+  above and pdf.js, loaded from cdnjs only when someone uploads a PDF roster
+  (the same way seating-chart.html and phone-pocket-poster.html do it).
+
+  The roster reader (readRoster and friends, xlsx and PDF reading) is copied
+  from phone-pocket-poster.html, because each page is self-contained. Fix a
+  parsing bug in both. The pocket column is read but not used here.
+
+  Saved state lives in this browser under STORE_KEY ("teachertools:" prefix,
+  because every jhoffmanteacher.github.io site shares one storage space), with
+  Save file / Open file as the backup. "Bring in periods" reads the pocket
+  poster's saved periods (POSTER_KEY) and copies the ones not here yet; it
+  never writes to the poster's key.
+
+  Per period: label, roster text, picked (keys in pick order) and absent
+  (keys, cleared when the date changes: an absence is for today only). A key
+  is the shown name plus "#n" for the nth student with that same shown name.
+  Names are only ever written with textContent, never as HTML.
+-->
+<style>
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e3ecfa;--warn:#a4361d;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-soft:#1c2c45;--warn:#ffab94}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{padding:22px 0 8px}
+  a.home{display:inline-block;margin-bottom:10px;font-size:.92rem;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 clamp(2rem,6vw,3rem)/1.05 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
+  .intro{margin:0 0 6px;font-size:1.06rem;max-width:75ch}
+  .local{margin:0;color:var(--muted);font-size:.95rem}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start;margin-top:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 16px}
+  .card h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 10px}
+  .card p{margin:0 0 10px}
+  .hint{color:var(--muted);font-size:.95rem}
+  label.f{display:block;font-weight:700;font-size:.95rem;margin:0 0 4px}
+  input[type=text],select,textarea{width:100%;font:17px/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+  textarea{min-height:230px;resize:vertical;font-size:16px;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+  .periodbar{display:flex;gap:8px;align-items:end}
+  .periodbar>div{flex:1;min-width:0}
+  .status{min-height:1.5em;margin:8px 0 0}
+
+  button{font:700 .95rem/1.2 var(--font-body);padding:8px 14px;border:1px solid var(--accent);border-radius:5px;background:transparent;color:var(--accent);cursor:pointer}
+  button:hover{text-decoration:underline}
+  button:disabled{opacity:.45;cursor:default;text-decoration:none}
+  button.primary{background:var(--accent);color:var(--surface)}
+  button.quiet{border-color:var(--line);color:var(--muted)}
+
+  /* the stage: what the class sees */
+  .stage{display:flex;flex-direction:column;gap:14px}
+  .stagebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+  .stagebar .pick-period{display:flex;gap:8px;align-items:center}
+  .stagebar .pick-period label{font-weight:700;white-space:nowrap}
+  .stagebar select{width:auto;min-width:10em}
+  .count{font-weight:700;color:var(--muted);font-size:1.05rem}
+  .namebox{min-height:clamp(180px,30vh,340px);display:flex;align-items:center;justify-content:center;text-align:center;
+    background:var(--accent-soft);border-radius:6px;padding:20px;overflow:hidden}
+  #picked{font:700 clamp(2.6rem,8vw,7.5rem)/1.05 var(--font-display);letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+  #picked.msg{font:700 clamp(1.4rem,3vw,2.2rem)/1.3 var(--font-body);color:var(--muted)}
+  #picked.spin{opacity:.55}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+  #bPick{font-size:1.35rem;padding:14px 34px}
+  .lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .lists h3{font:700 1.05rem/1.2 var(--font-display);margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .chips button{font-weight:400;font-size:1rem;padding:5px 11px;border-color:var(--line);color:var(--ink);border-radius:999px}
+  .chips button[aria-pressed=true]{text-decoration:line-through;color:var(--muted);border-style:dashed}
+  .chips button[aria-pressed=true]:hover{text-decoration:line-through}
+  ol.done{margin:0;padding-left:1.6em}
+  ol.done li{padding:1px 0}
+
+  /* Big screen: only the stage, filling the screen */
+  body.big header,body.big .setup{display:none}
+  body.big .wrap{max-width:none;padding:16px 24px}
+  body.big .layout{grid-template-columns:minmax(0,1fr);margin:0}
+  body.big .stage{min-height:calc(100vh - 34px);margin:0}
+  body.big .namebox{flex:1}
+  body.big #picked{font-size:clamp(3rem,11vw,10rem)}
+
+  @media (max-width:1000px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:620px){
+    body{font-size:16px}
+    .wrap{padding:0 14px 30px}
+    .card{padding:14px}
+    .lists{grid-template-columns:minmax(0,1fr)}
+    #bPick{width:100%}
+    .stagebar select{min-width:0;flex:1}
+    .stagebar .pick-period{flex:1;min-width:0}
+  }
+  @media (prefers-reduced-motion:reduce){ #picked.spin{opacity:1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Random Name Picker</h1>
+    <p class="intro">Paste or upload a class roster, then pick a student at random. Nobody is picked twice until everyone has had a turn.</p>
+    <p class="local">Rosters stay in this browser. Nothing is sent anywhere.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card stage" aria-labelledby="hStage">
+      <h2 id="hStage" hidden>Pick a name</h2>
+      <div class="stagebar">
+        <div class="pick-period">
+          <label for="periodSel">Class</label>
+          <select id="periodSel"></select>
+        </div>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="namebox"><p id="picked" class="msg" aria-live="polite" aria-atomic="true">Add your roster, then press Pick a name.</p></div>
+      <div class="controls">
+        <button type="button" class="primary" id="bPick">Pick a name</button>
+        <button type="button" id="bBack" title="Put the last name back in the pool">Put back</button>
+        <button type="button" id="bReset">Start over</button>
+        <button type="button" class="quiet" id="bBig">Big screen</button>
+      </div>
+      <div class="lists">
+        <div>
+          <h3>Still to go</h3>
+          <ul class="chips" id="left"></ul>
+          <p class="hint" id="leftHint">Absent today? Click a name to skip it. Click again to bring it back.</p>
+        </div>
+        <div>
+          <h3>Picked</h3>
+          <ol class="done" id="done"></ol>
+          <p class="hint" id="doneHint">No one yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="setup">
+      <section class="card" aria-labelledby="hRoster">
+        <h2 id="hRoster">Roster</h2>
+        <div class="periodbar">
+          <div>
+            <label class="f" for="fPeriod">Class name</label>
+            <input type="text" id="fPeriod" placeholder="Period 3" autocomplete="off">
+          </div>
+          <button type="button" id="bNew">+ New</button>
+          <button type="button" class="quiet" id="bDelete">Delete</button>
+        </div>
+        <label class="f" for="roster" style="margin-top:12px">Students, one per line</label>
+        <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name"></textarea>
+        <p class="hint">Works with <b>Last, First</b>, <b>First Last</b>, or spreadsheet columns. Only first names show; a last initial is added when two first names match. A name in brackets is the one shown: <b>Garcia, Edgar (Adrian)</b> shows <b>Adrian</b>.</p>
+        <div class="row">
+          <button type="button" id="bUpload">Upload roster</button>
+          <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
+          <span class="hint">CSV, Excel, text or PDF</span>
+        </div>
+        <p class="status hint" id="upStatus" role="status"></p>
+        <div id="posterBox" hidden>
+          <div class="row"><button type="button" id="bPoster">Bring in periods from the Phone Pocket Poster</button></div>
+          <p class="hint" id="posterHint" style="margin-top:6px"></p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hBackup">
+        <h2 id="hBackup">Backup</h2>
+        <p class="hint">Your classes are saved in this browser. To move them to another computer, or keep a copy, save a file.</p>
+        <div class="row">
+          <button type="button" id="bSave">Save file</button>
+          <button type="button" id="bOpen">Open file</button>
+          <input type="file" id="openFile" accept=".json" hidden>
+        </div>
+        <p class="status hint" id="fileStatus" role="status"></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "teachertools:name-picker:v1";
+  var POSTER_KEY = "teachertools:phone-pocket-poster:v1";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- saved state ---------- */
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function blankPeriod(){ return { label:"", text:"", picked:[], absent:[], day:today() }; }
+  var state = { v:1, periods:[blankPeriod()], cur:0 };
+
+  function strList(a){ return (Array.isArray(a) ? a : []).filter(function(x){ return typeof x === "string"; }); }
+  function adopt(d){
+    if(!d || typeof d !== "object") throw new Error("bad");
+    var s = { v:1 };
+    s.periods = (Array.isArray(d.periods) ? d.periods : []).filter(function(p){ return p && typeof p === "object"; })
+      .map(function(p){
+        var day = typeof p.day === "string" ? p.day : "";
+        return { label: String(p.label || ""), text: String(p.text || ""), picked: strList(p.picked),
+                 absent: day === today() ? strList(p.absent) : [], day: today() };
+      });
+    if(!s.periods.length) s.periods = [blankPeriod()];
+    s.cur = clampInt(d.cur, 0, s.periods.length - 1, 0);
+    state = s;
+  }
+  function load(){
+    try{ var raw = localStorage.getItem(STORE_KEY); if(raw) adopt(JSON.parse(raw)); }catch(e){}
+  }
+  var saveTimer = null;
+  function persist(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }, 200);
+  }
+  function clampInt(v, lo, hi, dflt){
+    var n = parseInt(v, 10);
+    if(isNaN(n)) return dflt;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  /* ---------- roster parsing (copied from phone-pocket-poster.html) ---------- */
+  var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","preferred_name","preferred"];
+  var PREF_KEYS   = ["preferred_name","preferred","nickname"];
+  var LAST_KEYS   = ["last_name","lastname","last","surname"];
+  var POCKET_KEYS = ["pocket","number","num","no","#","seat","pocket_number"];
+  var PERIOD_KEYS = ["period","class","block","section","course"];
+  var FIRST_ONLY  = ["first_name","firstname","first","preferred_name","preferred"];
+
+  function norm(h){ return String(h || "").trim().toLowerCase().replace(/[^a-z#]/g, ""); }
+  function pick(header, keys){
+    var n = header.map(norm);
+    for(var i = 0; i < keys.length; i++){
+      var k = norm(keys[i]);
+      var at = n.indexOf(k);
+      if(at >= 0) return { idx: at, key: keys[i] };
+    }
+    return null;
+  }
+
+  function splitLine(line, d){
+    var out = [], cur = "", q = false;
+    for(var i = 0; i < line.length; i++){
+      var ch = line[i];
+      if(q){
+        if(ch === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if(ch === '"' && cur.trim() === ""){ q = true; cur = ""; }
+      else if(ch === d){ out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function(c){ return c.trim(); });
+  }
+
+  // Score delimiters by how consistently they split lines into the same number of fields.
+  function bestDelimiter(lines){
+    lines = lines.slice(0, 25);
+    var best = ",", bestScore = -1;
+    [",", "\t", ";", "|"].forEach(function(d){
+      var multi = lines.map(function(l){ return splitLine(l, d).length; }).filter(function(c){ return c > 1; });
+      if(!multi.length) return;
+      var counts = {}, mode = 0, modeN = 0;
+      multi.forEach(function(c){ counts[c] = (counts[c] || 0) + 1; if(counts[c] > modeN || (counts[c] === modeN && c > mode)){ mode = c; modeN = counts[c]; } });
+      var score = modeN * mode;
+      if(score > bestScore){ best = d; bestScore = score; }
+    });
+    return best;
+  }
+
+  function findHeader(rows){
+    for(var i = 0; i < Math.min(rows.length, 12); i++) if(pick(rows[i], NAME_KEYS)) return i;
+    return -1;
+  }
+
+  // A plain list ("Reyes, Maria") read as comma-separated would split the name
+  // in two. Only use the comma when the list really is comma columns.
+  function textToRows(text){
+    var lines = String(text || "").split(/\r?\n/).filter(function(l){ return l.trim(); });
+    if(!lines.length) return [];
+    var d = bestDelimiter(lines);
+    var rows = lines.map(function(l){ return splitLine(l, d); });
+    if(d === "," && findHeader(rows) < 0){
+      // No header: a two-part "Last, First" line is a name, not two columns,
+      // unless the first part is a pocket number.
+      rows = lines.map(function(l){
+        var m = l.match(/^\s*(\d{1,3})\s*[,.)\t:-]\s*(.+)$/);
+        return m ? [m[1], m[2].trim()] : [l.trim()];
+      });
+    }
+    return rows.filter(function(r){ return r.some(function(c){ return c; }); });
+  }
+
+  function titleCase(w){
+    return w.toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function(m, a, b){ return a + b.toUpperCase(); });
+  }
+
+  // Pull a bracketed or quoted nickname: "Garcia, Edgar A (Adrian)".
+  function pullPref(s){
+    var m = s.match(/[(\[“"]\s*([^)\]”"]+?)\s*[)\]”"]/);
+    if(!m) return { rest: s, pref: "" };
+    return { rest: (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim(), pref: m[1] };
+  }
+
+  // Turn the raw name parts into what prints, with notes for anything changed.
+  function makeStudent(firstRaw, lastRaw, wholeFirst){
+    var notes = [];
+    var p = pullPref(firstRaw);
+    var lastP = pullPref(lastRaw || "");
+    var pref = p.pref || lastP.pref;
+    var first = p.rest, last = lastP.rest;
+    var words = first.split(/\s+/).filter(Boolean);
+    // drop trailing middle initials ("Edgar A", "Edgar A.")
+    while(words.length > 1 && /^[A-Za-zÀ-ÿ]\.?$/.test(words[words.length - 1])) words.pop();
+    var shown;
+    if(pref) shown = pref;
+    else if(wholeFirst || words.length <= 1) shown = words.join(" ");
+    else {
+      shown = words[0];
+      notes.push({ kind:"cut", from: words.join(" "), to: shown });
+    }
+    var capsFixed = false;
+    if(shown.length > 1 && (shown === shown.toUpperCase() || shown === shown.toLowerCase()) && /[A-Za-zÀ-ÿ]/.test(shown)){
+      var tc = titleCase(shown);
+      if(tc !== shown){ shown = tc; capsFixed = true; }
+    }
+    if(last && last.length > 1 && (last === last.toUpperCase() || last === last.toLowerCase())) last = titleCase(last);
+    return { name: shown, last: last, pref: !!pref, capsFixed: capsFixed, notes: notes };
+  }
+
+  function splitLastFirst(v){
+    if(v.indexOf(",") >= 0){
+      var at = v.indexOf(",");
+      return { first: v.slice(at + 1).trim(), last: v.slice(0, at).trim(), lastFirst: true };
+    }
+    // "First Last": the first word is the first name; a bracketed nickname stays with it.
+    var p = pullPref(v);
+    var w = p.rest.split(/\s+/).filter(Boolean);
+    if(w.length <= 1) return { first: v.trim(), last: "", lastFirst: false };
+    var first = w[0] + (p.pref ? " (" + p.pref + ")" : "");
+    return { first: first, last: w.slice(1).join(" "), lastFirst: false };
+  }
+
+  var JUNK = /^(page\s+\d|printed|report|total|roster|class roster|teacher|instructor|school|term|date)\b/i;
+
+  function readRoster(text){
+    var rows = textToRows(text);
+    var out = [];
+    if(!rows.length) return out;
+    var h = findHeader(rows);
+    if(h < 0){
+      rows.forEach(function(r){
+        var pocket = null, nameCell = r[0];
+        if(r.length >= 2 && /^\d{1,3}$/.test(r[0])){ pocket = parseInt(r[0], 10); nameCell = r[1]; }
+        if(!nameCell || !/[A-Za-zÀ-ÿ]/.test(nameCell) || JUNK.test(nameCell)) return;
+        var sp = splitLastFirst(nameCell);
+        out.push(withPocket(makeStudent(sp.first, sp.last, false), pocket, ""));
+      });
+      return out;
+    }
+    var header = rows[h];
+    var iName = pick(header, NAME_KEYS), iLast = pick(header, LAST_KEYS), iPref = pick(header, PREF_KEYS),
+        iPocket = pick(header, POCKET_KEYS), iPeriod = pick(header, PERIOD_KEYS);
+    var cell = function(r, p){ return p && p.idx < r.length ? (r[p.idx] || "").trim() : ""; };
+    rows.slice(h + 1).forEach(function(r){
+      var raw = cell(r, iName);
+      var pref = iPref && iPref.idx !== iName.idx ? cell(r, iPref) : "";
+      if(!raw && !pref) return;
+      var last = cell(r, iLast), first = raw, whole = FIRST_ONLY.indexOf(iName.key) >= 0;
+      if(!last){
+        var sp = splitLastFirst(raw);
+        first = sp.first; last = sp.last;
+        if(sp.last) whole = false;
+      }
+      if(pref) first = first + " (" + pref + ")";
+      var pk = cell(r, iPocket);
+      out.push(withPocket(makeStudent(first, last, whole), /^\d+$/.test(pk) ? parseInt(pk, 10) : null, cell(r, iPeriod)));
+    });
+    return out;
+  }
+  function withPocket(s, pocket, period){ s.pocket = pocket; s.period = period; return s; }
+
+  function disambiguate(students){
+    var groups = {};
+    students.forEach(function(s){ var k = s.name.toLowerCase(); (groups[k] = groups[k] || []).push(s); });
+    students.forEach(function(s){ s.display = s.name; s.initial = false; });
+    Object.keys(groups).forEach(function(k){
+      var g = groups[k];
+      if(g.length < 2) return;
+      g.forEach(function(s){ if(s.last){ s.display = s.name + " " + s.last.charAt(0).toUpperCase() + "."; s.initial = true; } });
+      // Same first name and same last initial: fall back to the whole last name.
+      var seen = {};
+      g.forEach(function(s){ var d = s.display.toLowerCase(); seen[d] = (seen[d] || 0) + 1; });
+      g.forEach(function(s){ if(seen[s.display.toLowerCase()] > 1 && s.last) s.display = s.name + " " + s.last; });
+    });
+    return students;
+  }
+
+  /* ---------- the class list for the current period ---------- */
+  function students(){
+    var p = state.periods[state.cur];
+    var list = disambiguate(readRoster(p.text)).filter(function(s){ return s.display; });
+    var seen = {};
+    list.forEach(function(s){
+      var k = s.display.toLowerCase();
+      seen[k] = (seen[k] || 0) + 1;
+      s.key = s.display + "#" + seen[k];
+    });
+    return list;
+  }
+
+  function randomIndex(n){
+    if(window.crypto && crypto.getRandomValues){
+      var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+      do{ crypto.getRandomValues(a); }while(a[0] >= lim);
+      return a[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+
+  /* ---------- drawing ---------- */
+  var spinning = false;
+  function periodName(p, i){
+    var l = p.label.trim();
+    if(!l) return "Untitled " + (i + 1);
+    return /^\d+$/.test(l) ? "Period " + l : l;
+  }
+  function fillPeriodSel(){
+    var sel = $("periodSel");
+    sel.textContent = "";
+    state.periods.forEach(function(p, i){
+      var o = document.createElement("option");
+      o.value = i; o.textContent = periodName(p, i);
+      sel.appendChild(o);
+    });
+    sel.value = state.cur;
+  }
+  function setShown(text, isMsg){
+    var el = $("picked");
+    el.textContent = text;
+    el.className = isMsg ? "msg" : "";
+  }
+
+  function render(keepShown){
+    var p = state.periods[state.cur];
+    var all = students();
+    var byKey = {};
+    all.forEach(function(s){ byKey[s.key] = s; });
+    // Drop picks and absences for names no longer on the roster.
+    p.picked = p.picked.filter(function(k){ return byKey[k]; });
+    p.absent = p.absent.filter(function(k){ return byKey[k]; });
+    var pickedSet = {}, absentSet = {};
+    p.picked.forEach(function(k){ pickedSet[k] = 1; });
+    p.absent.forEach(function(k){ absentSet[k] = 1; });
+    var pool = all.filter(function(s){ return !pickedSet[s.key] && !absentSet[s.key]; });
+    var here = all.length - p.absent.length;
+
+    $("count").textContent = all.length
+      ? pool.length + " of " + here + " left" + (p.absent.length ? " (" + p.absent.length + " absent)" : "")
+      : "";
+
+    var left = $("left");
+    left.textContent = "";
+    all.forEach(function(s){
+      if(pickedSet[s.key]) return;
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button";
+      b.textContent = s.display;
+      b.setAttribute("aria-pressed", absentSet[s.key] ? "true" : "false");
+      b.title = absentSet[s.key] ? "Absent today. Click to bring back." : "Click if absent today";
+      b.addEventListener("click", function(){ toggleAbsent(s.key); });
+      li.appendChild(b); left.appendChild(li);
+    });
+    $("leftHint").hidden = !left.children.length;
+
+    var done = $("done");
+    done.textContent = "";
+    p.picked.forEach(function(k){
+      var li = document.createElement("li");
+      li.textContent = byKey[k].display;
+      done.appendChild(li);
+    });
+    $("doneHint").hidden = p.picked.length > 0;
+
+    $("bBack").disabled = !p.picked.length || spinning;
+    $("bReset").disabled = (!p.picked.length && !p.absent.length) || spinning;
+    var finished = all.length > 0 && !pool.length;
+    $("bPick").textContent = finished ? "Start a new round" : "Pick a name";
+    $("bPick").disabled = !all.length || spinning;
+
+    if(spinning || keepShown) return;
+    if(!all.length) setShown("Add your roster, then press Pick a name.", true);
+    else if(finished && here > 0) setShown("Everyone has had a turn.", true);
+    else if(finished) setShown("Everyone is marked absent.", true);
+    else if(p.picked.length) setShown(byKey[p.picked[p.picked.length - 1]].display, false);
+    else setShown("Ready. Press Pick a name.", true);
+  }
+
+  /* ---------- picking ---------- */
+  function reducedMotion(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function pickName(){
+    if(spinning) return;
+    var p = state.periods[state.cur];
+    var all = students();
+    var taken = {};
+    p.picked.concat(p.absent).forEach(function(k){ taken[k] = 1; });
+    var pool = all.filter(function(s){ return !taken[s.key]; });
+    if(!all.length) return;
+    if(!pool.length){ p.picked = []; persist(); render(); return; }
+    var chosen = pool[randomIndex(pool.length)];
+    var finish = function(){
+      spinning = false;
+      p.picked.push(chosen.key);
+      persist(); render();
+      $("bPick").focus();
+    };
+    if(pool.length < 2 || reducedMotion()){ finish(); return; }
+    // A short shuffle through the names still in the pool, slowing down.
+    spinning = true; render(true);
+    var el = $("picked"), steps = 12, i = 0, last = -1;
+    el.className = "spin";
+    (function tick(){
+      if(i >= steps){ finish(); return; }
+      var j; do{ j = randomIndex(pool.length); }while(j === last && pool.length > 1);
+      last = j; el.textContent = pool[j].display;
+      i++;
+      setTimeout(tick, 45 + i * i * 2);
+    })();
+  }
+  function toggleAbsent(key){
+    var p = state.periods[state.cur];
+    var at = p.absent.indexOf(key);
+    if(at >= 0) p.absent.splice(at, 1); else p.absent.push(key);
+    persist(); render();
+  }
+
+  $("bPick").addEventListener("click", pickName);
+  $("bBack").addEventListener("click", function(){
+    var p = state.periods[state.cur];
+    if(!p.picked.length || spinning) return;
+    p.picked.pop(); persist(); render();
+  });
+  var resetArmed = false, resetTimer = null;
+  $("bReset").addEventListener("click", function(){
+    var btn = this, p = state.periods[state.cur];
+    // Ask once more only when a round is under way, so one stray click can't lose it.
+    if(p.picked.length && !resetArmed){
+      resetArmed = true; btn.textContent = "Start over? Click again";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function(){ resetArmed = false; btn.textContent = "Start over"; }, 4000);
+      return;
+    }
+    resetArmed = false; clearTimeout(resetTimer); btn.textContent = "Start over";
+    // Start over puts every pick back. With nothing picked, it brings back the absent names too.
+    if(p.picked.length) p.picked = []; else p.absent = [];
+    persist(); render();
+  });
+
+  // Space or Enter picks when nothing else has the keyboard (handy with a clicker or a projector).
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = t && t.tagName;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || (t && t.isContentEditable)) return;
+    if(e.key === " " || e.key === "Enter" || e.key === "PageDown" || e.key === "ArrowRight"){ e.preventDefault(); pickName(); }
+  });
+
+  /* ---------- big screen ---------- */
+  function setBig(on){
+    document.body.classList.toggle("big", on);
+    $("bBig").textContent = on ? "Show setup" : "Big screen";
+  }
+  $("bBig").addEventListener("click", function(){
+    var on = !document.body.classList.contains("big");
+    setBig(on);
+    try{
+      if(on && document.documentElement.requestFullscreen && !document.fullscreenElement)
+        document.documentElement.requestFullscreen().catch(function(){});
+      else if(!on && document.fullscreenElement && document.exitFullscreen)
+        document.exitFullscreen().catch(function(){});
+    }catch(e){}
+  });
+  document.addEventListener("fullscreenchange", function(){ if(!document.fullscreenElement) setBig(false); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && document.body.classList.contains("big")) setBig(false); });
+
+  /* ---------- classes (periods) ---------- */
+  function showPeriod(){
+    var p = state.periods[state.cur];
+    $("fPeriod").value = p.label;
+    $("roster").value = p.text;
+    $("upStatus").textContent = "";
+    fillPeriodSel();
+    render();
+  }
+  $("periodSel").addEventListener("change", function(){
+    if(spinning){ this.value = state.cur; return; }
+    state.cur = clampInt(this.value, 0, state.periods.length - 1, 0); persist(); showPeriod();
+  });
+  $("bNew").addEventListener("click", function(){
+    state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; persist(); showPeriod(); $("fPeriod").focus();
+  });
+  var deleteArmed = null;
+  $("bDelete").addEventListener("click", function(){
+    var btn = this;
+    if(deleteArmed !== state.cur){
+      deleteArmed = state.cur;
+      btn.textContent = "Delete " + periodName(state.periods[state.cur], state.cur) + "?";
+      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete"; }, 4000);
+      return;
+    }
+    deleteArmed = null; btn.textContent = "Delete";
+    state.periods.splice(state.cur, 1);
+    if(!state.periods.length) state.periods.push(blankPeriod());
+    state.cur = Math.min(state.cur, state.periods.length - 1);
+    persist(); showPeriod(); checkPoster();
+  });
+  $("fPeriod").addEventListener("input", function(){
+    state.periods[state.cur].label = this.value; persist(); fillPeriodSel();
+  });
+  $("roster").addEventListener("input", function(){
+    if(spinning) return;
+    state.periods[state.cur].text = this.value; persist(); render(); checkPoster();
+  });
+
+  /* ---------- the pocket poster's saved periods ---------- */
+  function posterPeriods(){
+    try{
+      var d = JSON.parse(localStorage.getItem(POSTER_KEY) || "null");
+      if(!d || !Array.isArray(d.periods)) return [];
+      return d.periods.filter(function(p){ return p && typeof p.text === "string" && p.text.trim(); })
+        .map(function(p){ return { label: String(p.label || "").trim(), text: String(p.text) }; });
+    }catch(e){ return []; }
+  }
+  function newFromPoster(){
+    var have = {};
+    state.periods.forEach(function(p){ have[p.text.trim()] = 1; });
+    return posterPeriods().filter(function(p){ return !have[p.text.trim()]; });
+  }
+  function checkPoster(){
+    var n = newFromPoster().length;
+    $("posterBox").hidden = !n;
+    $("posterHint").textContent = n ? "You have " + n + " class" + (n === 1 ? "" : "es") + " saved in the Phone Pocket Poster that " + (n === 1 ? "isn't" : "aren't") + " here yet." : "";
+  }
+  $("bPoster").addEventListener("click", function(){
+    var add = newFromPoster();
+    if(!add.length){ checkPoster(); return; }
+    var cur = state.periods[state.cur];
+    // An empty, untitled class here is replaced instead of kept.
+    if(state.periods.length === 1 && !cur.text.trim() && !cur.label.trim()) state.periods = [];
+    add.forEach(function(p){ var b = blankPeriod(); b.label = p.label; b.text = p.text; state.periods.push(b); });
+    state.cur = state.periods.length - add.length;
+    persist(); showPeriod(); checkPoster();
+    $("upStatus").textContent = "Brought in " + add.length + " class" + (add.length === 1 ? "" : "es") + " from the Phone Pocket Poster. Pick one with the Class menu.";
+  });
+
+  /* ---------- save / open file ---------- */
+  $("bSave").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify({ app: "name-picker", saved: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "name-picker.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $("fileStatus").textContent = "Saved name-picker.json to your downloads. Keep it with your class files, not anywhere public.";
+  });
+  $("bOpen").addEventListener("click", function(){ $("openFile").click(); });
+  $("openFile").addEventListener("change", function(e){
+    var f = e.target.files[0]; e.target.value = "";
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var d = JSON.parse(String(fr.result));
+        if(!d || d.app !== "name-picker") throw new Error("not ours");
+        adopt(d.data);
+        persist(); showPeriod(); checkPoster();
+        $("fileStatus").textContent = "Opened " + f.name + ": " + state.periods.length + " class" + (state.periods.length === 1 ? "" : "es") + ".";
+      }catch(err){
+        $("fileStatus").textContent = "That file isn't a saved name picker file. Nothing was changed.";
+      }
+    };
+    fr.readAsText(f);
+  });
+
+  /* ---------- roster upload: text, Excel, PDF (copied from phone-pocket-poster.html) ---------- */
+  function status(msg){ $("upStatus").textContent = msg || ""; }
+  function useRosterText(text, fname){
+    var p = state.periods[state.cur];
+    p.text = text;
+    $("roster").value = text;
+    persist(); render(); checkPoster();
+    var n = students().length;
+    status(n ? "Found " + n + " student" + (n === 1 ? "" : "s") + " in " + fname + ". Check the names in the box and edit anything that came through wrong."
+             : "No names found in " + fname + ". Try pasting the roster instead.");
+  }
+
+  // .xlsx is a zip; read the first sheet with the browser's own inflate.
+  function u16(b, o){ return b[o] | (b[o+1] << 8); }
+  function u32(b, o){ return (b[o] | (b[o+1] << 8) | (b[o+2] << 16) | (b[o+3] << 24)) >>> 0; }
+  function unzip(buf){
+    var b = new Uint8Array(buf), files = {};
+    var e = b.length - 22;
+    while(e >= 0 && u32(b, e) !== 0x06054b50) e--;
+    if(e < 0) throw new Error("not a zip");
+    var count = u16(b, e + 10), off = u32(b, e + 16);
+    for(var i = 0; i < count; i++){
+      if(u32(b, off) !== 0x02014b50) break;
+      var method = u16(b, off + 10), csize = u32(b, off + 20), nlen = u16(b, off + 28),
+          xlen = u16(b, off + 30), clen = u16(b, off + 32), loff = u32(b, off + 42);
+      var name = new TextDecoder().decode(b.subarray(off + 46, off + 46 + nlen));
+      var start = loff + 30 + u16(b, loff + 26) + u16(b, loff + 28);
+      files[name] = { method: method, data: b.subarray(start, start + csize) };
+      off += 46 + nlen + xlen + clen;
+    }
+    return files;
+  }
+  function inflate(entry){
+    if(entry.method === 0) return Promise.resolve(new TextDecoder().decode(entry.data));
+    if(typeof DecompressionStream === "undefined") return Promise.reject(new Error("no-inflate"));
+    var ds = new DecompressionStream("deflate-raw");
+    var stream = new Blob([entry.data]).stream().pipeThrough(ds);
+    return new Response(stream).text();
+  }
+  function xlsxToRows(buf){
+    var files = unzip(buf);
+    var get = function(n){ return files[n] ? inflate(files[n]) : Promise.resolve(""); };
+    var parse = function(s){ return new DOMParser().parseFromString(s, "application/xml"); };
+    return Promise.all([get("xl/workbook.xml"), get("xl/_rels/workbook.xml.rels"), get("xl/sharedStrings.xml")]).then(function(r){
+      var sheetPath = "xl/worksheets/sheet1.xml";
+      if(r[0] && r[1]){
+        var first = parse(r[0]).getElementsByTagName("sheet")[0];
+        var rid = first && (first.getAttribute("r:id") || first.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"));
+        Array.prototype.forEach.call(parse(r[1]).getElementsByTagName("Relationship"), function(rel){
+          if(rel.getAttribute("Id") === rid){
+            var t = rel.getAttribute("Target");
+            sheetPath = t.charAt(0) === "/" ? t.slice(1) : "xl/" + t;
+          }
+        });
+      }
+      var shared = r[2] ? Array.prototype.map.call(parse(r[2]).getElementsByTagName("si"), function(si){
+        return Array.prototype.map.call(si.getElementsByTagName("t"), function(t){ return t.textContent; }).join("");
+      }) : [];
+      return get(sheetPath).then(function(xml){
+        var rows = [];
+        Array.prototype.forEach.call(parse(xml).getElementsByTagName("row"), function(row){
+          var cells = [];
+          Array.prototype.forEach.call(row.getElementsByTagName("c"), function(c){
+            var ref = (c.getAttribute("r") || "").replace(/\d+/g, ""), col = 0;
+            for(var i = 0; i < ref.length; i++) col = col * 26 + (ref.charCodeAt(i) - 64);
+            col = ref ? col - 1 : cells.length;
+            var t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0], val = "";
+            if(t === "s" && v) val = shared[parseInt(v.textContent, 10)] || "";
+            else if(t === "inlineStr") val = Array.prototype.map.call(c.getElementsByTagName("t"), function(x){ return x.textContent; }).join("");
+            else if(v) val = v.textContent;
+            cells[col] = String(val).replace(/[\t\r\n]+/g, " ").trim();
+          });
+          for(var k = 0; k < cells.length; k++) if(cells[k] === undefined) cells[k] = "";
+          if(cells.some(function(x){ return x; })) rows.push(cells);
+        });
+        return rows;
+      });
+    });
+  }
+
+  var PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function loadPdfJs(){
+    return new Promise(function(res, rej){
+      if(window.pdfjsLib) return res(window.pdfjsLib);
+      var s = document.createElement("script");
+      s.src = PDF_BASE + "pdf.min.js";
+      s.onload = function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_BASE + "pdf.worker.min.js";
+        res(window.pdfjsLib);
+      };
+      s.onerror = function(){ rej(new Error("no-pdfjs")); };
+      document.head.appendChild(s);
+    });
+  }
+  function pdfToLines(buf){
+    return loadPdfJs().then(function(lib){ return lib.getDocument({ data: buf }).promise; }).then(function(pdf){
+      var chain = Promise.resolve([]);
+      for(var p = 1; p <= pdf.numPages; p++) (function(p){
+        chain = chain.then(function(acc){
+          return pdf.getPage(p).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ return acc.concat(rowsFrom(tc)); });
+        });
+      })(p);
+      return chain;
+    });
+  }
+  // Group text pieces into lines by height on the page; a wide gap becomes a tab.
+  function rowsFrom(tc){
+    var rows = {};
+    tc.items.forEach(function(it){
+      if(!it.str || !it.str.trim()) return;
+      var y = Math.round(it.transform[5] / 3) * 3;
+      (rows[y] = rows[y] || []).push({ x: it.transform[4], w: it.width || it.str.length * 5, s: it.str.trim() });
+    });
+    return Object.keys(rows).map(Number).sort(function(a, b){ return b - a; }).map(function(y){
+      var cells = rows[y].sort(function(a, b){ return a.x - b.x; }), line = "", end = null;
+      cells.forEach(function(c){ if(end !== null) line += (c.x - end > 9 ? "\t" : " "); line += c.s; end = c.x + c.w; });
+      return line.trim();
+    });
+  }
+
+  $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
+  $("rosterFile").addEventListener("change", function(e){
+    var f = e.target.files[0]; e.target.value = "";
+    if(!f) return;
+    status("Reading " + f.name + "…");
+    var fr = new FileReader();
+    if(/\.xlsx$/i.test(f.name)){
+      fr.onload = function(){
+        xlsxToRows(fr.result).then(function(rows){
+          useRosterText(rows.map(function(r){ return r.join("\t"); }).join("\n"), f.name);
+        }).catch(function(){ status("That Excel file couldn't be read. Save it as CSV, or copy the names and paste them."); });
+      };
+      fr.readAsArrayBuffer(f);
+    } else if(/\.pdf$/i.test(f.name) || f.type === "application/pdf"){
+      fr.onload = function(){
+        pdfToLines(new Uint8Array(fr.result)).then(function(lines){ useRosterText(lines.join("\n"), f.name); }).catch(function(err){
+          status(err && err.message === "no-pdfjs" ? "The PDF reader couldn't load. You may be offline. Paste the roster instead."
+            : "That PDF couldn't be read. If it's a scan, the names are pictures, not text. Paste them instead.");
+        });
+      };
+      fr.readAsArrayBuffer(f);
+    } else {
+      fr.onload = function(){ useRosterText(String(fr.result).replace(/^﻿/, ""), f.name); };
+      fr.readAsText(f);
+    }
+  });
+
+  /* ---------- start ---------- */
+  load();
+  showPeriod();
+  checkPoster();
+
+  // For tests: the parser and the class list, without touching saved data.
+  window.__namePicker = { readRoster: readRoster, students: students };
+})();
+</script>
+</body>
+</html>

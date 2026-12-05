@@ -61,6 +61,14 @@ const TEACHER_TOOLS = [
     mark:  'PP'
   },
   {
+    file:  'name-picker.html',
+    category: 'organization',
+    name:  'Random Name Picker',
+    blurb: 'Pick a student at random, with no repeats until everyone has had a turn. Big enough to project.',
+    note:  'Rosters you paste stay on your computer.',
+    mark:  'NP'
+  },
+  {
     file:  'claude-starter-kit.html',
     category: 'ai',
     name:  'Claude Starter Kit',

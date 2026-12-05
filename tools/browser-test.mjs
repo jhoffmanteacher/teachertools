@@ -54,6 +54,7 @@ const EXPECT = {
   'claude-starter-kit.html': ['blanks'],
   'seating-chart.html': ['roster'],
   'phone-pocket-poster.html': ['roster'],
+  'name-picker.html': ['roster'],
 };
 const NAMES = ['Reyes, Maria', 'Nguyen, David', 'Ortiz, Sam', 'Patel, Asha'];
 const TYPED = 'Room 12 test';
