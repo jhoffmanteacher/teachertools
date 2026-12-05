@@ -92,15 +92,15 @@
           <li><b>Pick a handout you already use.</b> Use a blank copy.</li>
           <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
           <li><b>Attach your handout</b>, plus anything for the new content.</li>
-          <li><b>Copy the prompt</b> with the button below, paste it into the chat and send.</li>
+          <li><b>Copy the request</b> with the button below, paste it into the chat and send.</li>
           <li><b>Answer Claude's questions.</b></li>
           <li><b>Download the file</b> Claude makes.</li>
         </ol>
         <div class="btns"><button class="main" id="copy" type="button">Click here to copy the request to paste into Claude</button></div>
         <p class="status" id="st" role="status"></p>
         <details>
-          <summary>See the prompt</summary>
-          <textarea id="prompt" readonly aria-label="Prompt to paste into Claude"></textarea>
+          <summary>See the request</summary>
+          <textarea id="prompt" readonly aria-label="Request to paste into Claude"></textarea>
         </details>
       </section>
     </main>
@@ -173,7 +173,7 @@
         clearTimeout(btn._t);
         btn._t = setTimeout(function(){ btn.textContent = "Click here to copy the request to paste into Claude"; }, 1600);
       }
-      say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the prompt\", select it and copy it.");
+      say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the request\", select it and copy it.");
     }
     function fallback(){
       var ta = $("prompt"); ta.closest("details").open = true; ta.focus(); ta.select();

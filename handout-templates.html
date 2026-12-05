@@ -165,20 +165,20 @@
       </section>
 
       <section class="step" aria-labelledby="h4s">
-        <div class="shead"><span class="num">3</span><h2 id="h4s">Paste this prompt into Claude</h2></div>
+        <div class="shead"><span class="num">3</span><h2 id="h4s">Paste this request into Claude</h2></div>
         <ol class="howto">
-          <li><b>Copy the prompt</b> with the button below.</li>
+          <li><b>Copy the request</b> with the button below.</li>
           <li><b>Open <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></b> and start a new chat.</li>
           <li><b>Attach the template</b>, plus anything you want used.</li>
-          <li><b>Paste the prompt</b> and send.</li>
+          <li><b>Paste the request</b> and send.</li>
           <li><b>Answer Claude's questions.</b></li>
           <li><b>Download the file</b> Claude makes.</li>
         </ol>
         <div class="btns"><button class="main" id="copyreq" type="button">Click here to copy the request to paste into Claude</button></div>
         <p class="status" id="st4" role="status"></p>
         <details class="seeprompt">
-          <summary>See the prompt</summary>
-          <textarea id="req" readonly aria-label="Prompt to paste into Claude"></textarea>
+          <summary>See the request</summary>
+          <textarea id="req" readonly aria-label="Request to paste into Claude"></textarea>
         </details>
       </section>
     </main>
@@ -688,7 +688,7 @@
     }
     function done(ok){
       flash(btn, ok);
-      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the prompt below and copy it.");
+      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Select the request below and copy it.");
     }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
     else fallback();
