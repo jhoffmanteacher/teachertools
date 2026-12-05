@@ -65,5 +65,5 @@ default branch, root folder. The shelf lands at
 | `index.html` | The shelf. Builds its cards from `tools.js` |
 | `tools.js` | The list of tools — the only file you edit to add one |
 | `seating-chart.html` | 24 chairs in 3 pods; paste or upload a roster, drag names into seats, print landscape |
-| `claude-starter-kit.html` | Claude Starter Kit for Teachers: copy-ready requests for teachers starting out with Claude. Type into the blanks and copy the finished sentence; tick rules to build one block for Project instructions. Saved in this browser |
+| `claude-starter-kit.html` | Claude Starter Kit for Teachers: copy-ready requests for teachers starting out with Claude. Type into the blanks and copy; tick rules to build one block for Project instructions; star starters and add your own. Saved in this browser, with Save file / Open file as the backup |
 | `sentence-starters.html` | The simple version: the same starters with blanks and Copy, nothing else. Its starter data must match `claude-starter-kit.html` |

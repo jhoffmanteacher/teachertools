@@ -113,6 +113,28 @@
   .copy:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
   nav.jump a.rules{border-style:dashed}
 
+  /* My starters */
+  .star{flex:none;font:400 1.25rem/1 var(--font-body);width:2.1rem;height:2.1rem;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+  .star[aria-pressed="true"]{color:#c58a00;border-color:#e2b23b;background:var(--mark)}
+  @media (prefers-color-scheme:dark){.star[aria-pressed="true"]{color:var(--mark-ink)}}
+  .star:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .emptynote{margin:0;color:var(--muted);font-style:italic}
+  .starter.own{border-left:5px solid var(--accent)}
+  .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .acts .ask{font-weight:700}
+  .plain.danger{border-color:#b3261e;color:#b3261e}
+  @media (prefers-color-scheme:dark){.plain.danger{border-color:#ff8a80;color:#ff8a80}}
+  .addstarter{margin-top:14px;max-width:760px}
+  .subhead{font:700 1.1rem/1.2 var(--font-display);margin:0 0 8px}
+  .sform label{display:block;font-weight:700;margin:8px 0 4px}
+  .sform textarea,.sform input{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
+  .sform textarea:focus,.sform input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .formbtns{display:flex;gap:8px;margin-top:10px}
+  .fileask{background:var(--surface);border:1px solid var(--line);border-left:6px solid #c58a00;border-radius:6px;padding:12px 16px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .fileask p{margin:0;flex:1 1 320px}
+  .fileask[hidden]{display:none}
+  .filemsg{margin:6px 0 0;color:var(--muted);font-size:.95rem;min-height:1.2em}
+
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
   footer p{margin:0 0 8px}
 
@@ -136,7 +158,16 @@
     <div class="local">
       <p>What you type is saved in this browser only. Leave out student names.</p>
       <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
+      <button type="button" class="plain" id="saveFile">Save file</button>
+      <button type="button" class="plain" id="openFile">Open file</button>
+      <input type="file" id="openPicker" accept=".json,application/json" hidden>
     </div>
+    <div class="fileask" id="fileAsk" role="group" aria-labelledby="fileAskText" hidden>
+      <p id="fileAskText">Opening this file replaces everything this page has saved in this browser: typed blanks, ticked rules, your rules, stars and your starters.</p>
+      <button type="button" class="copy" id="fileYes">Replace</button>
+      <button type="button" class="plain" id="fileNo">Cancel</button>
+    </div>
+    <p class="filemsg" id="fileMsg" role="status"></p>
   </header>
 
   <div class="boxes">
@@ -228,7 +259,40 @@
     catch(e){ return false; }
   })();
 
-  var state = { v:1, blanks:{}, ticks:{}, ownRules:[] };
+  /* Everything this page keeps, in one object under STORE_KEY:
+     blanks (typed values, "<lineId>#<n>"), ticks and ownRules (Part 2),
+     stars and ownStarters (Part 3). Save file / Open file move this object
+     between computers. */
+  var state;
+  function emptyState(){ return { v:1, blanks:{}, ticks:{}, ownRules:[], stars:{}, ownStarters:[] }; }
+  /* Copy only what a page like this could have written: strings and true. */
+  function cleanState(got){
+    var st = emptyState();
+    if(!got || typeof got !== "object") return st;
+    if(got.blanks && typeof got.blanks === "object"){
+      Object.keys(got.blanks).forEach(function(k){ if(typeof got.blanks[k] === "string") st.blanks[k] = got.blanks[k]; });
+    }
+    if(got.ticks && typeof got.ticks === "object"){
+      Object.keys(got.ticks).forEach(function(k){ if(got.ticks[k] === true) st.ticks[k] = true; });
+    }
+    if(Array.isArray(got.ownRules)){
+      got.ownRules.forEach(function(o){
+        if(o && typeof o.id === "string" && typeof o.text === "string" && o.text.trim())
+          st.ownRules.push({ id:o.id, text:o.text, on:o.on !== false });
+      });
+    }
+    if(got.stars && typeof got.stars === "object"){
+      Object.keys(got.stars).forEach(function(k){ if(got.stars[k] === true) st.stars[k] = true; });
+    }
+    if(Array.isArray(got.ownStarters)){
+      got.ownStarters.forEach(function(o){
+        if(o && typeof o.id === "string" && /^own-[a-z0-9]+$/.test(o.id) && typeof o.text === "string" && o.text.trim())
+          st.ownStarters.push({ id:o.id, text:o.text, note: typeof o.note === "string" ? o.note : "" });
+      });
+    }
+    return st;
+  }
+  state = emptyState();
   if(LS_OK){
     try{
       var raw = localStorage.getItem(STORE_KEY);
@@ -236,23 +300,7 @@
         raw = localStorage.getItem(OLD_KEYS[k]);
         if(raw !== null) localStorage.setItem(STORE_KEY, raw);
       }
-      if(raw){
-        var got = JSON.parse(raw);
-        if(got && typeof got === "object" && got.blanks && typeof got.blanks === "object"){
-          Object.keys(got.blanks).forEach(function(k){
-            if(typeof got.blanks[k] === "string") state.blanks[k] = got.blanks[k];
-          });
-        }
-        if(got && got.ticks && typeof got.ticks === "object"){
-          Object.keys(got.ticks).forEach(function(k){ if(got.ticks[k] === true) state.ticks[k] = true; });
-        }
-        if(got && Array.isArray(got.ownRules)){
-          got.ownRules.forEach(function(o){
-            if(o && typeof o.id === "string" && typeof o.text === "string" && o.text.trim())
-              state.ownRules.push({ id:o.id, text:o.text, on:o.on !== false });
-          });
-        }
-      }
+      if(raw) state = cleanState(JSON.parse(raw));
     }catch(e){ /* a broken saved value is ignored, not fatal */ }
   }
   function save(){
@@ -528,62 +576,238 @@
   var main = document.getElementById("groups");
   var jump = document.getElementById("jump");
   document.getElementById("count").textContent = String(DATA.starters.length);
+  function newId(){ return "own-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  DATA.groups.forEach(function(g){
-    var sec = el("section", "group" + (g.bonus ? " bonus" : ""));
-    sec.id = g.id;
-    if(g.bonus) sec.appendChild(el("span", "bonus-tag", "Bonus"));
+  /* One built-in starter as a strip. The copy in My starters has no id, so
+     #addresses keep pointing at the strip in its group. */
+  function starterCard(s, inMine){
+    var art = el("article", "starter");
+    if(!inMine) art.id = s.id;
+    var first = copyLine(s.id, s.text, {});
+    var star = el("button", "star");
+    star.type = "button";
+    star.setAttribute("aria-pressed", state.stars[s.id] ? "true" : "false");
+    star.setAttribute("aria-label", "Star: " + s.text.replace(/\[([^\]]*)\]/g, "$1").slice(0, 60));
+    star.title = "Star it to keep it in My starters";
+    star.textContent = state.stars[s.id] ? "★" : "☆";
+    star.addEventListener("click", function(){
+      if(state.stars[s.id]) delete state.stars[s.id]; else state.stars[s.id] = true;
+      save();
+      document.querySelectorAll('.star[data-for="' + s.id + '"]').forEach(function(b){
+        b.setAttribute("aria-pressed", state.stars[s.id] ? "true" : "false");
+        b.textContent = state.stars[s.id] ? "★" : "☆";
+      });
+      drawMine();
+    });
+    star.setAttribute("data-for", s.id);
+    first.insertBefore(star, first.lastChild);
+    art.appendChild(first);
+    if(s.then) art.appendChild(copyLine(s.id + ":then", s.then, { sub:true, label:"Then" }));
+    var exBox = s.examples ? art.appendChild(el("div", "examples")) : null;
+    (s.examples || []).forEach(function(x){
+      exBox.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
+    });
+    var why = el("p", "why");
+    why.appendChild(el("span", "label", "Why it works"));
+    why.appendChild(document.createTextNode(s.why));
+    art.appendChild(why);
+    return art;
+  }
+
+  /* ── My starters (Part 3): starred strips, then the teacher's own ── */
+  var mine = { sec:null, cards:null };
+  function buildMine(){
+    var sec = el("section", "group mine-sec");
+    sec.id = "mine";
     var head = el("div", "ghead");
-    if(!g.bonus){ var n = el("span", "num", String(g.num)); n.setAttribute("aria-hidden", "true"); head.appendChild(n); }
-    var h = el("h2", null, g.title);
-    if(!g.bonus){ var sr = el("span", null, g.num + ". "); sr.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; h.insertBefore(sr, h.firstChild); }
-    head.appendChild(h);
+    head.appendChild(el("h2", null, "My starters"));
     sec.appendChild(head);
-    sec.appendChild(el("p", "gblurb", g.blurb));
     var cards = el("div", "cards");
     sec.appendChild(cards);
 
-    DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){
-      var art = el("article", "starter");
-      art.id = s.id;
-      art.appendChild(copyLine(s.id, s.text, {}));
-      if(s.then) art.appendChild(copyLine(s.id + ":then", s.then, { sub:true, label:"Then" }));
-      var exBox = s.examples ? art.appendChild(el("div", "examples")) : null;
-      (s.examples || []).forEach(function(x){
-        exBox.appendChild(copyLine(x.id, x.text, { sub:true, label:"Example", prefix:EXAMPLE_PREFIX }));
-      });
-      var why = el("p", "why");
-      why.appendChild(el("span", "label", "Why it works"));
-      why.appendChild(document.createTextNode(s.why));
-      art.appendChild(why);
-      cards.appendChild(art);
+    var add = el("div", "starter addstarter");
+    add.appendChild(el("h3", "subhead", "Add your own starter"));
+    var f = starterForm("", "", "Add", function(text, note){
+      state.ownStarters.push({ id:newId(), text:text, note:note });
+      save(); drawMine();
+      return true;
     });
-    main.appendChild(sec);
+    add.appendChild(f);
+    sec.appendChild(add);
+    mine.sec = sec; mine.cards = cards;
+    return sec;
+  }
 
-    var a = el("a", g.bonus ? "bonus" : null, g.bonus ? g.title : g.num + " " + g.title);
-    a.href = "#" + g.id;
-    jump.appendChild(a);
+  /* Sentence + optional note. Words in [square brackets] become blanks. */
+  function starterForm(text, note, verb, onDone, onCancel){
+    var form = el("div", "sform");
+    var uid = newId();
+    var l1 = el("label", null, "Your starter (put a blank in [square brackets])"); l1.setAttribute("for", "t-" + uid);
+    var t = document.createElement("textarea"); t.id = "t-" + uid; t.rows = 2; t.value = text;
+    var l2 = el("label", null, "Note (optional)"); l2.setAttribute("for", "n-" + uid);
+    var n = document.createElement("input"); n.type = "text"; n.id = "n-" + uid; n.value = note; n.autocomplete = "off";
+    var row = el("div", "formbtns");
+    var go = el("button", "copy", verb); go.type = "button";
+    go.addEventListener("click", function(){
+      var v = t.value.replace(/\s+/g, " ").trim();
+      if(!v){ t.focus(); return; }
+      if(onDone(v, n.value.replace(/\s+/g, " ").trim())){ t.value = ""; n.value = ""; }
+    });
+    row.appendChild(go);
+    if(onCancel){ var c = el("button", "plain", "Cancel"); c.type = "button"; c.addEventListener("click", onCancel); row.appendChild(c); }
+    form.appendChild(l1); form.appendChild(t); form.appendChild(l2); form.appendChild(n); form.appendChild(row);
+    return form;
+  }
 
-    if(g.id === "setup"){
-      main.appendChild(buildRules());
-      var ra = el("a", "rules", "My project rules");
-      ra.href = "#rules";
-      jump.appendChild(ra);
+  function ownCard(o){
+    var art = el("article", "starter own");
+    art.appendChild(copyLine(o.id, o.text, {}));          // own text is drawn as text, never as HTML
+    if(o.note){
+      var nt = el("p", "why");
+      nt.appendChild(el("span", "label", "Note"));
+      nt.appendChild(document.createTextNode(o.note));
+      art.appendChild(nt);
     }
-  });
-  refreshRules();
+    var acts = el("div", "acts");
+    var ed = el("button", "plain small", "Edit"); ed.type = "button";
+    var del = el("button", "plain small", "Delete"); del.type = "button";
+    ed.addEventListener("click", function(){
+      var f = starterForm(o.text, o.note, "Save", function(text, note){
+        if(text !== o.text){
+          Object.keys(state.blanks).forEach(function(k){ if(k.indexOf(o.id + "#") === 0) delete state.blanks[k]; });
+        }
+        o.text = text; o.note = note; save(); drawMine(); return false;
+      }, function(){ drawMine(); });
+      art.textContent = ""; art.appendChild(f);
+      f.querySelector("textarea").focus();
+    });
+    del.addEventListener("click", function(){
+      // Ask once, in place: no pop-up dialog.
+      acts.textContent = "";
+      acts.appendChild(el("span", "ask", "Delete this starter?"));
+      var yes = el("button", "plain small danger", "Yes, delete"); yes.type = "button";
+      var no = el("button", "plain small", "Keep it"); no.type = "button";
+      yes.addEventListener("click", function(){
+        state.ownStarters = state.ownStarters.filter(function(x){ return x !== o; });
+        Object.keys(state.blanks).forEach(function(k){ if(k.indexOf(o.id + "#") === 0) delete state.blanks[k]; });
+        save(); drawMine();
+      });
+      no.addEventListener("click", function(){ drawMine(); });
+      acts.appendChild(yes); acts.appendChild(no);
+      no.focus();
+    });
+    acts.appendChild(ed); acts.appendChild(del);
+    art.appendChild(acts);
+    return art;
+  }
 
-  // Forget saved values for blanks that no longer exist (a starter lost a blank).
+  function drawMine(){
+    var c = mine.cards;
+    c.textContent = "";
+    var starred = DATA.starters.filter(function(s){ return state.stars[s.id]; });
+    starred.forEach(function(s){ c.appendChild(starterCard(s, true)); });
+    state.ownStarters.forEach(function(o){ c.appendChild(ownCard(o)); });
+    if(!starred.length && !state.ownStarters.length) c.appendChild(el("p", "emptynote", "Star a starter, or add your own."));
+  }
+
+  function drawAll(){
+    main.textContent = ""; jump.textContent = "";
+    rulesUi = null;
+    main.appendChild(buildMine());
+    var ma = el("a", "rules", "My starters"); ma.href = "#mine"; jump.appendChild(ma);
+    DATA.groups.forEach(function(g){
+      var sec = el("section", "group" + (g.bonus ? " bonus" : ""));
+      sec.id = g.id;
+      if(g.bonus) sec.appendChild(el("span", "bonus-tag", "Bonus"));
+      var head = el("div", "ghead");
+      if(!g.bonus){ var n = el("span", "num", String(g.num)); n.setAttribute("aria-hidden", "true"); head.appendChild(n); }
+      var h = el("h2", null, g.title);
+      if(!g.bonus){ var sr = el("span", null, g.num + ". "); sr.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; h.insertBefore(sr, h.firstChild); }
+      head.appendChild(h);
+      sec.appendChild(head);
+      sec.appendChild(el("p", "gblurb", g.blurb));
+      var cards = el("div", "cards");
+      sec.appendChild(cards);
+      DATA.starters.filter(function(s){ return s.group === g.id; }).forEach(function(s){ cards.appendChild(starterCard(s, false)); });
+      main.appendChild(sec);
+
+      var a = el("a", g.bonus ? "bonus" : null, g.bonus ? g.title : g.num + " " + g.title);
+      a.href = "#" + g.id;
+      jump.appendChild(a);
+
+      if(g.id === "setup"){
+        main.appendChild(buildRules());
+        var ra = el("a", "rules", "My project rules");
+        ra.href = "#rules";
+        jump.appendChild(ra);
+      }
+    });
+    drawMine();
+    refreshRules();
+  }
+  drawAll();
+
+  // Forget saved values for built-in blanks that no longer exist (a starter lost a blank).
   var live = {};
   document.querySelectorAll(".slot").forEach(function(s){ live[s.getAttribute("data-key")] = true; });
+  state.ownStarters.forEach(function(o){ parts(o.text).filter(function(p){ return p.hint != null; }).forEach(function(p, i){ live[o.id + "#" + i] = true; }); });
   var stale = Object.keys(state.blanks).filter(function(k){ return !live[k]; });
   if(stale.length){ stale.forEach(function(k){ delete state.blanks[k]; }); save(); }
 
   document.getElementById("clearBlanks").addEventListener("click", function(){
     state.blanks = {};
     document.querySelectorAll(".slot").forEach(function(s){ s.textContent = ""; });
-    save();          // ticks and own rules stay
+    save();          // ticks, own rules, stars and own starters stay
     refreshRules();
+  });
+
+  /* ── Save file / Open file: the backup that moves between computers ── */
+  var FILE_APP = "teachertools:claude-starter-kit";
+  var fileMsg = document.getElementById("fileMsg");
+  var fileAsk = document.getElementById("fileAsk");
+  var pending = null;
+  function say(text){ fileMsg.textContent = text; }
+  document.getElementById("saveFile").addEventListener("click", function(){
+    var payload = { app:FILE_APP, v:1, saved:new Date().toISOString(), data:state };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "claude-starter-kit-backup.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    say("Saved claude-starter-kit-backup.json to your downloads.");
+  });
+  var picker = document.getElementById("openPicker");
+  document.getElementById("openFile").addEventListener("click", function(){ picker.value = ""; picker.click(); });
+  picker.addEventListener("change", function(){
+    var file = picker.files && picker.files[0];
+    if(!file) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var got = null;
+      try{ got = JSON.parse(String(rd.result)); }catch(e){ got = null; }
+      if(!got || got.app !== FILE_APP || !got.data || typeof got.data !== "object"){
+        pending = null; fileAsk.hidden = true;
+        say("That file isn't a backup from this page, so nothing changed.");
+        return;
+      }
+      pending = cleanState(got.data);
+      say("");
+      fileAsk.hidden = false;
+      document.getElementById("fileYes").focus();
+    };
+    rd.onerror = function(){ say("That file couldn't be read, so nothing changed."); };
+    rd.readAsText(file);
+  });
+  document.getElementById("fileYes").addEventListener("click", function(){
+    if(!pending) return;
+    state = pending; pending = null;
+    save(); drawAll();
+    fileAsk.hidden = true;
+    say("Opened. Everything from the file is back.");
+  });
+  document.getElementById("fileNo").addEventListener("click", function(){
+    pending = null; fileAsk.hidden = true; say("Nothing changed.");
   });
 
   // The page was drawn after load, so jump to a #starter address by hand.
