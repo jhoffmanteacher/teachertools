@@ -30,8 +30,8 @@
 const TOOL_CATEGORIES = [
   { id: 'ai',           label: 'Working with Claude' },
   { id: 'handouts',     label: 'Handout Builders' },
-  { id: 'organization', label: 'Organization' },
-  { id: 'classroom',    label: 'Classroom Tools' }
+  { id: 'classroom',    label: 'Classroom Tools' },
+  { id: 'organization', label: 'Organization' }
 ];
 
 const TEACHER_TOOLS = [
@@ -70,7 +70,7 @@ const TEACHER_TOOLS = [
   },
   {
     file:  'group-maker.html',
-    category: 'organization',
+    category: 'classroom',
     name:  'Group Maker',
     blurb: 'Paste a roster and split the class into random groups. Reshuffle, show them on the projector, or print.',
     note:  'Rosters you paste stay on your computer.',
