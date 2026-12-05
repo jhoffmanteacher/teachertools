@@ -525,11 +525,14 @@
     }catch(e){ actx = null; }
   }
   // A soft bell: three falling notes, each a sine with two quiet overtones.
+  // The whole chime is over within 3 seconds (Jonathan): notes at 0, 0.45 and
+  // 0.9 s, each fading out within 2 s.
+  var CHIME_MS = 3000;
   function bell(t0, freq, vol){
     var out = actx.createGain();
     out.gain.setValueAtTime(0.0001, t0);
     out.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
-    out.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
+    out.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.95);
     out.connect(actx.destination);
     [[1, 1], [2.76, 0.28], [5.4, 0.1]].forEach(function(p){
       var o = actx.createOscillator(), g = actx.createGain();
@@ -537,7 +540,7 @@
       o.frequency.value = freq * p[0];
       g.gain.value = p[1];
       o.connect(g); g.connect(out);
-      o.start(t0); o.stop(t0 + 2.5);
+      o.start(t0); o.stop(t0 + 2.0);
     });
   }
   var lastChime = 0;
@@ -545,13 +548,13 @@
     if(!actx) unlockAudio();
     if(!actx) return;
     var now = Date.now();
-    if(now - lastChime < 1500) return;  // two timers ending together ring once
+    if(now - lastChime < CHIME_MS) return;  // timers ending together ring once
     lastChime = now;
     try{
       var t = actx.currentTime + 0.05;
       bell(t, 784, 0.22);         // G5
-      bell(t + 0.5, 659.3, 0.22); // E5
-      bell(t + 1.0, 523.3, 0.26); // C5
+      bell(t + 0.45, 659.3, 0.22); // E5
+      bell(t + 0.9, 523.3, 0.26);  // C5
     }catch(e){}
   }
 
@@ -595,10 +598,13 @@
     }catch(e){ return false; }
   }
   function announce(t){
-    var words = (t.label.trim() ? t.label.trim() + ". " : "") + "Time is up.";
+    var note = t.label.trim();
+    var words = (note ? note + ". " : "") + "Time is up.";
+    // Voice with no note would only say "Time is up", so it rings the chime first too.
+    var chimeFirst = t.sound === "both" || (t.sound === "voice" && !note);
     if(t.sound === "chime") chime();
+    else if(chimeFirst){ chime(); setTimeout(function(){ speak(words); }, 2600); }
     else if(t.sound === "voice"){ if(!speak(words)) chime(); }
-    else if(t.sound === "both"){ chime(); setTimeout(function(){ speak(words); }, 1700); }
   }
 
   load();
