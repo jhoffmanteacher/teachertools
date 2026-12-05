@@ -25,9 +25,10 @@ Every tool page must:
 - have a back link to the shelf at the top left (`<a class="home" href="index.html">`), styled like the one in
   `seating-chart.html`
 - work at 1366×657 with no page-level horizontal scroll
-- use the shelf's look: `--bg:#101820`, `--slate:#1D2833`, `--muted:#93A4B2`, `--brass:#D4A24C`, with Barlow
-  Condensed for headings, Space Grotesk for the UI and IBM Plex Mono for labels (Google Fonts, falling back to
-  system fonts)
+- use the shelf's look (see `index.html`): light background `#f1f4f7`, white cards with a `#d5dce4` border and
+  6px corners, accent `#1d57b3`, light/dark following the computer's setting (`prefers-color-scheme`), Bricolage
+  Grotesque for headings and Atkinson Hyperlegible for everything else (Google Fonts, falling back to system fonts),
+  body text 17px or larger
 - need no libraries. The one exception is a library loaded lazily for an optional feature, the way
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
 - (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry and the storage prefix)

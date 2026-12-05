@@ -26,7 +26,7 @@ const TEACHER_TOOLS = [
   {
     file:  'seating-chart.html',
     name:  'Seating chart',
-    blurb: 'Paste or upload a roster, drag names into the 24 chairs, print it landscape.',
+    blurb: 'Paste a roster, drag names to seats, print.',
     // Optional. Two-letter tile mark; falls back to the first letter of name.
     mark:  'SC'
   }
