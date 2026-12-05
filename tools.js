@@ -29,7 +29,7 @@
 // needs its colors in index.html (.cat-<id>).
 const TOOL_CATEGORIES = [
   { id: 'ai',           label: 'Working with Claude' },
-  { id: 'handouts',     label: 'Handouts' },
+  { id: 'handouts',     label: 'Handout Builders' },
   { id: 'organization', label: 'Organization' }
 ];
 
