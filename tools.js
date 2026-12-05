@@ -61,8 +61,8 @@ const TEACHER_TOOLS = [
   {
     file:  'nonfiction-article-handouts.html',
     category: 'handouts',
-    name:  'Nonfiction Article Handouts',
-    blurb: 'Reading-class article handouts. Download a blank Word template and the request that has Claude fill it in.',
+    name:  'Structured Reading Handouts',
+    blurb: 'Use for building non-fiction readings and informative articles',
     mark:  'NA'
   },
   {
