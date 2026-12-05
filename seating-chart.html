@@ -2126,7 +2126,7 @@
       try{
         var d = upgrade(JSON.parse(r.result));
         if(!d) throw new Error("shape");
-        mark("opening that file", true);
+        mark("opening that file", true, true);
         room = d.room; charts = d.charts; versions = d.versions; current = d.current;
         fillPeriodSel();
         applyPeriod(charts[current]);
@@ -2356,6 +2356,12 @@
   var undoStack = [], redoStack = [], UNDO_MAX = 60;
 
   function undoSnap(){ return fullSnap(); }
+  // Opening a file or uploading a two-period roster changes every period, so
+  // its undo step keeps them all, not just the one on screen.
+  function allSnap(){
+    charts[current] = periodSnap();
+    return clone({ charts: charts, versions: versions, current: current });
+  }
   function applyUndoSnap(d, withText){
     var cls = $("fClass").value, roster = $("roster").value;
     room = d.room;
@@ -2365,15 +2371,23 @@
   }
   // Call this BEFORE changing anything, with a plain-English name for what's
   // about to happen: it becomes the Undo button's tooltip.
-  function mark(what, withText){
+  function mark(what, withText, whole){
     if(booting) return;
-    undoStack.push({ what: what, text: !!withText, period: current, snap: undoSnap() });
+    undoStack.push({ what: what, text: !!withText, period: current, snap: undoSnap(), all: whole ? allSnap() : null });
     if(undoStack.length > UNDO_MAX) undoStack.shift();
     redoStack = [];
   }
   function step(from, to){
     if(!from.length) return;
     var e = from.pop();
+    if(e.all){
+      to.push({ what: e.what, text: true, period: current, snap: undoSnap(), all: allSnap() });
+      charts = e.all.charts; versions = e.all.versions; current = e.all.current;
+      fillPeriodSel();
+      applyUndoSnap(e.snap, true);
+      if(!$("historyPanel").hidden) renderHistory();
+      return;
+    }
     if(e.period !== current && (charts.hasOwnProperty(e.period))) switchPeriod(e.period);
     to.push({ what: e.what, text: e.text, period: current, snap: undoSnap() });
     applyUndoSnap(e.snap, e.text);
@@ -2412,7 +2426,7 @@
     var groups = Roster.split(text), n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster text instead."); return; }
-    mark("that roster upload", true);
+    mark("that roster upload", true, groups.length > 1);
     if(groups.length === 1){
       $("roster").value = Roster.tidy(groups[0].students);
       readRoster(); fill("order");
