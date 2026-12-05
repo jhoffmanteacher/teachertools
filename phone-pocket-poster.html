@@ -41,7 +41,8 @@
 
   Jonathan's choices (2026-12-05): one period on screen and in print at a
   time; pockets follow roster order, and a pocket-number column is honored;
-  no click-to-swap; Atkinson Hyperlegible Bold for the names, a plain
+  removing a student never moves anyone else (2026-12-05: the gap stays open,
+  see "removing a student keeps everyone's pocket"); no click-to-swap; Atkinson Hyperlegible Bold for the names, a plain
   system bold (NUM_FONT) for the pocket numbers so zeros are not slashed.
 -->
 <style id="pageSize">@page{size:11in 8.5in;margin:0}</style>
@@ -1015,6 +1016,75 @@
     }
   }
 
+  /* ---------- removing a student keeps everyone's pocket (Q-P1) ----------
+     Pockets follow roster order, so taking a name out would move everyone
+     after it up one pocket. When a removal (Edit names ✕, or a line deleted
+     in the roster box) would move anyone, every remaining student's pocket
+     is written into their line ("4, Chen, Wei (Will)"): the gap stays open,
+     the numbers survive reload and Save file / Open file, and the next
+     student added takes the first empty pocket. A roster where nobody would
+     move (the last name removed, or none yet) is left without numbers, and
+     old saved posters load exactly as they were saved. */
+  function pocketsOf(list){
+    var res = assign(list, state.cols * state.rows), at = [];
+    Object.keys(res.slots).forEach(function(k){ at[list.indexOf(res.slots[k])] = +k; });
+    return at;
+  }
+  function sameStudent(a, b){
+    return a.pocket === b.pocket && a.last === b.last && a.first === b.first && a.goesBy === b.goesBy;
+  }
+  // Which old row each new row was, when the new roster is the old one with
+  // some students taken out (and nothing else changed); else null.
+  function rowsKept(oldList, newList){
+    if(!newList.length || newList.length >= oldList.length) return null;
+    var keep = [], i = 0;
+    for(var j = 0; j < newList.length; j++){
+      while(i < oldList.length && !sameStudent(oldList[i], newList[j])) i++;
+      if(i >= oldList.length) return null;
+      keep.push(i++);
+    }
+    return keep;
+  }
+  // The pocket each new row should keep, or null when nobody would move.
+  function keptPockets(oldList, newList, keep){
+    var before = pocketsOf(oldList), after = pocketsOf(newList), moved = false;
+    var want = newList.map(function(s, j){
+      var p = before[keep[j]] || null;
+      if(p && p !== after[j]) moved = true;
+      return p;
+    });
+    return moved ? want : null;
+  }
+  function pinnedTidy(list, want){
+    return Roster.tidy(list.map(function(s, j){
+      return { pocket: s.pocket || want[j], last: s.last, first: s.first, goesBy: s.goesBy };
+    }));
+  }
+  // Roster box: number each line where it is, so the teacher's own lines and
+  // the caret stay put; if the lines can't be matched one to one, write tidy
+  // lines instead (what Edit names does).
+  function pinAfterDelete(oldText, text, caret){
+    var oldList = readRoster(oldText), list = readRoster(text);
+    var keep = rowsKept(oldList, list), want = keep && keptPockets(oldList, list, keep);
+    if(!want) return null;
+    var k = 0, pos = 0, shift = 0, ok = !Roster.hasHeader(text);
+    var out = text.split("\n").map(function(line){
+      var start = pos, here = ok ? readRoster(line) : [];
+      pos += line.length + 1;
+      if(here.length > 1) ok = false;
+      if(!ok || !here.length) return line;
+      var j = k++;
+      if(j >= list.length || list[j].pocket || !want[j]) return line;
+      if(start < caret) shift += String(want[j]).length + 2;
+      return want[j] + ", " + line;
+    }).join("\n");
+    var back = readRoster(out);
+    ok = ok && k === list.length && back.length === list.length && back.every(function(s, j){
+      return s.last === list[j].last && s.first === list[j].first && s.goesBy === list[j].goesBy && s.pocket === (list[j].pocket || want[j] || null);
+    });
+    return ok ? { text: out, caret: caret + shift } : { text: pinnedTidy(list, want), caret: null };
+  }
+
   /* ---------- controls ---------- */
   function periodName(p, i){
     var l = p.label.trim();
@@ -1069,6 +1139,11 @@
     state.periods[state.cur].label = this.value; persist(); fillPeriodSel(); render();
   });
   $("roster").addEventListener("input", function(){
+    var pin = pinAfterDelete(state.periods[state.cur].text, this.value, this.selectionStart);
+    if(pin){
+      this.value = pin.text;
+      if(pin.caret !== null) this.setSelectionRange(pin.caret, pin.caret);
+    }
     state.periods[state.cur].text = this.value; persist(); render(); renderNames();
   });
   function setting(id, key, read){
@@ -1161,11 +1236,29 @@
   function renderNames(){
     var list = readRoster(state.periods[state.cur].text);
     $("namesN").textContent = list.length ? "(" + list.length + ")" : "";
-    Roster.editor($("namesList"), list, function(text){
+    Roster.editor($("namesList"), list, function(text, removedAt){
+      var want = null;
+      if(removedAt >= 0){
+        var oldList = readRoster(state.periods[state.cur].text), now = readRoster(text);
+        // By row first (two students with the same name stay apart), else by matching.
+        var keep = now.map(function(_, j){ return j < removedAt ? j : j + 1; });
+        if(oldList.length !== now.length + 1 || !now.every(function(s, j){ return sameStudent(oldList[keep[j]], s); }))
+          keep = rowsKept(oldList, now);
+        want = keep && keptPockets(oldList, now, keep);
+        if(want) text = pinnedTidy(now, want);
+      }
       state.periods[state.cur].text = text;
       $("roster").value = text;
       $("namesN").textContent = "(" + readRoster(text).length + ")";
       persist(); render();
+      if(removedAt >= 0){
+        // The removed row took the focus with it; the list is redrawn when the
+        // pockets were written in (its rows carry them), then focus goes to
+        // the ✕ now in that place.
+        if(want) renderNames();
+        var xs = $("namesList").querySelectorAll(".nmrm");
+        if(xs.length) xs[Math.min(removedAt, xs.length - 1)].focus();
+      }
     });
   }
 
