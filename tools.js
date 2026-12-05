@@ -41,6 +41,13 @@ const TEACHER_TOOLS = [
     mark:  'SC'
   },
   {
+    file:  'phone-pocket-poster.html',
+    category: 'organization',
+    name:  'Phone Pocket Poster',
+    blurb: 'Paste a roster and print a poster of big pocket numbers with first names, readable across the room.',
+    mark:  'PP'
+  },
+  {
     file:  'claude-starter-kit.html',
     category: 'ai',
     name:  'Claude Starter Kit',
