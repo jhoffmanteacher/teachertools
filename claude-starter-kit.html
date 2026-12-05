@@ -106,10 +106,19 @@
   .addrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
   .rules-out{position:sticky;top:70px}
   .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:6px 0 10px;min-height:5.5em;max-height:60vh;overflow:auto}
-  .out:empty::before{content:"Tick a rule to see it here.";color:var(--muted)}
+  #rulesOut:empty::before{content:"Tick a rule to see it here.";color:var(--muted)}
   .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .outfoot{display:flex;gap:12px;align-items:flex-start}
   .outfoot .hint{flex:1;margin:0;color:var(--muted);font-size:.95rem}
+  .which{margin:0 0 18px}
+  .which-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
+  .which-grid #reqWrap[hidden]{display:none}
+  .which .flabel{display:block;font-weight:700;margin:0 0 4px}
+  .which textarea{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);resize:vertical}
+  .which textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .which .note{margin:6px 0 0}
+  .which .out{margin-top:0;max-height:22em}
+  .which .outfoot{justify-content:space-between;align-items:center}
   .copy:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
   nav.jump a.rules{border-style:dashed}
 
@@ -138,7 +147,7 @@
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
   footer p{margin:0 0 8px}
 
-  @media (max-width:900px){ .boxes,.rules-grid{grid-template-columns:minmax(0,1fr)} .rules-out{position:static} }
+  @media (max-width:900px){ .boxes,.rules-grid,.which-grid{grid-template-columns:minmax(0,1fr)} .rules-out{position:static} }
   @media (max-width:520px){
     body{font-size:16px}
     .cards{grid-template-columns:minmax(0,1fr)}
@@ -192,6 +201,29 @@
     </ol>
   </section>
   </div>
+
+  <section class="box which" id="which">
+    <h2>Not sure which starter to use?</h2>
+    <div class="which-grid">
+      <div>
+        <label class="flabel" for="making">What are you making?</label>
+        <textarea id="making" rows="3" autocomplete="off"></textarea>
+        <p class="note">Leave out student names.</p>
+        <div class="formbtns">
+          <button type="button" class="copy" id="writeReq" disabled>Write my request</button>
+          <button type="button" class="plain" id="walkMe">Walk me through it</button>
+        </div>
+        <p class="note">Walk me through it: open your project first, then paste this there. <a href="#project">First, set up a project</a></p>
+      </div>
+      <div id="reqWrap" hidden>
+        <pre class="out" id="reqOut" tabindex="0" aria-label="Your request, ready to paste"></pre>
+        <div class="outfoot">
+          <a href="https://claude.ai" target="_blank" rel="noopener">Open Claude</a>
+          <button type="button" class="copy" id="reqCopy">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <nav class="jump" aria-label="Jump to a group"><div class="row" id="jump"></div></nav>
@@ -760,6 +792,48 @@
     save();          // ticks, own rules, stars and own starters stay
     refreshRules();
   });
+
+  /* ── "Not sure which starter to use?" (Part 4) ──
+     The page never calls Claude: it writes a request the teacher pastes.
+     Blanks are always written as [the hint] here, so Claude fills them for
+     this job. Example lines are left out. What is typed here is not saved. */
+  function starterListText(){
+    var lines = [], n = 0;
+    DATA.starters.forEach(function(s){
+      lines.push((++n) + ". " + s.text);
+      if(s.then) lines.push("   Then: " + s.then);
+    });
+    state.ownStarters.forEach(function(o){ lines.push((++n) + ". " + o.text); });
+    return lines.join("\n");
+  }
+  function makingText(){ return document.getElementById("making").value.replace(/\s+/g, " ").trim(); }
+  function requestText(){
+    return "I'm a teacher. I'm about to make this with you: " + makingText() + "\n\n" +
+      "Below are sentence starters I can send you. Pick the three I should send first for this job, in the order I should send them. For each one, fill in the [blanks] for my job and say in one line why it fits. Then stop and wait for me to pick.\n\n" +
+      "Starters:\n" + starterListText();
+  }
+  function interviewText(){
+    var m = makingText();
+    return "I'm a teacher, and I'm working in a Claude project. " + (m ? "I want to make this: " + m : "First, ask me what I'm making.") + "\n\n" +
+      "Interview me so you can fill in the sentence starters below for this job. Ask one question at a time and wait for my answer. Give each question 2 to 4 answers I can pick by number, plus \"Skip\". If I skip, move on and leave that blank as it is.\n\n" +
+      "When you have enough, stop asking. Then:\n" +
+      "1. Give me the 3 starters I should send first for this job, filled in, in order, each ready to copy.\n" +
+      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me whether to save each one to this project's memory or add it to the Project instructions.\n\n" +
+      "Never ask me for student names or other student information.\n\n" +
+      "Starters:\n" + starterListText();
+  }
+  (function(){
+    var making = document.getElementById("making");
+    var write = document.getElementById("writeReq");
+    var wrap = document.getElementById("reqWrap");
+    var out = document.getElementById("reqOut");
+    var cp = document.getElementById("reqCopy");
+    function show(t){ out.textContent = t; wrap.hidden = false; }
+    making.addEventListener("input", function(){ write.disabled = !makingText(); });
+    write.addEventListener("click", function(){ if(makingText()) show(requestText()); });
+    document.getElementById("walkMe").addEventListener("click", function(){ show(interviewText()); });
+    cp.addEventListener("click", function(){ if(out.textContent) copyText(cp, out.textContent, out); });
+  })();
 
   /* ── Save file / Open file: the backup that moves between computers ── */
   var FILE_APP = "teachertools:claude-starter-kit";
