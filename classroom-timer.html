@@ -339,10 +339,31 @@
     document.title = first ? fmt(remaining(first)) + (first.label ? " " + first.label : "") + " · Classroom Timer"
                    : timers.some(function(t){ return t.mode === "done"; }) ? "Time's up · Classroom Timer"
                    : "Classroom Timer";
+    timers.forEach(arm);
     var busy = timers.some(function(t){ return t.mode === "running" || t.mode === "done"; });
     if(busy && !loop) loop = setInterval(renderAll, 250);
     if(!busy && loop){ clearInterval(loop); loop = null; }
     if(run.length) keepAwake(); else releaseWake();
+  }
+  /* A background tab may run the 250 ms loop only once a minute, so each
+     running timer also gets one timeout at its end time. It takes the same
+     path as the loop (render, then finish), and finish only runs on a timer
+     that is still running, so a timer chimes once. Every action that changes
+     a timer ends in renderAll(), which re-arms or clears this timeout. */
+  function arm(t){
+    var at = t.mode === "running" ? t.endAt : 0;
+    if(t.armedAt === at) return;
+    disarm(t);
+    if(!at) return;
+    t.armedAt = at;
+    t.endTimer = setTimeout(function(){
+      t.endTimer = null; t.armedAt = 0;
+      if(timers.indexOf(t) >= 0) renderAll();   // still running (a clock jump)? renderAll re-arms it
+    }, Math.max(0, at - Date.now()) + 20);
+  }
+  function disarm(t){
+    if(t.endTimer) clearTimeout(t.endTimer);
+    t.endTimer = null; t.armedAt = 0;
   }
   function layout(){
     var n = timers.length;
@@ -436,6 +457,7 @@
     if(timers.length < 2) return;
     var i = timers.indexOf(t);
     timers.splice(i, 1);
+    disarm(t);
     t.el.remove();
     if(current === t) current = null;
     layout(); save(); renderAll();
@@ -523,6 +545,11 @@
 
   // ---------- the chime (made in the browser; no sound files) ----------
   var actx = null;
+  /* Browsers keep sound off until the page is clicked or a key is pressed.
+     Start and Test unlock it, but a timer still running after a reload has
+     had neither, so any click or key on the page unlocks it too. */
+  document.addEventListener("pointerdown", function(){ unlockAudio(); }, true);
+  document.addEventListener("keydown", function(){ unlockAudio(); }, true);
   function unlockAudio(){
     try{
       var AC = window.AudioContext || window.webkitAudioContext;
