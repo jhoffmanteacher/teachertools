@@ -23,11 +23,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e6eefa;
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e6eefa;--field-line:#8a96a3;--on-accent:#fff;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
   /* Same tokens as sentence-starters.html, so the two pages read as one site. */
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-soft:#1f2f48}}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-soft:#1f2f48;--field-line:#6b7a8b;--on-accent:#11161c}}
   *{box-sizing:border-box}
   body{margin:0;font:18px/1.5 var(--font-body);background:var(--bg);color:var(--ink);
     overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
@@ -41,19 +41,19 @@
   /* Quick links: a slim row of four link buttons under the title. Each teacher
      fills their own (saved in this browser); QUICK_LINKS in tools.js gives the starting set. */
   .ql{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  .ql h2{font:700 15px/1.2 var(--font-body);margin:0;color:var(--muted);white-space:nowrap}
+  .ql h2{font:700 17px/1.2 var(--font-body);margin:0;color:var(--muted);white-space:nowrap}
   .ql ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
   .ql li{display:flex;min-width:0;max-width:100%}
-  .ql a,.ql .empty,.ql .edit{min-height:40px;font:inherit;font-size:16px;line-height:1.2;border-radius:6px;cursor:pointer}
-  .ql a{display:flex;align-items:center;padding:0 12px;max-width:240px;min-width:0;border:1px solid var(--line);border-right:0;
+  .ql a,.ql .empty,.ql .edit{min-height:40px;font:inherit;font-size:17px;line-height:1.2;border-radius:6px;cursor:pointer}
+  .ql a{display:flex;align-items:center;padding:0 12px;max-width:240px;min-width:0;border:1px solid var(--field-line);border-right:0;
     border-radius:6px 0 0 6px;background:var(--surface);color:var(--accent);font-weight:700;text-decoration:none;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ql a:hover{border-color:var(--accent);text-decoration:underline}
-  .ql .edit{width:36px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:0 6px 6px 0;
+  .ql .edit{width:36px;padding:0;display:grid;place-items:center;border:1px solid var(--field-line);border-radius:0 6px 6px 0;
     background:var(--surface);color:var(--muted)}
   .ql .edit:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
   .ql .edit svg{width:15px;height:15px}
-  .ql .empty{display:flex;align-items:center;gap:6px;padding:0 14px;border:1.5px dashed var(--line);background:none;color:var(--muted);font-weight:700}
+  .ql .empty{display:flex;align-items:center;gap:6px;padding:0 14px;border:1.5px dashed var(--field-line);background:none;color:var(--muted);font-weight:700}
   .ql .empty:hover{border-color:var(--accent);color:var(--accent)}
   .ql .empty svg{width:16px;height:16px}
   .ql a:focus-visible,.ql button:focus-visible,.qd :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -64,15 +64,20 @@
   .qd::backdrop{background:rgba(10,15,22,.45)}
   .qd h2{font:700 1.3rem/1.2 var(--font-display);margin:0 0 14px}
   .qd label{display:block;font-weight:700;margin:12px 0 4px}
-  .qd select,.qd input{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;
-    background:var(--bg);color:var(--ink)}
+  .qd select,.qd input{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--field-line);border-radius:6px;
+    background:var(--surface);color:var(--ink)}
+  .qd select:focus,.qd input:focus{border-color:var(--accent)}
+  .qd input::placeholder{color:var(--muted);opacity:1}
   .qd .or{margin:16px 0 0;color:var(--muted);font-weight:700}
-  .qd .msg{min-height:1.4em;margin:10px 0 0;color:#b02a4a;font-size:16px}
+  .qd .msg{min-height:1.4em;margin:10px 0 0;color:#b02a4a;font-size:17px}
   @media (prefers-color-scheme:dark){.qd .msg{color:#f29bb0}}
   .qd .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .qd .row button{font:inherit;font-weight:700;min-height:42px;padding:0 16px;border-radius:6px;border:1px solid var(--line);
-    background:var(--bg);color:var(--ink);cursor:pointer}
-  .qd .row .primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+  .qd .row button{font:700 17px/1.2 var(--font-body);min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--field-line);
+    background:var(--surface);color:var(--ink);cursor:pointer}
+  .qd .row button:hover{border-color:var(--accent);text-decoration:none}
+  .qd .row .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .qd .row .primary:hover{filter:brightness(.9)}
+  .qd .row button:disabled{opacity:.5;cursor:not-allowed}
   .qd .row .right{margin-left:auto}
 
 
@@ -120,7 +125,7 @@
   .nt{grid-column:1/-1;display:block;margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.4;letter-spacing:-.005em}
   .nt svg{width:14px;height:14px;margin-right:4px;vertical-align:-1px}
   .st{grid-column:1/-1;justify-self:start;margin:10px 0 0;padding:2px 9px;border:1px dashed var(--c);border-radius:999px;
-    color:var(--c);font-size:.9rem;font-weight:700}
+    color:var(--c);font-size:15px;font-weight:700}
 
   @media (max-width:760px){
     section.cat{grid-template-columns:1fr;gap:12px}
