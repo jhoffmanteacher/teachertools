@@ -9,6 +9,7 @@ Thumbs.db
 # Saved tool output — seating charts and the like belong on your own machine,
 # not in a public repo. See the warning in README.md.
 *-seating.json
+seating-charts*.json
 
 # Claude Starter Kit backups (Save file) belong on your own machine.
 claude-starter-kit-backup*.json
