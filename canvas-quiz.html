@@ -529,7 +529,8 @@
       var rights = [];
       q.pairs.concat(q.extras.map(function(e){ return { right: e }; })).forEach(function(p){ if(rights.indexOf(p.right) < 0) rights.push(p.right); });
       rights.sort(function(a, b){ return a.localeCompare(b); });
-      var rid = rights.map(function(_, j){ return String(9000 + j); });
+      // Match ids sit in this question's own block, after its answer ids, so no two ids in the file are the same.
+      var rid = rights.map(function(_, j){ return String(1000 * (n + 1) + 500 + j); });
       var each = 100 / q.pairs.length;
       q.pairs.forEach(function(p, j){
         var lid = String(1000 * (n + 1) + j + 1); ids.push(lid);
