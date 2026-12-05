@@ -64,4 +64,4 @@ default branch, root folder. The shelf lands at
 |---|---|
 | `index.html` | The shelf. Builds its cards from `tools.js` |
 | `tools.js` | The list of tools — the only file you edit to add one |
-| `seating-chart.html` | 24 chairs in 3 pods; paste or upload a roster, drag names into seats, print landscape |
+| `seating-chart.html` | Any room: pick a layout (rows, tables of 4 or 6, pairs, U), drag tables, teacher desk, door and board; one room shared by every period; paste or upload a roster, seat names, print landscape |
