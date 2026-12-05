@@ -704,7 +704,8 @@
     }
     function done(ok){
       flash($("copydocs"), ok);
-      say("st3", ok ? "Copied. Open a new Google Doc (docs.new) and paste. In Docs, set the organizer page to landscape with File → Page setup if you want it." : "Copy didn't work in this browser. Use Download Word template instead.");
+      var hasOrg = cur.blocks.some(function(x){ return x.t === "org"; });
+      say("st3", ok ? "Copied. Open a new Google Doc (docs.new) and paste." + (hasOrg ? " In Docs, set the organizer page to landscape with File → Page setup if you want it." : "") : "Copy didn't work in this browser. Use Download Word template instead.");
     }
     if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
       navigator.clipboard.write([new ClipboardItem({
