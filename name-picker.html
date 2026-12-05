@@ -252,8 +252,15 @@
   var saveTimer = null;
   function persist(){
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }, 200);
+    saveTimer = setTimeout(function(){ saveTimer = null; try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }, 200);
   }
+  // A pick made just before the tab closes or reloads would otherwise wait
+  // out the 200 ms above and be lost; write it now (as seating-chart.html does).
+  window.addEventListener("pagehide", function(){
+    if(!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  });
   function clampInt(v, lo, hi, dflt){
     var n = parseInt(v, 10);
     if(isNaN(n)) return dflt;

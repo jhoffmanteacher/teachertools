@@ -893,9 +893,17 @@
   function persist(){
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
+      saveTimer = null;
       try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
     }, 250);
   }
+  // A change made just before the tab closes or reloads would otherwise wait
+  // out the 250 ms above and be lost; write it now (as seating-chart.html does).
+  window.addEventListener("pagehide", function(){
+    if(!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  });
   function cur(){ return state.periods[state.cur]; }
 
   /* ---------- students of the current period ---------- */
