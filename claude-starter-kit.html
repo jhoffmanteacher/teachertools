@@ -90,10 +90,33 @@
   .group.bonus .copy.done{background:var(--bonus);color:var(--surface)}
   .copy:hover,.plain:hover{text-decoration:underline}
 
+  /* My project rules */
+  .rules-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+  .rlist{list-style:none;margin:0;padding:0}
+  .rlist .rule{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-weight:700;line-height:1.45}
+  .rlist.own .rule{font-weight:400}
+  .rlist .rule:last-child{border-bottom:0}
+  .rlist input[type=checkbox]{flex:none;width:1.15rem;height:1.15rem;margin:.2em 0 0;accent-color:var(--accent)}
+  .rlist .rtext{flex:1;min-width:0}
+  .plain.small{min-width:0;padding:3px 9px;font-size:.8rem}
+  .addrule{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .addrule label{display:block;font-weight:700;margin-bottom:4px}
+  .addrow{display:flex;gap:8px}
+  .addrow input{flex:1;min-width:0;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+  .addrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .rules-out{position:sticky;top:70px}
+  .out{white-space:pre-wrap;word-break:break-word;font:15px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:6px 0 10px;min-height:5.5em;max-height:60vh;overflow:auto}
+  .out:empty::before{content:"Tick a rule to see it here.";color:var(--muted)}
+  .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .outfoot{display:flex;gap:12px;align-items:flex-start}
+  .outfoot .hint{flex:1;margin:0;color:var(--muted);font-size:.95rem}
+  .copy:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
+  nav.jump a.rules{border-style:dashed}
+
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
   footer p{margin:0 0 8px}
 
-  @media (max-width:900px){ .boxes{grid-template-columns:1fr} }
+  @media (max-width:900px){ .boxes,.rules-grid{grid-template-columns:1fr} .rules-out{position:static} }
   @media (max-width:520px){
     body{font-size:16px}
     .cards{grid-template-columns:1fr}
@@ -205,7 +228,7 @@
     catch(e){ return false; }
   })();
 
-  var state = { v:1, blanks:{} };
+  var state = { v:1, blanks:{}, ticks:{}, ownRules:[] };
   if(LS_OK){
     try{
       var raw = localStorage.getItem(STORE_KEY);
@@ -218,6 +241,15 @@
         if(got && typeof got === "object" && got.blanks && typeof got.blanks === "object"){
           Object.keys(got.blanks).forEach(function(k){
             if(typeof got.blanks[k] === "string") state.blanks[k] = got.blanks[k];
+          });
+        }
+        if(got && got.ticks && typeof got.ticks === "object"){
+          Object.keys(got.ticks).forEach(function(k){ if(got.ticks[k] === true) state.ticks[k] = true; });
+        }
+        if(got && Array.isArray(got.ownRules)){
+          got.ownRules.forEach(function(o){
+            if(o && typeof o.id === "string" && typeof o.text === "string" && o.text.trim())
+              state.ownRules.push({ id:o.id, text:o.text, on:o.on !== false });
           });
         }
       }
@@ -270,6 +302,7 @@
       if(o !== s && o.textContent !== v) o.textContent = v;
     });
     save();
+    refreshRules();
   }
   function placeCaretAtEnd(n){
     var r = document.createRange(); r.selectNodeContents(n); r.collapse(false);
@@ -340,10 +373,12 @@
     btn._t = setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
   }
   function doCopy(btn, textNode, prefix){
-    var text = (prefix || "") + lineText(textNode);
+    copyText(btn, (prefix || "") + lineText(textNode), textNode);
+  }
+  function copyText(btn, text, selectTarget){
     function fail(){
       if(fallbackCopy(text)) flash(btn, "Copied");
-      else { selectNode(textNode); flash(btn, "Selected"); }
+      else { selectNode(selectTarget); flash(btn, "Selected"); }
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){ flash(btn, "Copied"); }, fail);
@@ -365,6 +400,128 @@
     b.addEventListener("click", function(){ doCopy(b, t, opts.prefix); });
     row.appendChild(box); row.appendChild(b);
     return row;
+  }
+
+  /* ── My project rules (Part 2) ──
+     The 9 lines marked "rule": true, in data order. A rule's wording is its
+     ruleText if it has one, else its text. Its blanks share keys with the
+     same line's strip, so one value shows in both places. */
+  var RULES = [];
+  DATA.starters.forEach(function(s){
+    if(s.rule) RULES.push({ id:s.id, text:s.ruleText || s.text });
+    (s.examples || []).forEach(function(x){ if(x.rule) RULES.push({ id:x.id, text:x.text }); });
+  });
+  var RULES_HEAD = "Rules for every thread in this project:";
+  var rulesUi = null;
+
+  function tickBox(id, checked, labelledBy, onChange){
+    var c = document.createElement("input");
+    c.type = "checkbox"; c.id = "tick-" + id; c.checked = checked;
+    c.setAttribute("aria-labelledby", labelledBy);
+    c.addEventListener("change", function(){ onChange(c.checked); });
+    return c;
+  }
+
+  function buildRules(){
+    var sec = el("section", "group rules-sec");
+    sec.id = "rules";
+    var head = el("div", "ghead");
+    head.appendChild(el("h2", null, "My project rules"));
+    sec.appendChild(head);
+    var grid = el("div", "rules-grid");
+    var listCard = el("div", "starter rules-list");
+    var ul = el("ul", "rlist");
+    RULES.forEach(function(rule){
+      var li = el("li", "rule");
+      var t = el("span", "rtext said");
+      t.id = "rt-" + rule.id;
+      renderText(rule.id, rule.text, t);
+      li.appendChild(tickBox(rule.id, !!state.ticks[rule.id], t.id, function(on){
+        if(on) state.ticks[rule.id] = true; else delete state.ticks[rule.id];
+        save(); refreshRules();
+      }));
+      li.appendChild(t);
+      ul.appendChild(li);
+    });
+    listCard.appendChild(ul);
+    var ownUl = el("ul", "rlist own");
+    listCard.appendChild(ownUl);
+
+    var add = el("div", "addrule");
+    var lab = el("label", null, "Add your own rule");
+    lab.setAttribute("for", "ownRule");
+    var inp = document.createElement("input");
+    inp.type = "text"; inp.id = "ownRule"; inp.autocomplete = "off";
+    var addBtn = el("button", "copy", "Add"); addBtn.type = "button";
+    function addOwn(){
+      var v = inp.value.replace(/\s+/g, " ").trim();
+      if(!v) return;
+      state.ownRules.push({ id:"own-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:v, on:true });
+      inp.value = "";
+      save(); drawOwn(); refreshRules();
+    }
+    addBtn.addEventListener("click", addOwn);
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addOwn(); } });
+    var row = el("div", "addrow"); row.appendChild(inp); row.appendChild(addBtn);
+    add.appendChild(lab); add.appendChild(row);
+    listCard.appendChild(add);
+
+    var outCard = el("div", "starter rules-out");
+    outCard.appendChild(el("span", "label", "Your rules, ready to paste"));
+    var out = el("pre", "out");
+    out.id = "rulesOut"; out.tabIndex = 0;
+    out.setAttribute("aria-label", "Your rules, ready to paste");
+    out.setAttribute("aria-live", "polite");
+    var copyBtn = el("button", "copy", "Copy"); copyBtn.type = "button"; copyBtn.id = "rulesCopy";
+    copyBtn.setAttribute("aria-label", "Copy your rules");
+    copyBtn.addEventListener("click", function(){ var t = rulesBlock(); if(t) copyText(copyBtn, t, out); });
+    outCard.appendChild(out);
+    var foot = el("div", "outfoot");
+    foot.appendChild(el("p", "hint", "Paste this into your project: the gear in the project header, then Memory > Project instructions."));
+    foot.appendChild(copyBtn);
+    outCard.appendChild(foot);
+
+    grid.appendChild(listCard); grid.appendChild(outCard);
+    sec.appendChild(grid);
+
+    function drawOwn(){
+      ownUl.textContent = "";
+      state.ownRules.forEach(function(o){
+        var li = el("li", "rule");
+        var t = el("span", "rtext", o.text);   // shown as text, never as HTML
+        t.id = "rt-" + o.id;
+        li.appendChild(tickBox(o.id, o.on, t.id, function(on){ o.on = on; save(); refreshRules(); }));
+        li.appendChild(t);
+        var rm = el("button", "plain small", "Remove"); rm.type = "button";
+        rm.setAttribute("aria-label", "Remove rule: " + o.text.slice(0, 60));
+        rm.addEventListener("click", function(){
+          state.ownRules = state.ownRules.filter(function(x){ return x !== o; });
+          save(); drawOwn(); refreshRules();
+        });
+        li.appendChild(rm);
+        ownUl.appendChild(li);
+      });
+    }
+    drawOwn();
+    rulesUi = { out:out, copy:copyBtn };
+    return sec;
+  }
+
+  function rulesBlock(){
+    var lines = [];
+    RULES.forEach(function(rule){
+      if(!state.ticks[rule.id]) return;
+      var t = document.getElementById("rt-" + rule.id);
+      if(t) lines.push(lineText(t));
+    });
+    state.ownRules.forEach(function(o){ if(o.on) lines.push(o.text); });
+    return lines.length ? RULES_HEAD + "\n- " + lines.join("\n- ") : "";
+  }
+  function refreshRules(){
+    if(!rulesUi) return;
+    var t = rulesBlock();
+    rulesUi.out.textContent = t;
+    rulesUi.copy.disabled = !t;
   }
 
   /* ── Draw the page from DATA ── */
@@ -406,7 +563,15 @@
     var a = el("a", g.bonus ? "bonus" : null, g.bonus ? g.title : g.num + " " + g.title);
     a.href = "#" + g.id;
     jump.appendChild(a);
+
+    if(g.id === "setup"){
+      main.appendChild(buildRules());
+      var ra = el("a", "rules", "My project rules");
+      ra.href = "#rules";
+      jump.appendChild(ra);
+    }
   });
+  refreshRules();
 
   // Forget saved values for blanks that no longer exist (a starter lost a blank).
   var live = {};
@@ -417,7 +582,8 @@
   document.getElementById("clearBlanks").addEventListener("click", function(){
     state.blanks = {};
     document.querySelectorAll(".slot").forEach(function(s){ s.textContent = ""; });
-    if(LS_OK){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+    save();          // ticks and own rules stay
+    refreshRules();
   });
 
   // The page was drawn after load, so jump to a #starter address by hand.
