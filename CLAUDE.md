@@ -19,7 +19,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 | Command | What it does | GitHub runs it |
 |---|---|---|
-| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look). Offline, 1 s. | every push and PR (`checks.yml`) |
 | `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
 | `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
 
@@ -63,7 +63,36 @@ Every tool page must:
   `seating-chart.html` loads pdf.js only when someone uploads a PDF. The tool still has to work without it.
 - load `<script src="count.js" defer></script>` (usage counts, below)
 - (`tools/checks.mjs` enforces the doctype, lang, viewport, Home link, the `tools.js` entry, the storage prefix and
-  `count.js`)
+  `count.js`; check 11 the shared look and step flow of the step-by-step pages)
+
+## One design scheme: two kinds of page (Jonathan, 2026-12-05)
+
+Every page is one of two kinds. Decide which before you lay anything out.
+
+- **Step-by-step pages** (the teacher follows steps, usually ending in Claude): Build an App, Handout Builder,
+  Handout Templates, Structured Reading Handouts, Canvas Quiz Maker. They read **top to bottom**, one step per
+  card, each with a circled number. No side column: a preview goes inside the step it belongs to (`.two`), and
+  extras that are not steps go in plain `.card`s under the last step.
+  - Markup: `<main id="flow">` holds `<section class="step" data-step="name" aria-labelledby="...">`, each starting
+    with `<div class="num" aria-hidden="true"></div>` and an `<h2>`. The script numbers the steps and marks them
+    done (filled green), current (filled blue, blue card edge) and later (hollow grey, grey heading). A later step
+    is never faded: it is still usable, so its text keeps full contrast. The state is also written into the heading
+    for screen readers.
+  - The **SITE LOOK** block of CSS and the **STEP FLOW** block of script are identical on these pages
+    (`tools/checks.mjs` check 11). Change one page, then copy the whole block to the others in the same commit.
+    Page-only CSS goes under "This page only", after the block.
+  - The Claude hand-off uses the same steps in the same order on every page: Open Claude and start a new chat,
+    attach, "Copy the request, paste it into the chat and send." (the one filled button, with a quiet "See the
+    request" under it), Answer Claude's questions, Download.
+- **Workspace tools** (the teacher works on one thing and watches the result): seating chart, phone pocket poster,
+  name picker, group maker, timer, noise meter. Controls on the **left**, the result on the **right** at laptop
+  width; stacked on a phone, in the order the teacher uses them.
+- Sentence Frames is a list, not steps: one starter per full-width row.
+
+On every page: the same header (Home link 44px tall, h1, a one-sentence intro), one level of cards (never a card in
+a card), one filled button per step or card, prose no wider than about 70 characters (`max-width:70ch`), control
+borders `#7b8794` (3:1 on the page background and on cards; the old `#8a96a3` was 2.73:1), a 3px accent focus
+ring, and nothing told by colour alone.
 
 ## Usage counts (Firestore)
 

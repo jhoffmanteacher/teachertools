@@ -16,6 +16,8 @@
 //      its visitor id, and reads nothing a teacher typed or stored
 //  10  every page that takes a roster file (id="rosterFile") holds the same ROSTER READER block,
 //      byte for byte, so a parser fix reaches every roster tool
+//  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
+//      (script) blocks, byte for byte, and one number circle per step
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -158,6 +160,36 @@ rosterPages.forEach(f => {
 });
 if (rosterPages.length < 4) p10.push(`only ${rosterPages.length} roster pages found; expected at least 4`);
 check('10', `roster reader is the same on every roster page (${rosterPages.length} pages)`, p10);
+
+// 11 — the step-by-step pages (the ones with <main id="flow">) share one look and one step flow:
+// the SITE LOOK block of CSS and the STEP FLOW block of script. Pages drifted apart when each kept
+// its own copy (two layouts and three kinds of step number, 2026-12-05), so the copies must match.
+const p11 = [];
+const stepPages = pages.filter(f => /<main id="flow">/.test(readFileSync(join(ROOT, f), 'utf8')));
+[['SITE LOOK', '/* ── SITE LOOK start', '/* ── SITE LOOK end ── */'], ['STEP FLOW', '/* ── STEP FLOW start', '/* ── STEP FLOW end ── */']].forEach(([name, start, end]) => {
+  let first = null, firstPg = null;
+  stepPages.forEach(f => {
+    const src = readFileSync(join(ROOT, f), 'utf8');
+    const a = src.indexOf(start), b = src.indexOf(end);
+    if (a < 0 || b < a) { p11.push(`${f}: is a step-by-step page but has no ${name} block`); return; }
+    if (src.indexOf(start, a + 1) >= 0) { p11.push(`${f}: holds the ${name} block twice`); return; }
+    const block = src.slice(a, b + end.length);
+    if (first === null) { first = block; firstPg = f; return; }
+    if (block !== first) {
+      const x = block.split('\n'), y = first.split('\n');
+      let i = 0; while (i < x.length && x[i] === y[i]) i++;
+      p11.push(`${f}: ${name} differs from ${firstPg} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
+    }
+  });
+});
+stepPages.forEach(f => {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  const steps = (src.match(/<section class="step" [^>]*aria-labelledby=/g) || []).length, nums = (src.match(/<div class="num" aria-hidden="true"><\/div>/g) || []).length;
+  if (steps < 2) p11.push(`${f}: has <main id="flow"> but fewer than 2 steps`);
+  if (steps !== nums) p11.push(`${f}: ${steps} steps but ${nums} number circles (each step starts with <div class="num" aria-hidden="true"></div>)`);
+});
+if (stepPages.length < 5) p11.push(`only ${stepPages.length} step-by-step pages found; expected at least 5`);
+check('11', `step-by-step pages share one look and one step flow (${stepPages.length} pages)`, p11);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

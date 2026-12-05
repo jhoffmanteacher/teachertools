@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   BUILD AN APP - CLAUDE STARTER KIT — the short version (2026-12-05).
-  Two steps: set up a Claude project, then copy one interview prompt into it.
+  Two steps, top to bottom: set up a Claude project, then copy one interview prompt into it.
   Claude asks the rest one question at a time. The starters themselves, with
   their blanks and Copy buttons, live on sentence-starters.html.
 
@@ -28,50 +28,93 @@
   where it was. "What are you making?" is not saved.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--field-line:#8a96a3;--on-accent:#fff;
+  /* ── SITE LOOK start: the one look for the step-by-step pages. This block is identical on every one of
+     them (tools/checks.mjs check 11): change it on one page and copy the whole block to the others. ── */
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
+    --accent-hover:#164a97;--on-accent:#fff;--ctl-line:#7b8794;--accent-soft:#e6eefa;
+    --ok:#17633d;--bad:#b42318;--bad-soft:#fdecea;--ok-soft:#e7f4ec;--mark:#ffe37d;--mark-ink:#2e2500;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--field-line:#6b7a8b;--on-accent:#11161c}}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;--accent-soft:#1f2f48;
+    --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022;--mark:#5b4a0c;--mark-ink:#ffeaa6}}
   *{box-sizing:border-box}
   body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
-  .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  /* Read by a screen reader, not shown. */
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-  header{padding:22px 0 6px}
-  a.home{display:inline-block;margin-bottom:10px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
+  header{padding:14px 0 6px}
+  a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:2px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px;max-width:24ch}
-  .intro{margin:0 0 10px;font-size:20px;color:var(--ink);max-width:70ch}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+  .intro{margin:0 0 18px;font-size:20px;color:var(--ink);max-width:70ch}
 
-  .steps{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start;margin:18px 0}
-  .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:0}
-  .box h2{font:700 1.45rem/1.2 var(--font-display);margin:0 0 8px;display:flex;align-items:center;gap:10px}
-  .num{flex:none;display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 19px/1 var(--font-display)}
-  .box p{margin:0 0 10px}
-  .box ol{margin:0 0 10px;padding-left:1.4em}
-  .box li{margin:0 0 6px}
-  .note{color:var(--muted);font-size:1em;margin:0}
+  /* Steps read top to bottom: a circled number, then the step. One level of cards, never a card in a card.
+     Done = filled green, current = filled blue with a blue card edge, later = hollow grey with a grey
+     heading. A later step is never faded: it is still usable, so its text keeps full contrast. */
+  .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .step[hidden]{display:none}
+  .num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 19px/32px var(--font-display);text-align:center;margin-top:1px}
+  .step.done .num{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+  .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
+  .step.later h2{color:var(--muted)}
+  .step.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .step h2,.card h2{font:700 1.45rem/1.3 var(--font-display);margin:4px 0 8px}
+  .step h3{font:700 1.22rem/1.3 var(--font-display);margin:0 0 6px}
+  .step p,.step ul,.step ol,.card p,.card ul{margin:0 0 10px;max-width:70ch}
+  .step > div > :last-child,.card > :last-child{margin-bottom:0}
+  .step ul,.step ol,.card ul{padding-left:1.2em}
+  .step li,.card li{margin:0 0 4px}
+  /* A plain card, for things that are not a step. */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:18px 0 0}
+  .cards .card{margin:0}
+  .muted,.note{color:var(--muted)}
 
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  /* Buttons: primary (.main) = filled accent, one per step; secondary = card color with a visible border. */
+  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--ctl-line)}
+  button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
+  .status{color:var(--muted);font-size:1em;margin:0 0 8px}
+  .status:empty{margin:0}
+  details summary{cursor:pointer;color:var(--muted);padding:8px 0;margin:0;width:max-content;max-width:100%}
+  details summary:hover{color:var(--accent);text-decoration:underline}
+  details[open] summary{margin-bottom:4px}
+  textarea{display:block;width:100%;font:400 1em/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
+  textarea:focus{border-color:var(--accent)}
+  textarea::placeholder{color:var(--muted)}
+  textarea.req{min-height:20em;max-width:70ch}
+  label.big,.big{display:block;font-weight:700;margin:0 0 6px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:1em}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:1000px){ .two{grid-template-columns:1fr} }
+  @media (max-width:520px){
+    h1{font-size:34px}
+    .wrap{padding-left:14px;padding-right:14px}
+    .step{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px}
+    .card{padding:14px}
+    .num{width:32px;height:32px;line-height:28px}
+    .step h2{margin-top:1px}
+  }
+  /* ── SITE LOOK end ── */
+
+  /* ── This page only ── */
+  h1{max-width:24ch}
   .flabel{display:block;font-weight:700;margin:0 0 4px}
-  textarea{display:block;width:100%;font:inherit;padding:8px 12px;border:1px solid var(--field-line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
-  textarea::placeholder{color:var(--muted);opacity:1}
-  textarea:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
-  .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-height:20em;overflow:auto}
+  #making{max-width:70ch;margin:0 0 8px}
+  .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;max-height:20em;overflow:auto}
   @media print{ .out{max-height:none;overflow:visible} }
-  .out:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-  .outfoot{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin-top:14px}
-  .outfoot .note{flex:1 1 260px}
-  .copy{flex:0 1 auto;max-width:100%;font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:var(--on-accent);cursor:pointer;min-width:9rem}
-  .copy:hover{filter:brightness(.9);text-decoration:none}
-  .copy:disabled{opacity:.5;cursor:not-allowed}
-  .more{margin:24px 0 0;color:var(--muted)}
-
-  @media (max-width:900px){ .steps{grid-template-columns:minmax(0,1fr)} }
-  @media (max-width:520px){ .wrap{padding-left:14px;padding-right:14px} .box{padding:14px 14px} h1{font-size:34px} }
-  #project{font-size:1.2rem}
-  #project .lead{font-weight:700;margin:0 0 8px}
-  #project .note{font-size:1em}
+  .more{margin:24px 0 40px;color:var(--muted)}
 </style>
 <script src="count.js" defer></script>
 </head>
@@ -83,29 +126,34 @@
     <p class="intro">Set up a project, then paste one prompt into it. Claude interviews you and gives back requests that fit your job.</p>
   </header>
 
-  <div class="steps">
-  <section class="box" id="project">
-    <h2><span class="num">1</span>Set up a project</h2>
-    <p>This uses the new Projects (beta). You tell Claude what you need, and it starts a thread for each job.</p>
-    <ol>
-      <li>Open <strong>Projects</strong> in the sidebar and choose <strong>New project</strong>. Name it. If you see a <strong>Project coordinator</strong> switch, leave it on.</li>
-      <li>If you decide something you want Claude to keep doing, just tell it “remember this” to put it into the project's memory.</li>
-    </ol>
-    <p class="note">It's still rolling out, so you may not have it yet. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
-  </section>
+  <main id="flow">
+    <section class="step" data-step="project" aria-labelledby="hProject">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hProject">Set up a project</h2>
+        <p>This uses the new Projects (beta). You tell Claude what you need, and it starts a thread for each job.</p>
+        <ol>
+          <li>Open <strong>Projects</strong> in the sidebar and choose <strong>New project</strong>. Name it. If you see a <strong>Project coordinator</strong> switch, leave it on.</li>
+          <li>If you decide something you want Claude to keep doing, just tell it “remember this” to put it into the project's memory.</li>
+        </ol>
+        <p class="note">It's still rolling out, so you may not have it yet. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener" data-act="project">More about projects</a>.</p>
+      </div>
+    </section>
 
-  <section class="box" id="which">
-    <h2><span class="num">2</span>Copy your interview prompt</h2>
-    <label class="flabel" for="making">What are you making? (optional)</label>
-    <textarea id="making" rows="2" autocomplete="off"></textarea>
-    <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
-    <div class="outfoot">
-      <button type="button" class="copy" id="reqCopy">Click here to copy the request to paste into Claude</button>
-      <p class="note">Paste it in your project. Edit it first if you like.</p>
-    </div>
-    <pre class="out" id="reqOut" tabindex="0" aria-label="Your interview prompt, ready to paste"></pre>
-  </section>
-  </div>
+    <section class="step" data-step="copy" aria-labelledby="hCopy">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hCopy">Copy your interview prompt</h2>
+        <label class="flabel" for="making">What are you making? (optional)</label>
+        <textarea id="making" rows="2" autocomplete="off"></textarea>
+        <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
+        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy">Click here to copy the request to paste into Claude</button></div>
+        <p class="note">Paste it in your project. Edit it first if you like.</p>
+        <p class="sr" id="reqSt" role="status"></p>
+        <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
+      </div>
+    </section>
+  </main>
 
   <p class="more">Want the starters themselves, with blanks to fill in? <a href="sentence-starters.html">Starting with Claude Sentence Frames</a></p>
 </div>
@@ -192,6 +240,70 @@
       "Starters:\n" + starterListText();
   }
 
+  /* ── STEP FLOW start: identical on every step-by-step page (tools/checks.mjs check 11).
+     Markup: <main id="flow"> holds <section class="step" data-step="name"> blocks, each with a
+     <div class="num" aria-hidden="true"> and an <h2>. Steps show in one sequence, numbered 1, 2, 3.
+     - A press on anything with data-act="name" marks that step done.
+     - Optional paths: buttons with data-path="x" pick a path; steps with data-for="x" (or "both")
+       show only once a path is picked, and the step holding the buttons is done when one is picked.
+     - StepFlow.check = function(name){ return true/false } lets a page decide a step itself;
+       return nothing to fall back to data-act.
+     A step is done when its own action happened or a later step is done; the first step that is not
+     done is .now, the rest are .later (grey number and heading, still usable). The state is also put
+     into the heading for screen readers ("Step 2 of 6, done: ..."), with aria-current on the current one. */
+  var StepFlow = (function(){
+    var flow = document.getElementById("flow"), path = "", acted = {};
+    var api = { check: null, onPath: null };
+    function isDone(st){
+      var name = st.getAttribute("data-step");
+      if(st.querySelector("[data-path]")) return !!path;
+      if(api.check){ var r = api.check(name); if(r === true || r === false) return r; }
+      return !!acted[name];
+    }
+    api.refresh = function(){
+      var shown = [], last = -1;
+      flow.querySelectorAll(".step").forEach(function(st){
+        var f = st.getAttribute("data-for");
+        var on = !f || (!!path && (f === "both" || f === path));
+        st.hidden = !on;
+        if(on) shown.push(st);
+      });
+      shown.forEach(function(st, i){ if(isDone(st)) last = i; });
+      shown.forEach(function(st, i){
+        var state = i <= last ? "done" : i === last + 1 ? "now" : "later";
+        st.classList.toggle("done", state === "done");
+        st.classList.toggle("now", state === "now");
+        st.classList.toggle("later", state === "later");
+        if(state === "now") st.setAttribute("aria-current", "step"); else st.removeAttribute("aria-current");
+        st.querySelector(".num").textContent = String(i + 1);
+        var h = st.querySelector("h2"), sr = h.querySelector(".sr");
+        if(!sr){ sr = document.createElement("span"); sr.className = "sr"; h.insertBefore(sr, h.firstChild); }
+        sr.textContent = "Step " + (i + 1) + " of " + shown.length + (state === "done" ? ", done: " : state === "now" ? ", current: " : ": ");
+      });
+      flow.querySelectorAll("[data-path]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-path") === path));
+      });
+    };
+    api.act = function(name){ acted[name] = true; api.refresh(); };
+    api.undo = function(name){ acted[name] = false; };
+    api.setPath = function(p){ path = p || ""; api.refresh(); };
+    api.path = function(){ return path; };
+    flow.addEventListener("click", function(e){
+      var p = e.target.closest("[data-path]");
+      if(p){ api.setPath(p.getAttribute("data-path")); if(api.onPath) api.onPath(path); }
+      var a = e.target.closest("[data-act]");
+      if(a && !a.disabled) api.act(a.getAttribute("data-act"));
+    });
+    flow.addEventListener("change", function(e){
+      var a = e.target.closest("[data-act]");
+      if(a && a.tagName !== "BUTTON" && a.tagName !== "A") api.act(a.getAttribute("data-act"));
+    });
+    return api;
+  })();
+  /* Keeps a Copy button the same width while it says "Copied", so nothing jumps. */
+  function holdWidth(btn){ if(!btn.style.minWidth) btn.style.minWidth = btn.offsetWidth + "px"; }
+  /* ── STEP FLOW end ── */
+
   /* Copy, with fallbacks: execCommand, then select the text for Ctrl+C. */
   function fallbackCopy(text){
     var ta = document.createElement("textarea");
@@ -204,7 +316,9 @@
     return ok;
   }
   function flash(btn, word){
+    holdWidth(btn);
     btn.textContent = word;
+    var st = document.getElementById("reqSt"); st.textContent = ""; st.textContent = word + ".";
     clearTimeout(btn._t);
     btn._t = setTimeout(function(){ btn.textContent = "Click here to copy the request to paste into Claude"; }, 1600);
   }
@@ -229,6 +343,7 @@
   making.addEventListener("input", draw);
   cp.addEventListener("click", function(){ draw(); copyText(cp, out.textContent, out); });
   draw();
+  StepFlow.refresh();
 })();
 </script>
 </body>
