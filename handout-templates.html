@@ -563,6 +563,8 @@
   function hp(s, st){ return '<p style="' + F + "margin:0 0 6pt;font-size:12pt;" + (st || "") + '">' + s + "</p>"; }
   function hbox(inner, st){ return '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr><td style="' + BR + F + "padding:5pt 8pt;vertical-align:top;" + (st || "") + '">' + inner + "</td></tr></table>"; }
   var LINE = "_______________________________________________________________";
+  // Google Docs drops runs of spaces in pasted HTML: keep them as &nbsp;.
+  function keepSpaces(h){ return h.replace(/ {2,}/g, function(m){ return "&nbsp;".repeat(m.length); }); }
   function docsBlocks(blocks){
     var h = "";
     blocks.forEach(function(b){
@@ -571,7 +573,7 @@
         case "head": h += hp(esc(b.s)); break;
         case "title": h += hp(esc(b.s), "text-align:center;font-weight:bold;font-size:16pt;border-bottom:1px solid #000;"); break;
         case "label": case "lb": h += hp(esc(b.s), "font-weight:bold;"); break;
-        case "p": h += hp(esc(b.s)); break;
+        case "p": h += hp(keepSpaces(esc(b.s))); break;
         case "h": h += hp(esc(b.s), "font-weight:bold;font-size:13pt;margin-top:10pt;"); break;
         case "bul": case "num":
           var tag = b.t === "bul" ? "ul" : "ol";
@@ -582,7 +584,7 @@
           h += hbox(v); break;
         case "bank": h += hbox(hp(esc(b.head), "font-weight:bold;margin:0 0 2pt;") + hp(esc(b.s), "margin:0;")); break;
         case "stop": h += '<table style="border-collapse:collapse;margin:6pt auto;width:70%"><tr><td style="' + BR + F + 'background:#fff59d;padding:5pt 8pt"><b>' + esc(b.s) + "</b>" + esc(b.rest) + "</td></tr></table>"; break;
-        case "rate": h += hbox(hp(esc(RATE.head), "font-weight:bold;font-size:11pt;margin:0 0 3pt;") + hp(esc(RATE.scale).replace(/ {2,}/g, function(m){ return "&nbsp;".repeat(m.length); }), "font-size:11pt;margin:0 0 3pt;") + hp(esc(RATE.why), "font-size:11pt;margin:0;")); break;
+        case "rate": h += hbox(hp(esc(RATE.head), "font-weight:bold;font-size:11pt;margin:0 0 3pt;") + hp(keepSpaces(esc(RATE.scale)), "font-size:11pt;margin:0 0 3pt;") + hp(esc(RATE.why), "font-size:11pt;margin:0;")); break;
         case "sum":
           h += '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr>' +
             SUM.heads.map(function(x){ return '<td style="' + BR + F + 'background:#d9d9d9;font-weight:bold;text-align:center;padding:4pt">' + esc(x) + "</td>"; }).join("") +
