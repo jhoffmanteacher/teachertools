@@ -796,22 +796,29 @@
     el.className = isMsg ? "msg" : "";
   }
 
+  // The picks and absences for names on the roster now. The saved lists keep
+  // the others, so a name that drops off while the box is being typed in (a
+  // second "Marisol" makes the first "Marisol R.") gets its pick back when it
+  // returns. Start over and a new round clear the saved lists.
+  function live(p, all){
+    var byKey = {};
+    all.forEach(function(s){ byKey[s.key] = s; });
+    var on = function(k, i, list){ return byKey[k] && list.indexOf(k) === i; };
+    return { byKey: byKey, picked: p.picked.filter(on), absent: p.absent.filter(on) };
+  }
+
   function render(keepShown){
     var p = state.periods[state.cur];
     var all = students();
-    var byKey = {};
-    all.forEach(function(s){ byKey[s.key] = s; });
-    // Drop picks and absences for names no longer on the roster.
-    p.picked = p.picked.filter(function(k){ return byKey[k]; });
-    p.absent = p.absent.filter(function(k){ return byKey[k]; });
+    var now = live(p, all), byKey = now.byKey, picked = now.picked, absent = now.absent;
     var pickedSet = {}, absentSet = {};
-    p.picked.forEach(function(k){ pickedSet[k] = 1; });
-    p.absent.forEach(function(k){ absentSet[k] = 1; });
+    picked.forEach(function(k){ pickedSet[k] = 1; });
+    absent.forEach(function(k){ absentSet[k] = 1; });
     var pool = all.filter(function(s){ return !pickedSet[s.key] && !absentSet[s.key]; });
-    var here = all.length - p.absent.length;
+    var here = all.length - absent.length;
 
     $("count").textContent = all.length
-      ? pool.length + " of " + here + " left" + (p.absent.length ? " (" + p.absent.length + " absent)" : "")
+      ? pool.length + " of " + here + " left" + (absent.length ? " (" + absent.length + " absent)" : "")
       : "";
 
     var left = $("left");
@@ -830,15 +837,15 @@
 
     var done = $("done");
     done.textContent = "";
-    p.picked.forEach(function(k){
+    picked.forEach(function(k){
       var li = document.createElement("li");
       li.textContent = byKey[k].display;
       done.appendChild(li);
     });
-    $("doneHint").hidden = p.picked.length > 0;
+    $("doneHint").hidden = picked.length > 0;
 
-    $("bBack").disabled = !p.picked.length || spinning;
-    $("bReset").disabled = (!p.picked.length && !p.absent.length) || spinning;
+    $("bBack").disabled = !picked.length || spinning;
+    $("bReset").disabled = (!picked.length && !absent.length) || spinning;
     var finished = all.length > 0 && !pool.length;
     $("bPick").textContent = finished ? "Start a new round" : "Pick a name";
     $("bPick").disabled = !all.length || spinning;
@@ -847,7 +854,7 @@
     // The last student of a round shows like any other pick; the count
     // ("0 of 28 left") and the "Start a new round" button say the round is done.
     if(!all.length) setShown("Add your roster, then press Pick a name.", true);
-    else if(p.picked.length) setShown(byKey[p.picked[p.picked.length - 1]].display, false);
+    else if(picked.length) setShown(byKey[picked[picked.length - 1]].display, false);
     else if(finished && here > 0) setShown("Everyone has had a turn.", true);
     else if(finished) setShown("Everyone is marked absent.", true);
     else setShown("Ready. Press Pick a name.", true);
@@ -894,14 +901,17 @@
   $("bPick").addEventListener("click", pickName);
   $("bBack").addEventListener("click", function(){
     var p = state.periods[state.cur];
-    if(!p.picked.length || spinning) return;
-    p.picked.pop(); persist(); render();
+    if(spinning) return;
+    // Undo the last pick still on the roster.
+    var last = live(p, students()).picked.pop();
+    if(last === undefined) return;
+    p.picked.splice(p.picked.lastIndexOf(last), 1); persist(); render();
   });
   var resetArmed = false, resetTimer = null;
   $("bReset").addEventListener("click", function(){
-    var btn = this, p = state.periods[state.cur];
+    var btn = this, p = state.periods[state.cur], now = live(p, students());
     // Ask once more only when a round is under way, so one stray click can't lose it.
-    if(p.picked.length && !resetArmed){
+    if(now.picked.length && !resetArmed){
       resetArmed = true; btn.textContent = "Start over? Click again";
       clearTimeout(resetTimer);
       resetTimer = setTimeout(function(){ resetArmed = false; btn.textContent = "Start over"; }, 4000);
@@ -909,7 +919,7 @@
     }
     resetArmed = false; clearTimeout(resetTimer); btn.textContent = "Start over";
     // Start over puts every pick back. With nothing picked, it brings back the absent names too.
-    if(p.picked.length) p.picked = []; else p.absent = [];
+    if(now.picked.length) p.picked = []; else p.absent = [];
     persist(); render();
   });
 
