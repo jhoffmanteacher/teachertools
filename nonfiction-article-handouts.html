@@ -726,10 +726,15 @@
   /* ── The request to paste into Claude ────────────────────────────────── */
 
   function request(){
-    var topic = $("topic").value.trim() || "[topic]";
-    var levels = $("levels").value.trim() || "[reading level]";
+    var topic = $("topic").value.trim();
+    var levels = $("levels").value.trim();
+    // A blank field is left out; Claude is asked for it instead of getting a literal "[topic]".
+    var use = topic && levels ? "Use it to make a handout about " + topic + " at this reading level: " + levels + "."
+      : topic ? "Use it to make a handout about " + topic + ". Ask me the reading level."
+      : levels ? "Use it to make a handout at this reading level: " + levels + ". Ask me the topic."
+      : "Use it to make a handout. Ask me the topic and reading level.";
     var lines = [
-      "I've attached a Word template for a nonfiction article handout (\"" + cur.name + "\"). Use it to make a handout about " + topic + " at this reading level: " + levels + ".",
+      "I've attached a Word template for a nonfiction article handout (\"" + cur.name + "\"). " + use,
       "",
       "How to fill the template:",
       "- Keep the template's layout, boxes, tables, fonts and directions exactly as they are. Replace only the [bracketed] placeholders, and add or remove whole paragraphs only by copying an existing one so the formatting matches.",
