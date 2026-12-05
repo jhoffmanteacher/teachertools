@@ -35,6 +35,10 @@
   /* ---------- header ---------- */
   header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;
     padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  a.home{display:inline-block;margin-bottom:8px;color:var(--brass);text-decoration:none;
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.06em}
+  a.home:hover{text-decoration:underline}
+  a.home:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
   .titleblock h1{
     font-family:var(--font-name);font-weight:700;font-size:34px;letter-spacing:.02em;
     margin:0;line-height:1;text-transform:uppercase;
@@ -189,6 +193,7 @@
 
   <header class="top">
     <div class="titleblock">
+      <a class="home" href="index.html">&larr; Home</a>
       <h1>Seating Chart</h1>
       <p>24 chairs &middot; pods A, B, C left to right &middot; two rows of four each, B set forward</p>
     </div>
