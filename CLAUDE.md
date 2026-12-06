@@ -82,9 +82,12 @@ Every page is one of two kinds. Decide which before you lay anything out.
     (`tools/checks.mjs` check 11). Change one page, then copy the whole block to the others in the same commit.
     Page-only CSS goes under "This page only", after the block.
   - The Claude hand-off is copy first, then one trip to Claude (Jonathan, 2026-12-06), in the same words on every
-    page: "Copy the request." (the button reads "Copy the request", with a quiet "See the request" under it), then
-    "In Claude, attach ... and paste the request." with an "Open a new Claude chat" button, then "Answer Claude's
+    page: "Copy the prompt." (the button reads "Copy the prompt", with a quiet "See the prompt" under it), then
+    "In Claude, attach ... and paste the prompt." with an "Open a new Claude chat" button, then "Answer Claude's
     questions, then download the file." Never bring back the long "Click here to copy..." label.
+  - The text a teacher pastes into Claude is a **prompt** (or "Claude prompt"), never a "request", wherever the page
+    talks to the teacher: buttons, headings, directions, status messages, the shelf (Jonathan, 2026-12-06). The
+    starters' own wording and the text inside the prompts stay as written.
 - **Workspace tools** (the teacher works on one thing and watches the result): seating chart, phone pocket poster,
   name picker, group maker, timer, noise meter. Controls on the **left**, the result on the **right** at laptop
   width; stacked on a phone, in the order the teacher uses them.

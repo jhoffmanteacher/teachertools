@@ -117,12 +117,12 @@
     <section class="step" data-step="copy" aria-labelledby="hCopy">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopy">Copy the request.</h2>
-        <div class="btns"><button class="main" id="copy" data-act="copy" type="button">Copy the request</button></div>
+        <h2 id="hCopy">Copy the prompt.</h2>
+        <div class="btns"><button class="main" id="copy" data-act="copy" type="button">Copy the prompt</button></div>
         <p class="status" id="st" role="status"></p>
         <details>
-          <summary>See the request</summary>
-          <textarea class="req" id="prompt" readonly aria-label="Request to paste into Claude"></textarea>
+          <summary>See the prompt</summary>
+          <textarea class="req" id="prompt" readonly aria-label="Prompt to paste into Claude"></textarea>
         </details>
       </div>
     </section>
@@ -130,7 +130,7 @@
     <section class="step" data-step="claude" aria-labelledby="hClaude">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaude">In Claude, attach your handout and paste the request.</h2>
+        <h2 id="hClaude">In Claude, attach your handout and paste the prompt.</h2>
         <p class="muted">Add anything for the new content.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claude">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -278,9 +278,9 @@
         holdWidth(btn);
         btn.textContent = "Copied";
         clearTimeout(btn._t);
-        btn._t = setTimeout(function(){ btn.textContent = "Copy the request"; }, 1600);
+        btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
       }
-      say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the request\", select it and copy it.");
+      say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the prompt\", select it and copy it.");
     }
     function fallback(){
       var ta = $("prompt"); ta.closest("details").open = true; ta.focus(); ta.select();

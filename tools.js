@@ -98,7 +98,7 @@ const TEACHER_TOOLS = [
     file:  'nonfiction-article-handouts.html',
     category: 'handouts',
     name:  'Structured Reading Handouts',
-    blurb: 'Four ready reading formats. Download a blank Word template and the request that has Claude fill it.',
+    blurb: 'Four ready reading formats. Download a blank Word template and the prompt that has Claude fill it.',
     mark:  'NA'
   },
   {
@@ -112,7 +112,7 @@ const TEACHER_TOOLS = [
     file:  'handout-templates.html',
     category: 'handouts',
     name:  'Handout Templates',
-    blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the request that has Claude fill it in.',
+    blurb: 'Basic worksheets, exit tickets, notes and organizers for any subject. Download a blank Word template and the prompt that has Claude fill it in.',
     // Optional. A short tag shown on the card, e.g. that a tool isn't finished.
     status: 'Under construction',
     mark:  'HT'
@@ -121,7 +121,7 @@ const TEACHER_TOOLS = [
     file:  'sentence-starters.html',
     category: 'ai',
     name:  'Starting with Claude Sentence Frames',
-    blurb: 'Copy-ready requests with blanks to fill, for building an app with Claude.',
+    blurb: 'Copy-ready prompts with blanks to fill, for building an app with Claude.',
     mark:  'SS'
   },
   {

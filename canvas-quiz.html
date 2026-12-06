@@ -11,7 +11,7 @@
   CANVAS QUIZ MAKER: a quiz the teacher already has, or a new one Claude
   writes with them, becomes a file Canvas imports (QTI 1.2 in a .zip).
 
-  1. The teacher copies one of two requests (CONVERT or WRITE) into Claude.
+  1. The teacher copies one of two prompts (CONVERT or WRITE) into Claude.
      Both end with FORMAT, the plain-text quiz format this page reads.
   2. They paste Claude's answer back here. parse() reads it, the preview shows
      every question with any problem flagged.
@@ -170,12 +170,12 @@
     <section class="step" data-for="convert" data-step="copyC" hidden aria-labelledby="hCopyC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopyC">Copy the request.</h2>
-        <div class="btns"><button class="main" id="copyConvert" data-act="copyC" type="button">Copy the request</button></div>
+        <h2 id="hCopyC">Copy the prompt.</h2>
+        <div class="btns"><button class="main" id="copyConvert" data-act="copyC" type="button">Copy the prompt</button></div>
         <p class="status" id="stConvert" role="status"></p>
         <details>
-          <summary>See the request</summary>
-          <textarea class="req" id="reqConvert" readonly aria-label="Request for turning a quiz you have into a Canvas quiz"></textarea>
+          <summary>See the prompt</summary>
+          <textarea class="req" id="reqConvert" readonly aria-label="Prompt for turning a quiz you have into a Canvas quiz"></textarea>
         </details>
       </div>
     </section>
@@ -183,12 +183,12 @@
     <section class="step" data-for="write" data-step="copyW" hidden aria-labelledby="hCopyW">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopyW">Copy the request.</h2>
-        <div class="btns"><button class="main" id="copyWrite" data-act="copyW" type="button">Copy the request</button></div>
+        <h2 id="hCopyW">Copy the prompt.</h2>
+        <div class="btns"><button class="main" id="copyWrite" data-act="copyW" type="button">Copy the prompt</button></div>
         <p class="status" id="stWrite" role="status"></p>
         <details>
-          <summary>See the request</summary>
-          <textarea class="req" id="reqWrite" readonly aria-label="Request for writing a new quiz with Claude"></textarea>
+          <summary>See the prompt</summary>
+          <textarea class="req" id="reqWrite" readonly aria-label="Prompt for writing a new quiz with Claude"></textarea>
         </details>
       </div>
     </section>
@@ -196,7 +196,7 @@
     <section class="step" data-step="claudeC" data-for="convert" hidden aria-labelledby="hClaudeC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaudeC">In Claude, paste the request, then send your quiz when Claude asks.</h2>
+        <h2 id="hClaudeC">In Claude, paste the prompt, then send your quiz when Claude asks.</h2>
         <p class="muted">Include the answer key.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeC">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -205,7 +205,7 @@
     <section class="step" data-step="claudeW" data-for="write" hidden aria-labelledby="hClaudeW">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaudeW">In Claude, paste the request and answer the questions.</h2>
+        <h2 id="hClaudeW">In Claude, paste the prompt and answer the questions.</h2>
         <p class="muted">Attach anything you want the quiz built on. Say "skip" to any you don't care about.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeW">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -273,7 +273,7 @@
 
   var STORE_KEY = "teachertools:canvas-quiz:v1";
 
-  /* ── The two requests (Jonathan approves their wording) ─────────────── */
+  /* ── The two prompts (Jonathan approves their wording) ─────────────── */
 
   var FORMAT = [
     "Give me the quiz in exactly this plain-text format, inside one code block, so I can paste it into my quiz tool:",
@@ -772,7 +772,7 @@
         clearTimeout(btn._t);
         btn._t = setTimeout(function(){ btn.textContent = label; }, 1600);
       }
-      $(stId).textContent = ok ? "Copied. Paste it into Claude." : "Copy didn't work. Open “See the request”, select it and copy it.";
+      $(stId).textContent = ok ? "Copied. Paste it into Claude." : "Copy didn't work. Open “See the prompt”, select it and copy it.";
     }
     function fallback(){
       var ta = $(taId); ta.closest("details").open = true; ta.focus(); ta.select();

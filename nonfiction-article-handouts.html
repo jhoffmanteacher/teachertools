@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   STRUCTURED READING HANDOUTS: nonfiction reading and article handout formats a teacher
-  downloads as a blank Word template, plus a request to paste into Claude with
+  downloads as a blank Word template, plus a prompt to paste into Claude with
   that template attached. Claude fills the template and returns a clean Word
   file, which also opens as a Google Doc.
 
@@ -243,12 +243,12 @@
     <section class="step" data-step="copy" aria-labelledby="h4s">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="h4s">Copy the request.</h2>
-        <div class="btns"><button class="main" id="copyreq" data-act="copy" type="button">Copy the request</button></div>
+        <h2 id="h4s">Copy the prompt.</h2>
+        <div class="btns"><button class="main" id="copyreq" data-act="copy" type="button">Copy the prompt</button></div>
         <p class="status" id="st4" role="status"></p>
         <details>
-          <summary>See the request</summary>
-          <textarea class="req" id="req" readonly aria-label="Request to paste into Claude"></textarea>
+          <summary>See the prompt</summary>
+          <textarea class="req" id="req" readonly aria-label="Prompt to paste into Claude"></textarea>
         </details>
       </div>
     </section>
@@ -256,7 +256,7 @@
     <section class="step" data-step="claude" aria-labelledby="hClaude">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaude">In Claude, attach the template and paste the request.</h2>
+        <h2 id="hClaude">In Claude, attach the template and paste the prompt.</h2>
         <p class="muted">Add your article under it, if you have one.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claude">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -856,7 +856,7 @@
     } else fallback();
   }
 
-  /* ── The request to paste into Claude ────────────────────────────────── */
+  /* ── The prompt to paste into Claude ────────────────────────────────── */
 
   function request(){
     var topic = $("topic").value.trim();
@@ -900,7 +900,7 @@
     }
     function done(ok){
       flash(btn, ok);
-      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Open \"See the request\", select it and copy it.");
+      say("st4", ok ? "Copied. Paste it into Claude with the Word template attached." : "Copy didn't work. Open \"See the prompt\", select it and copy it.");
     }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
     else fallback();
