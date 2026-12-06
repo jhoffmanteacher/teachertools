@@ -26,7 +26,7 @@
 //  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
 //      (the Paper look uses system fonts); no other page holds the block
 //  14  every page but the look picker, which Claude reads as a sample (NO_TOP_BAR), has the top bar: the same TOP BAR CSS
-//      block byte for byte, a .topbar holding the Home link, the site name "Teacher Tools" and the
+//      block byte for byte, a .topbar holding the Home link, the site name ("Claude Prompts & Productivity Tools for Teachers") and the
 //      quick-links list, and (tool pages) topbar.js, which fills the list
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -243,7 +243,7 @@ for (const [row, label] of Object.entries(ROWS)) {
 if (looks && !looks.includes('raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html')) p12.push('looks.html does not link its own raw code');
 // The Build an App prompts name the page and this heading, so neither may change without them.
 if (looks && !/<h2 id="hRules">Rules for Claude<\/h2>/.test(looks)) p12.push('looks.html: no "Rules for Claude" heading; the Build an App prompts send Claude to it by that name');
-if (/Teacher Tools/i.test(looks)) p12.push('looks.html says "Teacher Tools"; Claude would call the teacher\'s look by the site\'s name');
+if (/Teacher Tools|Productivity Tools for Teachers/i.test(looks)) p12.push('looks.html says the site\'s name; Claude would call the teacher\'s look by it');
 check('12', `the look picker has a rule and a style for every option (${options} options)`, p12);
 
 // 13 — the classroom tools wear the Paper look (Jonathan, 2026-12-06: Paper text and color, Round shapes,
@@ -271,10 +271,12 @@ const p13 = [];
 }
 check('13', `classroom tools share one Paper look (${PAPER_PAGES.length} pages)`, p13);
 
-// 14 — the top bar (Jonathan, 2026-12-06: Home, "Teacher Tools" and the quick links on every page).
-// looks.html is a page Claude reads as a sample for a teacher's own app: a "Teacher Tools" bar there
+// 14 — the top bar (Jonathan, 2026-12-06: Home, the site name and the quick links on every page).
+// looks.html is a page Claude reads as a sample for a teacher's own app: a bar with the site name there
 // would be copied into it (check 12), so it keeps a plain Home link.
 const p14 = [];
+// The site's name, Jonathan's wording (2026-12-06), as written in the HTML.
+const SITE_NAME = 'Claude Prompts &amp; Productivity Tools for Teachers';
 const NO_TOP_BAR = ['app-template.html', 'looks.html'];
 const barPages = pages.filter(f => !NO_TOP_BAR.includes(f));
 let firstBar = null, firstBarPg = '';
@@ -293,7 +295,7 @@ for (const f of barPages) {
   const bar = (src.match(/<(nav|header) class="topbar"[^>]*>([\s\S]*?)<\/\1>/) || [])[2];
   if (!bar) { p14.push(`${f}: no <nav class="topbar"> (or <header class="topbar">)`); continue; }
   if (!/<a class="home" href="index\.html"/.test(bar)) p14.push(`${f}: the top bar has no Home link (a.home to index.html)`);
-  if (!/class="site">Teacher Tools</.test(bar)) p14.push(`${f}: the top bar does not name the site ("Teacher Tools")`);
+  if (!bar.includes('class="site">' + SITE_NAME + '<')) p14.push(`${f}: the top bar does not name the site ("${SITE_NAME}")`);
   if (!/<ul class="tb-links"/.test(bar)) p14.push(`${f}: the top bar has no quick-links list (ul.tb-links)`);
   const tb = src.indexOf('class="topbar"'), wrapAt = src.indexOf('<div class="wrap"');
   if (/<h1[\s>]/.test(src.slice(0, tb)) || (wrapAt >= 0 && wrapAt < tb))

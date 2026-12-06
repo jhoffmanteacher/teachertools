@@ -1,4 +1,4 @@
-# Teacher Tools
+# Claude Prompts & Productivity Tools for Teachers
 
 A shelf for standalone classroom utilities. Each tool is a single self-contained
 HTML file; `index.html` is the shelf that lists them.

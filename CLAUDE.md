@@ -1,4 +1,4 @@
-# Teacher Tools — Claude Instructions
+# Claude Prompts & Productivity Tools for Teachers (teachertools) — Claude Instructions
 
 A shelf of standalone classroom tools for Jonathan's classes (guitar and English Intensive, high school). Static
 HTML on GitHub Pages at `https://jhoffmanteacher.github.io/teachertools/`. No build step, no framework, no
@@ -154,7 +154,7 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   sample app, and copies the picks for Claude. Build an App links it.
 - The sample app must not look like this site (Jonathan: "these looks still look a whole lot like my webpage"): its
   own fonts (system fonts only) and colors, no step circles, and everyday content (fruits, planets, cities), never
-  the site's own tools. Never write "Teacher Tools" on it: Claude repeats it to teachers as the name of their look.
+  the site's own tools. Never write the site's name on it: Claude repeats it to teachers as the name of their look.
 - Each option is a radio button, a visible rule under "Rules for Claude" (`li#rule-<row>-<id>`) and one commented style
   block under `.app` (`/* SHAPES: Soft */`). `tools/checks.mjs` check 12 fails if one of the three is missing.
 - The Build an App prompts name `looks.html` and its "Rules for Claude" heading: keep both, or change the prompts in
