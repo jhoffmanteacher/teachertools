@@ -8,11 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
-  PICK A LOOK (2026-12-06, Jonathan picked "Core 4" and "Claude asks, plus a gallery link"). Not on the shelf:
-  Build an App links it, and Claude asks the teacher which look. Each look is its own page (look-*.html) with
-  its rules as visible text, so Claude can read one page and follow it. The small previews here are drawn
-  with CSS in each look's own colors and fonts: no pictures. A new look: add its page, its card here
-  (with an .sw-<name> line in light and dark), and check 12 in tools/checks.mjs picks it up.
+  PICK A LOOK (Jonathan, 2026-12-06): mix and match. A teacher picks one option from each of four rows (text and
+  color, shapes, layout, menu), sees the mix in the preview, and copies the picks for Claude. Not on the shelf:
+  Build an App links it. Content is everyday topics (fruits, planets, cities), nothing from the site's own
+  tools, and the sample app's styles are deliberately unlike the site's look.
+
+  For Claude: the "Rules for Claude" section is visible text (a link reader may see only text). In this code,
+  everything for the sample app lives under .app: each option is one commented block ("TEXT AND COLOR: Fresh",
+  "SHAPES: Soft", "LAYOUT: Circle", "MENU: Tabs on top"). Copy only the blocks for the teacher's picks.
+  The page around the sample uses the site's own look (SITE LOOK block); never copy that part.
+  Never write the site's name on this page: Claude repeats it to teachers. tools/checks.mjs check 12 checks that
+  every option has a radio button, a rule and a style block.
 -->
 <style>
   /* ── SITE LOOK start: the one look for the step-by-step pages. This block is identical on every one of
@@ -96,36 +102,134 @@
   }
   /* ── SITE LOOK end ── */
 
-  /* ── This page only ── */
-  .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;margin:0 0 12px}
-  .looks .card{margin:0;display:flex;flex-direction:column}
-  .looks .card .btns{margin-top:auto}
-  .looks .card p{margin:0 0 10px}
-  /* The preview: a few lines drawn in the look's own colors and fonts. */
-  .sw{background:var(--s-bg);color:var(--s-ink);font:18px/1.3 var(--s-body);border:1px solid var(--line);border-radius:6px;padding:14px;margin:0 0 14px;display:grid;gap:8px;justify-items:start}
-  .sw-card{display:flex;align-items:center;gap:10px;width:100%;background:var(--s-surface);border:var(--s-b) solid var(--s-line);border-radius:var(--s-r);padding:8px 12px}
-  .sw-num{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s-accent);color:var(--s-on);font:var(--s-w) 16px/1 var(--s-head)}
-  .sw-later{background:transparent;border:2px solid var(--s-ctl);color:var(--s-muted)}
-  .sw-h{font:var(--s-w) 21px/1.2 var(--s-head)}
-  .sw-p{color:var(--s-muted)}
-  .sw-btn{background:var(--s-accent);color:var(--s-on);font:700 17px/1 var(--s-body);padding:10px 16px;border-radius:var(--s-r)}
-  .sw-projector .sw-h{font-size:24px}
-  .sw-playful .sw-btn{border-radius:999px}
-  .sw-playful .sw-card{border-left-width:8px;border-left-color:#e8590c}
-  .sw-playful .sw-card + .sw-card{border-left-color:#0b8a84}
-  .sw-paper .sw-num{border-radius:2px}
-  .sw-clean{--s-bg:#f1f4f7;--s-surface:#ffffff;--s-ink:#17202b;--s-muted:#566373;--s-line:#d5dce4;--s-ctl:#7b8794;--s-accent:#1d57b3;--s-on:#ffffff;--s-ok:#17633d;--s-head:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--s-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--s-w:700;--s-r:6px;--s-b:1px}
-  .sw-projector{--s-bg:#ffffff;--s-surface:#ffffff;--s-ink:#000000;--s-muted:#2b2b2b;--s-line:#000000;--s-ctl:#000000;--s-accent:#003fb8;--s-on:#ffffff;--s-ok:#0a6630;--s-head:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--s-body:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--s-w:800;--s-r:4px;--s-b:3px}
-  .sw-playful{--s-bg:#fff7e8;--s-surface:#ffffff;--s-ink:#2a1f3d;--s-muted:#5e5270;--s-line:#eddcbc;--s-ctl:#8a7663;--s-accent:#6232c9;--s-on:#ffffff;--s-ok:#1d6b3a;--s-head:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--s-body:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--s-w:800;--s-r:18px;--s-b:2px}
-  .sw-paper{--s-bg:#f7f5f0;--s-surface:#fffefb;--s-ink:#1a1a1a;--s-muted:#4d4a45;--s-line:#8d877b;--s-ctl:#6f6a60;--s-accent:#1f4e79;--s-on:#ffffff;--s-ok:#2b6a3a;--s-head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;--s-body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;--s-w:700;--s-r:2px;--s-b:1px}
-  @media (prefers-color-scheme:dark){
-    .sw-clean{--s-bg:#11161c;--s-surface:#19212a;--s-ink:#e7ecf2;--s-muted:#9ba8b7;--s-line:#2d3845;--s-ctl:#6b7a8b;--s-accent:#86b4ff;--s-on:#11161c;--s-ok:#7fd3a0}
-    .sw-projector{--s-bg:#000000;--s-surface:#0b0b0b;--s-ink:#ffffff;--s-muted:#dddddd;--s-line:#ffffff;--s-ctl:#ffffff;--s-accent:#ffd60a;--s-on:#000000;--s-ok:#5fe08c}
-    .sw-playful{--s-bg:#1a1428;--s-surface:#251d38;--s-ink:#f3eefc;--s-muted:#b9add0;--s-line:#3d3157;--s-ctl:#8c7fa8;--s-accent:#c3a9ff;--s-on:#1a1428;--s-ok:#7fd3a0}
-    .sw-paper{--s-bg:#15130f;--s-surface:#1d1a15;--s-ink:#eee8dc;--s-muted:#b5ad9e;--s-line:#5a5346;--s-ctl:#8a8274;--s-accent:#9cc4ec;--s-on:#15130f;--s-ok:#8fd1a0}
-    .sw-playful .sw-card{border-left-color:#ff9a5a}
-    .sw-playful .sw-card + .sw-card{border-left-color:#4fd1c5}
+  /* ── This page only: the picker around the sample (site look) ── */
+  h1{max-width:24ch}
+  .pickwrap{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
+  .pickwrap > .card{margin:0}
+  fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+  legend{font:700 1.22rem/1.3 var(--font-display);margin:0 0 8px;padding:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;width:1px;height:1px}
+  .chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);font-weight:700;cursor:pointer}
+  .chip input:checked + span{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+  .chip input:checked + span::before{content:"\2713\00a0"}
+  .chip input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+  .say{margin:8px 0 0;color:var(--muted);max-width:40ch}
+  .previewcard{position:sticky;top:12px}
+  .rules h3{font:700 1.22rem/1.3 var(--font-display);margin:16px 0 6px}
+  .rules ul,.rules ol{padding-left:1.3em;margin:0 0 10px}
+  .rules li{margin:0 0 8px;max-width:90ch}
+  @media (max-width:900px){ .pickwrap{grid-template-columns:minmax(0,1fr)} .previewcard{position:static} }
+
+  /* ══ THE SAMPLE APP: everything Claude may copy lives under .app ══ */
+  /* TEXT AND COLOR: Fresh */
+  .app[data-text="fresh"]{--bg:#eef8f3;--surface:#ffffff;--ink:#0c2a24;--muted:#3d5c55;--line:#b9dccf;--ctl:#5f8077;--accent:#0b6e63;--on:#ffffff;--soft:#d3f0e6;--head:Avenir,Montserrat,Corbel,"URW Gothic",source-sans-pro,sans-serif;--body:Avenir,Montserrat,Corbel,"URW Gothic",source-sans-pro,sans-serif;--hw:700;--size:19px}
+  @media (prefers-color-scheme:dark){ .app[data-text="fresh"]{--bg:#0b1f1b;--surface:#12302a;--ink:#e3f5ee;--muted:#a3c7bc;--line:#24524a;--ctl:#5f9488;--accent:#5fd4bd;--on:#0b1f1b;--soft:#17443b} }
+  /* TEXT AND COLOR: Projector */
+  .app[data-text="projector"]{--bg:#ffffff;--surface:#ffffff;--ink:#000000;--muted:#262626;--line:#000000;--ctl:#000000;--accent:#000000;--on:#ffffff;--soft:#ffe24a;--head:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--body:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--hw:800;--size:24px}
+  @media (prefers-color-scheme:dark){ .app[data-text="projector"]{--bg:#000000;--surface:#0a0a0a;--ink:#ffffff;--muted:#e0e0e0;--line:#ffffff;--ctl:#ffffff;--accent:#ffe24a;--on:#000000;--soft:#4a3f00} }
+  /* TEXT AND COLOR: Playful */
+  .app[data-text="playful"]{--bg:#fff3c4;--surface:#ffffff;--ink:#2b1d3a;--muted:#5a4a66;--line:#ecd27a;--ctl:#8a6d2f;--accent:#7b2cbf;--on:#ffffff;--soft:#f1e4ff;--head:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--body:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--hw:800;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="playful"]{--bg:#1d1430;--surface:#2a1d45;--ink:#fbf4ff;--muted:#c9b6e0;--line:#4a3570;--ctl:#9a84c2;--accent:#ffcf33;--on:#1d1430;--soft:#3f2d66} }
+  /* TEXT AND COLOR: Paper */
+  .app[data-text="paper"]{--bg:#f4ecd8;--surface:#fffaf0;--ink:#221c14;--muted:#5a4e3c;--line:#a8987a;--ctl:#7a6a50;--accent:#9b2226;--on:#ffffff;--soft:#f6dcdc;--head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;--body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;--hw:700;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="paper"]{--bg:#1a160f;--surface:#241e15;--ink:#f1e8d6;--muted:#c2b49a;--line:#5a4c38;--ctl:#8f7f63;--accent:#ff8a80;--on:#1a160f;--soft:#3d2020} }
+  /* SHAPES: Sharp */
+  .app[data-shape="sharp"]{--r:0;--bw:2px;--pill:0;--seat:0;--shadow:none}
+  /* SHAPES: Soft */
+  .app[data-shape="soft"]{--r:12px;--bw:1px;--pill:12px;--seat:50%;--shadow:0 2px 8px rgba(0,0,0,.14)}
+  /* SHAPES: Round */
+  .app[data-shape="round"]{--r:24px;--bw:2px;--pill:999px;--seat:50%;--shadow:none}
+  /* SHAPES: Bold outline */
+  .app[data-shape="outline"]{--r:8px;--bw:3px;--pill:8px;--seat:50%;--shadow:4px 4px 0 var(--ink)}
+  .app{container:app/inline-size;background:var(--bg);color:var(--ink);font:400 var(--size)/1.45 var(--body);border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--line)}
+  .app *{box-sizing:border-box}
+  .app button{font:700 1em/1.2 var(--body);color:var(--ink);background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--pill);min-height:44px;padding:8px 16px;cursor:pointer;box-shadow:var(--shadow)}
+  .app button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .app button[aria-pressed="true"],.app button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+  .app-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:var(--bw) solid var(--line)}
+  .app-title{font:var(--hw) 1.25em/1.2 var(--head);margin:0}
+  .app-frame{padding:16px}
+  .app-h{font:var(--hw) 1.4em/1.2 var(--head);margin:0 0 12px}
+  .app-back{margin:0 0 12px}
+  .lay{display:none}
+
+  /* MENU: Tabs on top */
+  .app[data-menu="tabs"] .app-menu{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0;border-bottom:var(--bw) solid var(--line)}
+  .app[data-menu="tabs"] .app-menu button{border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none;margin-bottom:calc(-1 * var(--bw))}
+  .app[data-menu="tabs"] .app-menu button[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
+  /* MENU: Side menu */
+  .app[data-menu="side"] .app-main{display:grid;grid-template-columns:200px minmax(0,1fr)}
+  .app[data-menu="side"] .app-menu{display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--surface);border-right:var(--bw) solid var(--line)}
+  .app[data-menu="side"] .app-menu button{text-align:left}
+  @container app (max-width:560px){
+    .app[data-menu="side"] .app-main{grid-template-columns:minmax(0,1fr)}
+    .app[data-menu="side"] .app-menu{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:var(--bw) solid var(--line)}
   }
+  /* MENU: Home tiles */
+  .app[data-menu="tiles"] .app-menu{display:none}
+  .app-home{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px}
+  .app[data-menu="tiles"].at-home .app-home{display:grid}
+  .app[data-menu="tiles"].at-home .app-frame{display:none}
+  .app-home button{min-height:130px;font:var(--hw) 1.3em/1.2 var(--head);border-radius:var(--r);background:var(--surface)}
+  .app-home button::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;background:var(--accent);border-radius:var(--seat)}
+  .app-back{display:none}
+  .app[data-menu="tiles"] .app-back{display:inline-flex}
+
+  /* LAYOUT: Board */
+  .app[data-layout="board"] .lay-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .lay-board button{min-height:76px;border-radius:var(--r)}
+  .lay-board button[aria-pressed="true"]::before{content:"\2713\00a0"}
+  @container app (max-width:520px){ .app[data-layout="board"] .lay-board{grid-template-columns:repeat(3,minmax(0,1fr))} .lay-board button{padding:8px 4px;font-size:.85em} }
+
+  /* LAYOUT: Circle */
+  .app[data-layout="circle"] .lay-circle{display:block;position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
+  .lay-circle .ring{position:absolute;inset:11%;border:var(--bw) dashed var(--ctl);border-radius:50%}
+  .lay-circle .center,.lay-circle .seat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--seat);box-shadow:var(--shadow);font-weight:700;font-size:clamp(16px,3.4cqi,var(--size))}
+  .lay-circle .center{left:50%;top:50%;width:30%;aspect-ratio:1;background:var(--accent);color:var(--on);border-color:var(--accent);font:var(--hw) clamp(18px,4.5cqi,1.3em)/1 var(--head)}
+  .lay-circle .seat{left:calc(50% + 39% * cos(var(--a)));top:calc(50% + 39% * sin(var(--a)));width:max(22%,76px);aspect-ratio:1;padding:0;letter-spacing:-.02em}
+
+  /* LAYOUT: Cards */
+  .app[data-layout="cards"] .lay-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .lay-cards button{min-height:150px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .lay-cards .face{font:var(--hw) 1.4em/1.1 var(--head)}
+  .lay-cards .hint{font-size:16px;font-weight:400;color:var(--muted)}
+  .lay-cards button[aria-pressed="true"] .hint{color:var(--on)}
+  .lay-cards button[aria-pressed="true"] .face{font-size:1em}
+
+  /* LAYOUT: Timeline */
+  .app[data-layout="timeline"] .lay-timeline{display:flex;list-style:none;margin:0;padding:0;position:relative}
+  .lay-timeline::before{content:"";position:absolute;left:0;right:0;top:27px;border-top:calc(var(--bw) + 2px) solid var(--ctl)}
+  .lay-timeline li{flex:1;position:relative;text-align:center;padding:0 4px}
+  .lay-timeline .dot{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;background:var(--accent);color:var(--on);border-radius:var(--seat);font:var(--hw) 1.1em/1 var(--head);box-shadow:var(--shadow)}
+  .lay-timeline .stage{font-weight:700}
+  @container app (max-width:560px){
+    .app[data-layout="timeline"] .lay-timeline{flex-direction:column;gap:14px}
+    .lay-timeline::before{left:27px;right:auto;top:0;bottom:0;border-top:0;border-left:calc(var(--bw) + 2px) solid var(--ctl)}
+    .lay-timeline li{display:flex;align-items:center;gap:14px;text-align:left;padding:0}
+    .lay-timeline .dot{margin:0}
+  }
+
+  /* LAYOUT: Zones */
+  .app[data-layout="zones"] .lay-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"pond pond play" "garden picnic play";gap:10px}
+  .lay-zones .zone{background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+  .lay-zones .zone h4{font:var(--hw) 1.1em/1.2 var(--head);margin:0 0 8px}
+  .lay-zones .items{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .lay-zones .items li{background:var(--soft);border-radius:var(--pill);padding:4px 12px;font-size:max(16px,.85em)}
+  .zone-pond{grid-area:pond}.zone-play{grid-area:play}.zone-garden{grid-area:garden}.zone-picnic{grid-area:picnic}
+  @container app (max-width:520px){ .app[data-layout="zones"] .lay-zones{grid-template-columns:minmax(0,1fr);grid-template-areas:"pond" "play" "garden" "picnic"} }
+
+  /* LAYOUT: Ranked list */
+  .app[data-layout="ranked"] .lay-ranked{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+  .lay-ranked li{display:grid;grid-template-columns:44px minmax(90px,140px) minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px 12px;box-shadow:var(--shadow)}
+  .lay-ranked .rank{display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--accent);color:var(--on);border-radius:var(--seat);font:var(--hw) 1em/1 var(--head)}
+  .lay-ranked .name{font-weight:700}
+  .lay-ranked .bar{display:flex;align-items:center;gap:10px;min-width:0}
+  .lay-ranked .fill{height:22px;width:var(--w);background:var(--accent);border-radius:var(--pill);flex:none;max-width:70%}
+  .lay-ranked .val{color:var(--muted);font-size:max(16px,.85em);white-space:nowrap}
+  @container app (max-width:520px){ .lay-ranked li{grid-template-columns:40px minmax(0,1fr)} .lay-ranked .bar{grid-column:1 / -1} }
+  /* ══ end of THE SAMPLE APP ══ */
 </style>
 <script src="count.js" defer></script>
 </head>
@@ -134,65 +238,231 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Pick a look for your app</h1>
-    <p class="intro">Open a look to see it full size. Then tell Claude its name.</p>
+    <p class="intro">Pick one from each row. The sample changes as you pick. Then copy your picks for Claude.</p>
   </header>
 
-  <main>
-    <div class="looks">
-    <section class="card look" aria-labelledby="h-clean">
-      <div class="sw sw-clean" aria-hidden="true">
-        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
-        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
-        <span class="sw-btn">Copy the list</span>
+  <div class="pickwrap">
+    <section class="card" aria-labelledby="hPick">
+      <h2 id="hPick">Your picks</h2>
+      <fieldset><legend>Text and color</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="text" value="fresh" checked><span>Fresh</span></label>
+          <label class="chip"><input type="radio" name="text" value="projector"><span>Projector</span></label>
+          <label class="chip"><input type="radio" name="text" value="playful"><span>Playful</span></label>
+          <label class="chip"><input type="radio" name="text" value="paper"><span>Paper</span></label>
+        </div><p class="say" id="say-text"></p></fieldset>
+      <fieldset><legend>Shapes</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="shape" value="sharp"><span>Sharp</span></label>
+          <label class="chip"><input type="radio" name="shape" value="soft" checked><span>Soft</span></label>
+          <label class="chip"><input type="radio" name="shape" value="round"><span>Round</span></label>
+          <label class="chip"><input type="radio" name="shape" value="outline"><span>Bold outline</span></label>
+        </div><p class="say" id="say-shape"></p></fieldset>
+      <fieldset><legend>Layout</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="layout" value="board" checked><span>Board</span></label>
+          <label class="chip"><input type="radio" name="layout" value="circle"><span>Circle</span></label>
+          <label class="chip"><input type="radio" name="layout" value="cards"><span>Cards</span></label>
+          <label class="chip"><input type="radio" name="layout" value="timeline"><span>Timeline</span></label>
+          <label class="chip"><input type="radio" name="layout" value="zones"><span>Zones</span></label>
+          <label class="chip"><input type="radio" name="layout" value="ranked"><span>Ranked list</span></label>
+        </div><p class="say" id="say-layout"></p></fieldset>
+      <fieldset><legend>Menu</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="menu" value="tabs" checked><span>Tabs on top</span></label>
+          <label class="chip"><input type="radio" name="menu" value="side"><span>Side menu</span></label>
+          <label class="chip"><input type="radio" name="menu" value="tiles"><span>Home tiles</span></label>
+        </div><p class="say" id="say-menu"></p></fieldset>
+      <div class="btns"><button type="button" class="main" id="copyPicks">Copy my picks</button></div>
+      <p class="status" id="copySt" role="status"></p>
+    </section>
+
+    <section class="card previewcard" aria-labelledby="hPreview">
+      <h2 id="hPreview">Sample</h2>
+      <div class="app" id="app" data-text="fresh" data-shape="soft" data-layout="board" data-menu="tabs">
+        <div class="app-bar"><p class="app-title">Sample app</p></div>
+        <div class="app-main">
+          <nav class="app-menu" aria-label="Sample menu">
+            <button type="button" data-go="Play" aria-current="page">Play</button>
+            <button type="button" data-go="Practice">Practice</button>
+            <button type="button" data-go="Results">Results</button>
+          </nav>
+          <div class="app-home">
+            <button type="button" data-open="Play">Play</button>
+            <button type="button" data-open="Practice">Practice</button>
+            <button type="button" data-open="Results">Results</button>
+          </div>
+          <div class="app-frame">
+            <button type="button" class="app-back" id="appBack">&larr; Back</button>
+            <h3 class="app-h" id="appH">Play</h3>
+
+            <div class="lay lay-board" role="group" aria-label="Fruit board">
+              <button type="button" aria-pressed="false">Apple</button>
+              <button type="button" aria-pressed="false">Banana</button>
+              <button type="button" aria-pressed="false">Cherry</button>
+              <button type="button" aria-pressed="false">Grape</button>
+              <button type="button" aria-pressed="false">Lemon</button>
+              <button type="button" aria-pressed="false">Mango</button>
+              <button type="button" aria-pressed="false">Orange</button>
+              <button type="button" aria-pressed="false">Peach</button>
+              <button type="button" aria-pressed="false">Pear</button>
+              <button type="button" aria-pressed="false">Plum</button>
+              <button type="button" aria-pressed="false">Kiwi</button>
+              <button type="button" aria-pressed="false">Lime</button>
+            </div>
+
+            <div class="lay lay-circle" role="img" aria-label="The planets in a circle around the Sun">
+              <div class="ring"></div>
+              <div class="center">Sun</div>
+              <div class="seat" style="--a:-90deg">Mercury</div>
+              <div class="seat" style="--a:-45deg">Venus</div>
+              <div class="seat" style="--a:0deg">Earth</div>
+              <div class="seat" style="--a:45deg">Mars</div>
+              <div class="seat" style="--a:90deg">Jupiter</div>
+              <div class="seat" style="--a:135deg">Saturn</div>
+              <div class="seat" style="--a:180deg">Uranus</div>
+              <div class="seat" style="--a:225deg">Neptune</div>
+            </div>
+
+            <div class="lay lay-cards">
+              <button type="button" aria-pressed="false" data-front="Paris" data-back="Capital of France"><span class="face">Paris</span><span class="hint">Tap to flip</span></button>
+              <button type="button" aria-pressed="false" data-front="Tokyo" data-back="Capital of Japan"><span class="face">Tokyo</span><span class="hint">Tap to flip</span></button>
+              <button type="button" aria-pressed="false" data-front="Cairo" data-back="Capital of Egypt"><span class="face">Cairo</span><span class="hint">Tap to flip</span></button>
+              <button type="button" aria-pressed="false" data-front="Lima" data-back="Capital of Peru"><span class="face">Lima</span><span class="hint">Tap to flip</span></button>
+            </div>
+
+            <ol class="lay lay-timeline" aria-label="How a plant grows">
+              <li><span class="dot">1</span><span class="stage">Seed</span></li>
+              <li><span class="dot">2</span><span class="stage">Sprout</span></li>
+              <li><span class="dot">3</span><span class="stage">Leaves</span></li>
+              <li><span class="dot">4</span><span class="stage">Flower</span></li>
+              <li><span class="dot">5</span><span class="stage">Fruit</span></li>
+            </ol>
+
+            <div class="lay lay-zones" aria-label="Park map">
+              <section class="zone zone-pond"><h4>Pond</h4><ul class="items"><li>Duck</li><li>Frog</li><li>Lily pad</li></ul></section>
+              <section class="zone zone-play"><h4>Playground</h4><ul class="items"><li>Swing</li><li>Slide</li></ul></section>
+              <section class="zone zone-garden"><h4>Garden</h4><ul class="items"><li>Tulip</li><li>Rose</li><li>Bee</li></ul></section>
+              <section class="zone zone-picnic"><h4>Picnic area</h4><ul class="items"><li>Table</li><li>Basket</li></ul></section>
+            </div>
+
+            <ol class="lay lay-ranked" aria-label="Biggest planets, times as wide as Earth">
+              <li><span class="rank">1</span><span class="name">Jupiter</span><span class="bar"><span class="fill" style="--w:70%"></span><span class="val">11.2 &times; Earth</span></span></li>
+              <li><span class="rank">2</span><span class="name">Saturn</span><span class="bar"><span class="fill" style="--w:59%"></span><span class="val">9.4 &times; Earth</span></span></li>
+              <li><span class="rank">3</span><span class="name">Uranus</span><span class="bar"><span class="fill" style="--w:25%"></span><span class="val">4.0 &times; Earth</span></span></li>
+              <li><span class="rank">4</span><span class="name">Neptune</span><span class="bar"><span class="fill" style="--w:24%"></span><span class="val">3.9 &times; Earth</span></span></li>
+              <li><span class="rank">5</span><span class="name">Earth</span><span class="bar"><span class="fill" style="--w:6%"></span><span class="val">1.0 &times; Earth</span></span></li>
+            </ol>
+          </div>
+        </div>
       </div>
-      <h2 id="h-clean">Clean</h2>
-      <p>Calm and tidy: white cards on a light grey page, one blue accent. Fits most tools on a laptop or a phone.</p>
-      <p class="muted">Best for most tools, on a laptop or a phone.</p>
-      <div class="btns"><a class="btn main" href="look-clean.html">Open the Clean look</a></div>
     </section>
-    <section class="card look" aria-labelledby="h-projector">
-      <div class="sw sw-projector" aria-hidden="true">
-        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
-        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
-        <span class="sw-btn">Copy the list</span>
-      </div>
-      <h2 id="h-projector">Projector</h2>
-      <p>Big and bold for the front of the room: huge text, thick black lines, the strongest contrast.</p>
-      <p class="muted">Best for a projector or a smart board, read from the back of the room.</p>
-      <div class="btns"><a class="btn main" href="look-projector.html">Open the Projector look</a></div>
-    </section>
-    <section class="card look" aria-labelledby="h-playful">
-      <div class="sw sw-playful" aria-hidden="true">
-        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
-        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
-        <span class="sw-btn">Copy the list</span>
-      </div>
-      <h2 id="h-playful">Playful</h2>
-      <p>Friendly and bright: rounded letters, soft cream page, round buttons and a colored edge on each step.</p>
-      <p class="muted">Best for younger students, games and practice tools.</p>
-      <div class="btns"><a class="btn main" href="look-playful.html">Open the Playful look</a></div>
-    </section>
-    <section class="card look" aria-labelledby="h-paper">
-      <div class="sw sw-paper" aria-hidden="true">
-        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
-        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
-        <span class="sw-btn">Copy the list</span>
-      </div>
-      <h2 id="h-paper">Paper</h2>
-      <p>Like a printed worksheet: book letters, off-white page, thin ink lines and square step boxes. Prints cleanly in black and white.</p>
-      <p class="muted">Best for anything a teacher will print, or a page that reads like a handout.</p>
-      <div class="btns"><a class="btn main" href="look-paper.html">Open the Paper look</a></div>
-    </section>
-    </div>
-    <section class="card" aria-labelledby="hClaude">
-      <h2 id="hClaude">For Claude</h2>
-      <p>Each look page lists its fonts, colors and rules, and links its full code. Follow the page for the look the teacher picked.</p>
-    </section>
-  </main>
+  </div>
+
+  <section class="card rules" aria-labelledby="hRules" style="margin-top:18px">
+    <h2 id="hRules">Rules for Claude</h2>
+    <p>The teacher picked one option from each row below. Build the app with those four picks. The full code is at <a href="https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html"><code>raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html</code></a>: copy only the commented blocks for the picks, under <code>.app</code>. Call the look by its picks, like "Playful text with Round shapes". Use your own content for the app, not the fruits and planets here.</p>
+    <h3>Text and color</h3>
+    <ul>
+        <li id="rule-text-fresh"><strong>Fresh.</strong> Teal and mint on white, smooth modern letters. Calm, for most apps. Headings <code>Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, sans-serif</code>, weight 700; text <code>Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, sans-serif</code>, 19px. Light: background <code>#eef8f3</code>, pieces <code>#ffffff</code>, text <code>#0c2a24</code>, quiet text <code>#3d5c55</code>, lines <code>#b9dccf</code>, control lines <code>#5f8077</code>, accent <code>#0b6e63</code> (text on it <code>#ffffff</code>), highlight <code>#d3f0e6</code>. Dark: background <code>#0b1f1b</code>, pieces <code>#12302a</code>, text <code>#e3f5ee</code>, quiet text <code>#a3c7bc</code>, lines <code>#24524a</code>, control lines <code>#5f9488</code>, accent <code>#5fd4bd</code> (text on it <code>#0b1f1b</code>), highlight <code>#17443b</code>.</li>
+        <li id="rule-text-projector"><strong>Projector.</strong> Black and white with yellow highlights, heavy letters, big text. For the front of the room. Headings <code>Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial, sans-serif</code>, weight 800; text <code>Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial, sans-serif</code>, 24px. Light: background <code>#ffffff</code>, pieces <code>#ffffff</code>, text <code>#000000</code>, quiet text <code>#262626</code>, lines <code>#000000</code>, control lines <code>#000000</code>, accent <code>#000000</code> (text on it <code>#ffffff</code>), highlight <code>#ffe24a</code>. Dark: background <code>#000000</code>, pieces <code>#0a0a0a</code>, text <code>#ffffff</code>, quiet text <code>#e0e0e0</code>, lines <code>#ffffff</code>, control lines <code>#ffffff</code>, accent <code>#ffe24a</code> (text on it <code>#000000</code>), highlight <code>#4a3f00</code>.</li>
+        <li id="rule-text-playful"><strong>Playful.</strong> Sunny yellow and purple, rounded letters. For younger students and games. Headings <code>ui-rounded, Hiragino Maru Gothic ProN, Quicksand, Comfortaa, Manjari, Arial Rounded MT, Arial Rounded MT Bold, Calibri, source-sans-pro, sans-serif</code>, weight 800; text <code>ui-rounded, Hiragino Maru Gothic ProN, Quicksand, Comfortaa, Manjari, Arial Rounded MT, Arial Rounded MT Bold, Calibri, source-sans-pro, sans-serif</code>, 20px. Light: background <code>#fff3c4</code>, pieces <code>#ffffff</code>, text <code>#2b1d3a</code>, quiet text <code>#5a4a66</code>, lines <code>#ecd27a</code>, control lines <code>#8a6d2f</code>, accent <code>#7b2cbf</code> (text on it <code>#ffffff</code>), highlight <code>#f1e4ff</code>. Dark: background <code>#1d1430</code>, pieces <code>#2a1d45</code>, text <code>#fbf4ff</code>, quiet text <code>#c9b6e0</code>, lines <code>#4a3570</code>, control lines <code>#9a84c2</code>, accent <code>#ffcf33</code> (text on it <code>#1d1430</code>), highlight <code>#3f2d66</code>.</li>
+        <li id="rule-text-paper"><strong>Paper.</strong> Cream paper, book letters and red-pen accents. For pages that read or print like a handout. Headings <code>Rockwell, Rockwell Nova, Roboto Slab, DejaVu Serif, Sitka Small, serif</code>, weight 700; text <code>Charter, Bitstream Charter, Sitka Text, Cambria, serif</code>, 20px. Light: background <code>#f4ecd8</code>, pieces <code>#fffaf0</code>, text <code>#221c14</code>, quiet text <code>#5a4e3c</code>, lines <code>#a8987a</code>, control lines <code>#7a6a50</code>, accent <code>#9b2226</code> (text on it <code>#ffffff</code>), highlight <code>#f6dcdc</code>. Dark: background <code>#1a160f</code>, pieces <code>#241e15</code>, text <code>#f1e8d6</code>, quiet text <code>#c2b49a</code>, lines <code>#5a4c38</code>, control lines <code>#8f7f63</code>, accent <code>#ff8a80</code> (text on it <code>#1a160f</code>), highlight <code>#3d2020</code>.</li>
+    </ul>
+    <h3>Shapes</h3>
+    <ul>
+        <li id="rule-shape-sharp"><strong>Sharp.</strong> Square corners, 2px lines, no shadows. Seats and dots are squares. Values: <code>--r:0; --bw:2px; --pill:0; --seat:0; --shadow:none</code>.</li>
+        <li id="rule-shape-soft"><strong>Soft.</strong> Gently rounded corners (12px), thin lines, a light shadow under each piece. Values: <code>--r:12px; --bw:1px; --pill:12px; --seat:50%; --shadow:0 2px 8px rgba(0,0,0,.14)</code>.</li>
+        <li id="rule-shape-round"><strong>Round.</strong> Very round: 24px corners, pill-shaped buttons, circle seats and dots. Values: <code>--r:24px; --bw:2px; --pill:999px; --seat:50%; --shadow:none</code>.</li>
+        <li id="rule-shape-outline"><strong>Bold outline.</strong> Thick 3px ink lines and a solid offset shadow, like cut-out stickers. Values: <code>--r:8px; --bw:3px; --pill:8px; --seat:50%; --shadow:4px 4px 0 var(--ink)</code>.</li>
+    </ul>
+    <h3>Layout</h3>
+    <ul>
+        <li id="rule-layout-board"><strong>Board.</strong> A grid of tiles to tap, like a game board or a bingo card. Tapped tiles get a check mark.</li>
+        <li id="rule-layout-circle"><strong>Circle.</strong> Pieces around a center, like seats at a round table or planets around the sun.</li>
+        <li id="rule-layout-cards"><strong>Cards.</strong> A row of flash cards. Tap one to flip it.</li>
+        <li id="rule-layout-timeline"><strong>Timeline.</strong> Numbered stages along a line, in order. Goes down the screen on a phone.</li>
+        <li id="rule-layout-zones"><strong>Zones.</strong> A map or room split into labeled areas, each holding a few items.</li>
+        <li id="rule-layout-ranked"><strong>Ranked list.</strong> Numbered rows from most to least, each with a bar and its number written out.</li>
+    </ul>
+    <h3>Menu</h3>
+    <ul>
+        <li id="rule-menu-tabs"><strong>Tabs on top.</strong> A row of tabs across the top. The open tab is filled and underlined.</li>
+        <li id="rule-menu-side"><strong>Side menu.</strong> A menu down the left side. On a phone it moves to the top.</li>
+        <li id="rule-menu-tiles"><strong>Home tiles.</strong> A home screen of big tiles. Each opens a screen with a Back button.</li>
+    </ul>
+    <h3>Every app</h3>
+    <ol>
+      <li><strong>One file.</strong> Put the style and script inside the page. No libraries, no outside fonts, no sign-in.</li>
+      <li><strong>Big enough.</strong> Text at least 19px (labels on small pieces at least 16px). Buttons and tap targets at least 44px. Headings bigger than the text.</li>
+      <li><strong>Every screen.</strong> Use the full width on a laptop (about 1440 wide). On a phone (390 wide), stack or shrink the layout. Nothing ever scrolls sideways.</li>
+      <li><strong>Light and dark.</strong> Follow the computer's setting, with strong contrast in both.</li>
+      <li><strong>Not by color alone.</strong> A picked or finished piece also gets a check mark, a word or a number.</li>
+      <li><strong>Short directions.</strong> One short sentence per step, in plain words.</li>
+      <li><strong>Saving.</strong> If it must remember something, keep it in the browser, and add Save file and Open file buttons as a backup.</li>
+      <li><strong>Student privacy.</strong> Never send student names or answers anywhere.</li>
+      <li><strong>Check before you show it.</strong> Look at it 1440 wide and 390 wide, in light and dark mode, in every state. Fix what you find.</li>
+    </ol>
+  </section>
 
   <footer>
-    <p>Every look works on a laptop and a phone, in light and dark mode.</p>
+    <p>Nothing you pick here is saved.</p>
   </footer>
 </div>
+
+<script>
+(function(){
+  "use strict";
+  var SAY = {"text":{"fresh":{"name":"Fresh","say":"Teal and mint on white, smooth modern letters. Calm, for most apps."},"projector":{"name":"Projector","say":"Black and white with yellow highlights, heavy letters, big text. For the front of the room."},"playful":{"name":"Playful","say":"Sunny yellow and purple, rounded letters. For younger students and games."},"paper":{"name":"Paper","say":"Cream paper, book letters and red-pen accents. For pages that read or print like a handout."}},"shape":{"sharp":{"name":"Sharp","say":"Square corners, 2px lines, no shadows. Seats and dots are squares."},"soft":{"name":"Soft","say":"Gently rounded corners (12px), thin lines, a light shadow under each piece."},"round":{"name":"Round","say":"Very round: 24px corners, pill-shaped buttons, circle seats and dots."},"outline":{"name":"Bold outline","say":"Thick 3px ink lines and a solid offset shadow, like cut-out stickers."}},"layout":{"board":{"name":"Board","say":"A grid of tiles to tap, like a game board or a bingo card. Tapped tiles get a check mark."},"circle":{"name":"Circle","say":"Pieces around a center, like seats at a round table or planets around the sun."},"cards":{"name":"Cards","say":"A row of flash cards. Tap one to flip it."},"timeline":{"name":"Timeline","say":"Numbered stages along a line, in order. Goes down the screen on a phone."},"zones":{"name":"Zones","say":"A map or room split into labeled areas, each holding a few items."},"ranked":{"name":"Ranked list","say":"Numbered rows from most to least, each with a bar and its number written out."}},"menu":{"tabs":{"name":"Tabs on top","say":"A row of tabs across the top. The open tab is filled and underlined."},"side":{"name":"Side menu","say":"A menu down the left side. On a phone it moves to the top."},"tiles":{"name":"Home tiles","say":"A home screen of big tiles. Each opens a screen with a Back button."}}};
+  var app = document.getElementById("app"), head = document.getElementById("appH");
+  function pick(row){ var r = document.querySelector('input[name="' + row + '"]:checked'); return r ? r.value : ""; }
+  function show(){
+    ["text","shape","layout","menu"].forEach(function(row){
+      var v = pick(row); app.setAttribute("data-" + row, v);
+      document.getElementById("say-" + row).textContent = SAY[row][v].say;
+    });
+    if(pick("menu") !== "tiles") app.classList.remove("at-home");
+  }
+  document.querySelectorAll('.chips input').forEach(function(r){
+    r.addEventListener("change", function(){
+      if(r.name === "menu" && r.value === "tiles") app.classList.add("at-home");
+      else if(r.name !== "menu") app.classList.remove("at-home");
+      show();
+    });
+  });
+  function go(name){
+    head.textContent = name;
+    app.querySelectorAll("[data-go]").forEach(function(b){
+      if(b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  app.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-go")) go(b.getAttribute("data-go"));
+    else if(b.hasAttribute("data-open")){ go(b.getAttribute("data-open")); app.classList.remove("at-home"); }
+    else if(b.id === "appBack") app.classList.add("at-home");
+    else if(b.hasAttribute("data-front")){
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector(".face").textContent = on ? b.getAttribute("data-back") : b.getAttribute("data-front");
+      b.querySelector(".hint").textContent = on ? "Tap to flip back" : "Tap to flip";
+    }
+    else if(b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+  });
+  var copyBtn = document.getElementById("copyPicks"), st = document.getElementById("copySt");
+  copyBtn.addEventListener("click", function(){
+    var t = "Use these picks from https://jhoffmanteacher.github.io/teachertools/looks.html for my app's look:\n" +
+      "Text and color: " + SAY.text[pick("text")].name + "\n" +
+      "Shapes: " + SAY.shape[pick("shape")].name + "\n" +
+      "Layout: " + SAY.layout[pick("layout")].name + "\n" +
+      "Menu: " + SAY.menu[pick("menu")].name;
+    if(!copyBtn.style.minWidth) copyBtn.style.minWidth = copyBtn.offsetWidth + "px";
+    function said(w){ copyBtn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Select the text below and copy it."; clearTimeout(copyBtn._t); copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy my picks"; }, 1600); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ said("Copied"); }, function(){ said("Copy failed"); });
+    else said("Copy failed");
+  });
+  show();
+})();
+</script>
 </body>
 </html>

@@ -141,14 +141,15 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 
 ## Design looks for Build an App (Jonathan, 2026-12-06)
 
-- `looks.html` is the gallery; `look-clean.html`, `look-projector.html`, `look-playful.html` and `look-paper.html` are the
-  four looks he picked ("Core 4"). Not on the shelf (`PRIVATE_PAGES`); Build an App links the gallery and Claude asks
-  the teacher which look, then follows that look's page.
-- Each look page: the SAMPLE markup, SAMPLE SCRIPT and EVERY LOOK rules are identical (`tools/checks.mjs` check 12);
-  only the style and the "This look" list differ. System fonts only, no outside calls. Never write "Teacher Tools" on
-  them: Claude repeats a page's name to teachers as the name of their look.
-- A new look: copy a look page, change its style and "This look" list, and add its card and `.sw-<name>` preview colors
-  to `looks.html`.
+- `looks.html` is the look picker, not on the shelf (`PRIVATE_PAGES`). Mix and match: the teacher picks one option in
+  each of four rows (text and color: Fresh, Projector, Playful, Paper; shapes: Sharp, Soft, Round, Bold outline;
+  layout: Board, Circle, Cards, Timeline, Zones, Ranked list; menu: Tabs on top, Side menu, Home tiles), sees a live
+  sample app, and copies the picks for Claude. Build an App links it.
+- The sample app must not look like this site (Jonathan: "these looks still look a whole lot like my webpage"): its
+  own fonts (system fonts only) and colors, no step circles, and everyday content (fruits, planets, cities), never
+  the site's own tools. Never write "Teacher Tools" on it: Claude repeats it to teachers as the name of their look.
+- Each option is a radio button, a visible rule under "Rules for Claude" (`li#rule-<row>-<id>`) and one commented style
+  block under `.app` (`/* SHAPES: Soft */`). `tools/checks.mjs` check 12 fails if one of the three is missing.
 
 ## Saved data and storage keys
 

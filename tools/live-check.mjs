@@ -46,9 +46,8 @@ function toolFiles(sha) {
 // What to fetch: [{ url path ('' = site root), repo file to compare with | null = must not be served }]
 function planChecks(sha) {
   // Not on the shelf, but the Build an App prompts link them, so they must be live: app-template.html,
-  // the look gallery and every look page.
-  const looks = git('ls-tree', '--name-only', sha).toString('utf8').split('\n').filter(f => /^look-[a-z0-9-]+\.html$/.test(f));
-  const pages = ['index.html', 'tools.js', 'app-template.html', 'looks.html', ...looks, ...toolFiles(sha)];
+  // and the look picker.
+  const pages = ['index.html', 'tools.js', 'app-template.html', 'looks.html', ...toolFiles(sha)];
   return [
     ...pages.map(f => ({ path: f, file: f })),
     { path: '', file: 'index.html', label: '/ (site root)' },
