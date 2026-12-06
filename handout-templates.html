@@ -650,7 +650,7 @@
         case "sum":
           c3 = Math.floor(w / 3); cl = w - 2 * c3;
           x += TBL([
-            { cells: SUM.heads.map(function(h, n){ return { w: n === 2 ? cl : c3, shade: "D9D9D9", xml: P(R(h, { b: true }), { jc: "center", after: 0 }) }; }) },
+            { cells: SUM.heads.map(function(h, n){ return { w: n === 2 ? cl : c3, shade: "D9D9D9", xml: P(R(h, { b: true }), { jc: "center", after: 0, keepNext: true }) }; }) },
             { h: 1500, cells: [{ w: c3 }, { w: c3 }, { w: cl }] },
             { h: 800, cells: [{ w: w, span: 3, xml: P(R(SUM.last, { b: true }), { after: 0 }) }] }
           ], [c3, c3, cl]); break;
@@ -675,7 +675,7 @@
         case "vtab":
           var g = [Math.round(w * 0.2), Math.round(w * 0.3), Math.round(w * 0.3)];
           g.push(w - g[0] - g[1] - g[2]);
-          var rows = [{ cells: VTAB.map(function(h, n){ return { w: g[n], shade: "D9D9D9", xml: P(R(h, { b: true, sz: 11 }), { after: 0 }) }; }) }];
+          var rows = [{ cells: VTAB.map(function(h, n){ return { w: g[n], shade: "D9D9D9", xml: P(R(h, { b: true, sz: 11 }), { after: 0, keepNext: true }) }; }) }];
           for(i = 1; i <= b.rows; i++) rows.push({ h: 1300, cells: [{ w: g[0], xml: P(R("[term " + i + "]", { b: true }), { after: 0 }) }, { w: g[1] }, { w: g[2] }, { w: g[3] }] });
           x += TBL(rows, g); break;
         case "ticket":

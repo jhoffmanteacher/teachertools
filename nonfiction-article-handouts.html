@@ -722,7 +722,7 @@
         case "five":
           var c3 = Math.floor(W / 3), cl = W - 2 * c3;
           x += TBL([
-            { cells: FIVE.heads.map(function(h, i){ return { w: i === 2 ? cl : c3, shade: "D9D9D9", xml: P(R(h, { b: true }), { jc: "center", after: 0 }) }; }) },
+            { cells: FIVE.heads.map(function(h, i){ return { w: i === 2 ? cl : c3, shade: "D9D9D9", xml: P(R(h, { b: true }), { jc: "center", after: 0, keepNext: true }) }; }) },
             { h: 1600, cells: [{ w: c3 }, { w: c3 }, { w: cl }] },
             { h: 900, cells: [{ w: W, span: 3, xml: P(R(FIVE.last, { b: true }), { after: 0 }) }] }
           ], [c3, c3, cl]); break;
