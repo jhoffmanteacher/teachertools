@@ -25,9 +25,9 @@
 
   Saved state lives in this browser under STORE_KEY ("teachertools:" prefix,
   because every jhoffmanteacher.github.io site shares one storage space), with
-  Save file / Open file as the backup. "Bring in periods" reads the pocket
-  poster's saved periods (POSTER_KEY) and copies the ones not here yet; it
-  never writes to the poster's key.
+  Save file / Open file as the backup. "Bring in a class" reads the classes
+  saved by the other roster pages (OTHER_TOOLS) and offers the ones not here
+  yet; it never writes to their keys.
 
   Per period: label, roster text, picked (keys in pick order) and absent
   (keys, cleared when the date changes: an absence is for today only). A key
@@ -278,9 +278,10 @@
           <p class="hint">Fix a name, or add the name a student goes by.</p>
           <div class="nmlist" id="namesList"></div>
         </details>
-        <div id="posterBox" hidden>
-          <div class="row"><button type="button" id="bPoster">Bring in periods from the Phone Pocket Poster</button></div>
-          <p class="hint" id="posterHint" style="margin-top:6px"></p>
+        <div id="otherBox" hidden>
+          <label class="f" for="otherSel" style="margin-top:14px">Bring in a class from another tool</label>
+          <select id="otherSel"></select>
+          <div class="row"><button type="button" id="bFromOther">Bring it in</button></div>
         </div>
       </section>
 
@@ -339,7 +340,6 @@
   "use strict";
 
   var STORE_KEY = "teachertools:name-picker:v1";
-  var POSTER_KEY = "teachertools:phone-pocket-poster:v1";
   var $ = function(id){ return document.getElementById(id); };
 
   /* ---------- saved state ---------- */
@@ -1262,45 +1262,74 @@
     state.periods.splice(state.cur, 1);
     if(!state.periods.length) state.periods.push(blankPeriod());
     state.cur = Math.min(state.cur, state.periods.length - 1);
-    persist(); showPeriod(); checkPoster();
+    persist(); showPeriod(); readOthers();
   });
   $("fPeriod").addEventListener("input", function(){
     state.periods[state.cur].label = this.value; persist(); fillPeriodSel();
   });
   $("roster").addEventListener("input", function(){
     if(spinning) return;
-    state.periods[state.cur].text = this.value; persist(); render(); checkPoster(); renderNames();
+    state.periods[state.cur].text = this.value; persist(); render(); readOthers(); renderNames();
   });
 
-  /* ---------- the pocket poster's saved periods ---------- */
-  function posterPeriods(){
+  /* ---------- classes saved by the other roster pages (read only) ----------
+     Offers each saved class whose roster isn't here yet. Never writes their keys. */
+  var OTHER_TOOLS = [
+    { key: "teachertools:phone-pocket-poster:v1", name: "Phone Pocket Poster" },
+    { key: "teachertools:group-maker:v1", name: "Group Maker" },
+    { key: "teachertools:seating-chart:v2", name: "Seating Chart" }
+  ];
+  function savedClasses(t){
+    var out = [];
     try{
-      var d = JSON.parse(localStorage.getItem(POSTER_KEY) || "null");
-      if(!d || !Array.isArray(d.periods)) return [];
-      return d.periods.filter(function(p){ return p && typeof p.text === "string" && p.text.trim(); })
-        .map(function(p){ return { label: String(p.label || "").trim(), text: String(p.text) }; });
-    }catch(e){ return []; }
+      var d = JSON.parse(localStorage.getItem(t.key) || "null");
+      if(d && Array.isArray(d.periods)) d.periods.forEach(function(p){
+        if(p && typeof p.text === "string") out.push({ label: String(p.label || ""), text: p.text });
+      });
+      // The seating chart keeps { charts: { "Period 1": { roster } } }.
+      else if(d && d.charts && typeof d.charts === "object") Object.keys(d.charts).forEach(function(n){
+        var c = d.charts[n];
+        if(c && typeof c.roster === "string") out.push({ label: n, text: c.roster });
+      });
+    }catch(e){}
+    return out;
   }
-  function newFromPoster(){
-    var have = {};
+  var others = [];
+  function readOthers(){
+    var have = {}, sel = $("otherSel"), was = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
     state.periods.forEach(function(p){ have[p.text.trim()] = 1; });
-    return posterPeriods().filter(function(p){ return !have[p.text.trim()]; });
+    others = [];
+    OTHER_TOOLS.forEach(function(t){
+      savedClasses(t).forEach(function(c, i){
+        var k = c.text.trim();
+        if(!k || have[k]) return;
+        have[k] = 1;
+        others.push({ label: c.label, text: c.text, tool: t.name, shown: periodName(c, i) + " (" + t.name + ")" });
+      });
+    });
+    sel.textContent = "";
+    others.forEach(function(c, i){
+      var o = document.createElement("option");
+      o.value = i; o.textContent = c.shown;
+      sel.appendChild(o);
+      if(c.shown === was) sel.value = i;
+    });
+    $("otherBox").hidden = !others.length;
   }
-  function checkPoster(){
-    var n = newFromPoster().length;
-    $("posterBox").hidden = !n;
-    $("posterHint").textContent = n ? "You have " + n + " class" + (n === 1 ? "" : "es") + " saved in the Phone Pocket Poster that " + (n === 1 ? "isn't" : "aren't") + " here yet." : "";
-  }
-  $("bPoster").addEventListener("click", function(){
-    var add = newFromPoster();
-    if(!add.length){ checkPoster(); return; }
-    var cur = state.periods[state.cur];
-    // An empty, untitled class here is replaced instead of kept.
-    if(state.periods.length === 1 && !cur.text.trim() && !cur.label.trim()) state.periods = [];
-    add.forEach(function(p){ var b = blankPeriod(); b.label = p.label; b.text = p.text; state.periods.push(b); });
-    state.cur = state.periods.length - add.length;
-    persist(); showPeriod(); checkPoster();
-    $("upStatus").textContent = "Brought in " + add.length + " class" + (add.length === 1 ? "" : "es") + " from the Phone Pocket Poster. Pick one with the Class menu.";
+  window.addEventListener("storage", readOthers);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") readOthers(); });
+  $("bFromOther").addEventListener("click", function(){
+    if(spinning) return;
+    var src = others[clampInt($("otherSel").value, 0, others.length - 1, 0)];
+    if(!src) return;
+    // Into this class if its roster is empty; otherwise into a new one, so nothing is overwritten.
+    if(state.periods[state.cur].text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
+    var p = state.periods[state.cur];
+    p.label = src.label || p.label; p.text = src.text; p.picked = []; p.absent = []; p.day = today();
+    persist(); showPeriod();
+    readOthers();
+    var n = students().length;
+    $("upStatus").textContent = "Brought in " + n + " student" + (n === 1 ? "" : "s") + " from the " + src.tool + ".";
   });
 
   /* ---------- save / open file ---------- */
@@ -1323,7 +1352,7 @@
         var d = JSON.parse(String(fr.result));
         if(!d || d.app !== "name-picker") throw new Error("not ours");
         adopt(d.data);
-        persist(); showPeriod(); checkPoster();
+        persist(); showPeriod(); readOthers();
         $("fileStatus").textContent = "Opened " + f.name + ": " + state.periods.length + " class" + (state.periods.length === 1 ? "" : "es") + ".";
       }catch(err){
         $("fileStatus").textContent = "That file isn't a saved name picker file. Nothing was changed.";
@@ -1358,7 +1387,7 @@
       if(g.label) t.label = Roster.periodWord(g.label);
     });
     state.cur = first;
-    persist(); showPeriod(); checkPoster();
+    persist(); showPeriod(); readOthers();
     $("names").open = true;
     status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
   }
@@ -1378,7 +1407,7 @@
       p.picked = Roster.renamed(p.picked, map);
       p.absent = Roster.renamed(p.absent, map);
       $("namesN").textContent = "(" + readRoster(text).length + ")";
-      persist(); render(); checkPoster();
+      persist(); render(); readOthers();
     });
   }
 
@@ -1418,7 +1447,7 @@
   function clearRoster(){
     var p = state.periods[state.cur];
     p.text = ""; p.picked = []; p.absent = [];
-    persist(); showPeriod(); checkPoster();
+    persist(); showPeriod(); readOthers();
   }
 
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
@@ -1432,7 +1461,7 @@
   /* ---------- start ---------- */
   load();
   showPeriod();
-  checkPoster();
+  readOthers();
 
   // For tests: the parser and the class list, without touching saved data.
   window.__namePicker = { readRoster: readRoster, students: students };

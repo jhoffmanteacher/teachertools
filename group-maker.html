@@ -22,8 +22,8 @@
   Rosters, who is absent (for today only: a new date clears it), and each period's last groups stay in this browser
   (localStorage, under STORE_KEY, prefixed "teachertools:" because every
   jhoffmanteacher.github.io site shares one storage space), with Save file /
-  Open file as the backup. The Phone Pocket Poster's saved periods (POSTER_KEY)
-  are only read, never written, to offer "Copy a roster from the poster".
+  Open file as the backup. The classes saved by the other roster pages
+  (OTHER_TOOLS) are only read, never written, to offer "Bring in a class".
   Names are only ever written with textContent, never as HTML.
 
   Uneven splits: group sizes never differ by more than one. With "Students per
@@ -381,12 +381,10 @@
         <div class="row" id="clearRow" hidden>
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
-        <div id="posterBox" hidden>
-          <label class="f" for="posterSel" style="margin-top:14px">Or copy a roster from the Phone Pocket Poster</label>
-          <div class="periodbar">
-            <div><select id="posterSel"></select></div>
-            <button type="button" id="bFromPoster">Copy it in</button>
-          </div>
+        <div id="otherBox" hidden>
+          <label class="f" for="otherSel" style="margin-top:14px">Bring in a class from another tool</label>
+          <select id="otherSel"></select>
+          <div class="row"><button type="button" id="bFromOther">Bring it in</button></div>
         </div>
         <p class="status hint" id="upStatus" role="status"></p>
         <details class="names" id="names">
@@ -462,7 +460,6 @@
   "use strict";
 
   var STORE_KEY = "teachertools:group-maker:v1";
-  var POSTER_KEY = "teachertools:phone-pocket-poster:v1";
   // Hidden mixing tags (Jonathan 2026-12-05: neutral letters, the teacher decides what they mean).
   var TAGS = ["A", "B", "C"];
   var $ = function(id){ return document.getElementById(id); };
@@ -1779,6 +1776,7 @@
     fillPeriodSel();
     render();
     renderNames();
+    readOthers();
   }
   function showSettings(){
     $("mSize").checked = state.mode === "size";
@@ -1812,7 +1810,7 @@
     cur().label = this.value; persist(); fillPeriodSel(); render();
   });
   $("roster").addEventListener("input", function(){
-    cur().text = this.value; persist(); render(); renderNames();
+    cur().text = this.value; persist(); render(); renderNames(); readOthers();
   });
 
   function setMode(m){ state.mode = m; showSettings(); persist(); render(); }
@@ -1833,35 +1831,62 @@
   });
   $("bShuffle").addEventListener("click", makeGroups);
 
-  /* ---------- rosters saved by the Phone Pocket Poster (read only) ---------- */
-  var posterPeriods = [];
-  function readPoster(){
-    posterPeriods = [];
+  /* ---------- classes saved by the other roster pages (read only) ----------
+     Offers each saved class whose roster isn't here yet. Never writes their keys. */
+  var OTHER_TOOLS = [
+    { key: "teachertools:phone-pocket-poster:v1", name: "Phone Pocket Poster" },
+    { key: "teachertools:name-picker:v1", name: "Name Picker" },
+    { key: "teachertools:seating-chart:v2", name: "Seating Chart" }
+  ];
+  function savedClasses(t){
+    var out = [];
     try{
-      var d = JSON.parse(localStorage.getItem(POSTER_KEY) || "null");
-      if(d && Array.isArray(d.periods)) posterPeriods = d.periods.filter(function(p){
-        return p && typeof p.text === "string" && p.text.trim();
-      }).map(function(p){ return { label: String(p.label || ""), text: p.text }; });
+      var d = JSON.parse(localStorage.getItem(t.key) || "null");
+      if(d && Array.isArray(d.periods)) d.periods.forEach(function(p){
+        if(p && typeof p.text === "string") out.push({ label: String(p.label || ""), text: p.text });
+      });
+      // The seating chart keeps { charts: { "Period 1": { roster } } }.
+      else if(d && d.charts && typeof d.charts === "object") Object.keys(d.charts).forEach(function(n){
+        var c = d.charts[n];
+        if(c && typeof c.roster === "string") out.push({ label: n, text: c.roster });
+      });
     }catch(e){}
-    var sel = $("posterSel");
-    sel.textContent = "";
-    posterPeriods.forEach(function(p, i){
-      var o = document.createElement("option"), n = readRoster(p.text).length;
-      o.value = i; o.textContent = periodName(p, i) + " (" + n + " student" + (n === 1 ? "" : "s") + ")";
-      sel.appendChild(o);
-    });
-    $("posterBox").hidden = !posterPeriods.length;
+    return out;
   }
-  $("bFromPoster").addEventListener("click", function(){
-    var src = posterPeriods[clampInt($("posterSel").value, 0, posterPeriods.length - 1, 0)];
+  var others = [];
+  function readOthers(){
+    var have = {}, sel = $("otherSel"), was = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
+    state.periods.forEach(function(p){ have[p.text.trim()] = 1; });
+    others = [];
+    OTHER_TOOLS.forEach(function(t){
+      savedClasses(t).forEach(function(c, i){
+        var k = c.text.trim();
+        if(!k || have[k]) return;
+        have[k] = 1;
+        others.push({ label: c.label, text: c.text, tool: t.name, shown: periodName(c, i) + " (" + t.name + ")" });
+      });
+    });
+    sel.textContent = "";
+    others.forEach(function(c, i){
+      var o = document.createElement("option");
+      o.value = i; o.textContent = c.shown;
+      sel.appendChild(o);
+      if(c.shown === was) sel.value = i;
+    });
+    $("otherBox").hidden = !others.length;
+  }
+  window.addEventListener("storage", readOthers);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") readOthers(); });
+  $("bFromOther").addEventListener("click", function(){
+    var src = others[clampInt($("otherSel").value, 0, others.length - 1, 0)];
     if(!src) return;
-    // Into this period if it's empty; otherwise into a new one, so nothing is overwritten.
+    // Into this class if its roster is empty; otherwise into a new one, so nothing is overwritten.
     if(cur().text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
     var p = cur();
-    p.label = src.label; p.text = src.text; p.absent = []; p.day = today(); p.groups = null; p.made = "";
+    p.label = src.label || p.label; p.text = src.text; p.absent = []; p.day = today(); p.groups = null; p.made = "";
     persist(); showPeriod();
     var n = studentsOf(p).length;
-    $("upStatus").textContent = "Copied " + n + " student" + (n === 1 ? "" : "s") + " from the Phone Pocket Poster.";
+    $("upStatus").textContent = "Brought in " + n + " student" + (n === 1 ? "" : "s") + " from the " + src.tool + ".";
   });
 
   /* ---------- save / open file ---------- */
@@ -1997,7 +2022,6 @@
 
   /* ---------- start ---------- */
   load();
-  readPoster();
   showSettings();
   showPeriod();
 
