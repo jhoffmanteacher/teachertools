@@ -904,7 +904,8 @@
     var levels = $("levels").value.trim();
     // A blank field is left out; Claude is asked for it instead of getting a literal "[topic]".
     // A web address means "the article at this link": Claude reads it (the page never fetches anything).
-    var link = /(^|\s)(https?:\/\/|www\.)\S/i.test(topic);
+    // Also a bare address with a path, like example.org/news/tree-city.
+    var link = /(^|\s)(https?:\/\/|www\.)\S/i.test(topic) || /(^|\s)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\/\S/i.test(topic);
     var about = link ? "from the article at " + topic : "about " + topic;
     var use = topic && levels ? "Use it to make a handout " + about + " at this reading level: " + levels + "."
       : topic ? "Use it to make a handout " + about + ". Ask me the reading level."
