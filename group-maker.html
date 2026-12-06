@@ -483,10 +483,16 @@
     }
 
     // Pull a bracketed or quoted nickname: "Smith, Alexander J (Alex)".
+    // Exports put program codes in the same brackets ("(IEP)", "(504)"): a
+    // code, or anything with a digit, is never a name, so it is dropped.
+    var NOT_A_NAME = /^(iep|504|ell?|sped|rsp|gate|tag|ese|esl|aide|ta|new)$/i;
     function pullPref(s){
-      var m = s.match(/[(\[“"]\s*([^)\]”"]+?)\s*[)\]”"]/);
-      if(!m) return { rest: s, pref: "" };
-      return { rest: (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim(), pref: m[1] };
+      var pref = "";
+      var rest = s.replace(/[(\[“"]\s*([^)\]”"]*?)\s*[)\]”"]/g, function(m, inner){
+        if(!pref && LETTER.test(inner) && !/\d/.test(inner) && !NOT_A_NAME.test(inner)) pref = inner;
+        return " ";
+      });
+      return { rest: rest.replace(/\s+/g, " ").trim(), pref: pref };
     }
 
     // Turn the raw name parts into what shows, with notes for anything changed.
