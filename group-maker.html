@@ -474,6 +474,10 @@
     }
     function hasHeader(text){ return findHeader(textToRows(text)) >= 0; }
 
+    // "Period" goes only in front of a period number ("3", "3A"); a class
+    // named after its file keeps that name ("Guitar roster").
+    function periodWord(l){ l = String(l == null ? "" : l).trim(); return /^\d{1,2}[A-Za-z]?$/.test(l) ? "Period " + l : l; }
+
     function titleCase(w){
       return w.toLowerCase().replace(/(^|[\s\-'’])(\p{Ll})/gu, function(m, a, b){ return a + b.toUpperCase(); });
     }
@@ -522,7 +526,9 @@
       // drop trailing middle initials ("Alexander J", "Alexander J.")
       while(words.length > 1 && INITIAL.test(words[words.length - 1])) words.pop();
       var first = words.join(" "), last = lastP.rest;
-      // A Goes by name is kept exactly as typed.
+      // A Goes by name typed all in small letters gets its capital ("jon" ->
+      // "Jon"); anything else is kept exactly as typed ("AJ", "DeShawn").
+      if(pref && pref === pref.toLowerCase()) pref = titleCase(pref);
       var tidied = tidyName(first, last), capsFixed = !pref && tidied.first !== first;
       first = tidied.first; last = tidied.last;
       words = first.split(/\s+/).filter(Boolean);
@@ -559,7 +565,7 @@
     // comma and a name is a surname ("Teacher, Amy").
     var JUNK = /^(?:page\s+\d|class\s+roster|students?\s*(?::|$)|student\s+(?:name|id)|(?:printed|report|total|roster|teacher|instructor|school|term|date|period|grade)(?![\p{L}\p{M}'’-])(?!\s*,\s*\p{L}))/iu;
     // "Period 4", "Period: 2", "Per. 3" at the start of a line in a printed roster.
-    var PERIOD_LINE = /^\s*(?:period|per\.?)\s*[:#]?\s*([0-9]{1,2}[A-Za-z]?|[A-Za-z])\b/i;
+    var PERIOD_LINE = /^\s*(?:period|per\.?)(?![A-Za-z])\s*[:#]?\s*([0-9]{1,2}[A-Za-z]?|[A-Za-z])\b/i;
 
     function read(text){
       var rows = textToRows(text);
@@ -954,7 +960,7 @@
     return { read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
-             fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, LETTER: LETTER };
+             fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER };
   })();
   /* ===== ROSTER READER: end ===== */
   var readRoster = Roster.read;
@@ -1764,11 +1770,11 @@
       if(i === 0) first = at;
       var t = state.periods[at];
       t.text = Roster.tidy(g.students);
-      if(g.label) t.label = "Period " + g.label;
+      if(g.label) t.label = Roster.periodWord(g.label);
     });
     state.cur = first;
     persist(); showPeriod();
-    status(Roster.found(groups, fname, function(l){ return "Period " + l; }) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
+    status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
   }
 
   /* ---------- Edit names (the shared Roster.editor) ----------
