@@ -970,10 +970,14 @@
     div.appendChild(b); div.appendChild(s); lab.appendChild(inp); lab.appendChild(div); picks.appendChild(lab);
     inp.addEventListener("change", function(){
       cur = t; preview(); refreshRequest(); say("st3", ""); say("st4", "");
+      // The template and prompt from before were for the old type: those steps are to do again.
+      ["pick", "article", "claude"].forEach(StepFlow.undo); StepFlow.refresh();
     });
   });
-  $("topic").addEventListener("input", refreshRequest);
-  $("levels").addEventListener("input", refreshRequest);
+  // A changed topic or level makes the copied prompt old: copy it again.
+  function articleChanged(){ refreshRequest(); say("st4", ""); ["article", "claude"].forEach(StepFlow.undo); StepFlow.refresh(); }
+  $("topic").addEventListener("input", articleChanged);
+  $("levels").addEventListener("input", articleChanged);
   $("dlword").addEventListener("click", downloadWord);
   $("copydocs").addEventListener("click", copyDocs);
   $("copyreq").addEventListener("click", copyRequest);
