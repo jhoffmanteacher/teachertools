@@ -113,9 +113,10 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 
 - `sentence-starters.html` is the starters page (the starters, blanks, Copy and the three habits).
   `claude-starter-kit.html` is the short interview page: copy the interview prompt, paste it into a new project,
-  answer Claude's questions, then copy the polish prompt (two short rounds, not one long one; Jonathan, 2026-12-06).
+  answer Claude's questions, then copy the polish prompt, then the share prompt (three short rounds, not one long
+  one; each tells Claude to ask follow-up questions often, 3 or 4 answers, clickable where it can; Jonathan, 2026-12-06).
   The prompt lists every starter from its DATA block. Keep the kit that short: the interview covers the rest
-  (Jonathan, 2026-12-05). Both prompts' wording is his approved text. They point Claude to `app-template.html`, the
+  (Jonathan, 2026-12-05). The prompts' wording is his approved text. The first two point Claude to `app-template.html`, the
   sample layout page (not on the shelf; its layout rules are visible text because a link reader may see only text).
 - Their starter data (`var DATA = {...}`) is identical. Change both files in the same commit.
   `tools/checks.mjs` check 8 fails if the two blocks differ.
