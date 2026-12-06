@@ -711,7 +711,7 @@
         case "sum":
           h += '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr>' +
             SUM.heads.map(function(x){ return '<td style="' + BR + F + 'background:#d9d9d9;font-weight:bold;text-align:center;padding:4pt">' + esc(x) + "</td>"; }).join("") +
-            "</tr><tr>" + '<td style="' + BR + 'height:75pt"></td>'.repeat(3) + "</tr><tr>" +
+            "</tr><tr>" + ('<td style="' + BR + 'height:75pt"></td>').repeat(3) + "</tr><tr>" +
             '<td colspan="3" style="' + BR + F + 'font-weight:bold;height:40pt;vertical-align:top;padding:4pt">' + esc(SUM.last) + "</td></tr></table>"; break;
         case "qs":
           b.items.forEach(function(it, n){
@@ -729,7 +729,7 @@
         case "vtab":
           h += '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr>' +
             VTAB.map(function(x){ return '<td style="' + BR + F + 'background:#d9d9d9;font-weight:bold;padding:4pt;font-size:11pt">' + esc(x) + "</td>"; }).join("") + "</tr>";
-          for(i = 1; i <= b.rows; i++) h += '<tr><td style="' + BR + F + 'height:60pt;vertical-align:top;font-weight:bold;padding:4pt">[term ' + i + "]</td>" + '<td style="' + BR + '"></td>'.repeat(3) + "</tr>";
+          for(i = 1; i <= b.rows; i++) h += '<tr><td style="' + BR + F + 'height:60pt;vertical-align:top;font-weight:bold;padding:4pt">[term ' + i + "]</td>" + ('<td style="' + BR + '"></td>').repeat(3) + "</tr>";
           h += "</table>"; break;
         case "ticket": h += hbox(docsBlocks(b.items)); break;
         case "cut": h += hp("✂&nbsp;&nbsp;cut here", "text-align:center;color:#56606b;font-size:10pt;border-top:1px dashed #8a96a3;margin:14pt 0;"); break;

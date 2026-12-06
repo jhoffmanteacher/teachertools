@@ -786,7 +786,7 @@
         case "five":
           h += '<table style="border-collapse:collapse;width:100%;margin:6pt 0"><tr>' +
             FIVE.heads.map(function(x){ return '<td style="' + BR + F + 'background:#d9d9d9;font-weight:bold;text-align:center;padding:4pt">' + esc(x) + "</td>"; }).join("") +
-            "</tr><tr>" + '<td style="' + BR + 'height:80pt"></td>'.repeat(3) + "</tr><tr>" +
+            "</tr><tr>" + ('<td style="' + BR + 'height:80pt"></td>').repeat(3) + "</tr><tr>" +
             '<td colspan="3" style="' + BR + F + 'font-weight:bold;height:45pt;vertical-align:top;padding:4pt">' + esc(FIVE.last) + "</td></tr></table>"; break;
         case "stop": h += '<table style="border-collapse:collapse;margin:6pt auto;width:60%"><tr><td style="' + BR + F + 'background:#fff59d;padding:5pt 8pt"><b>' + esc(b.s) + "</b>" + esc(b.rest) + "</td></tr></table>"; break;
         case "rate":
