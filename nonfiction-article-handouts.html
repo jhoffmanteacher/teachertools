@@ -216,7 +216,7 @@
         <h2 id="h2s">Your article</h2>
         <div data-act="article">
         <label class="field">Topic or source
-          <small>A topic, or "the article I'm pasting below".</small>
+          <small>A topic, a web address, or "the article I'm pasting below".</small>
           <input id="topic" type="text" autocomplete="off" placeholder="e.g., a city that pays people to plant trees">
         </label>
         <label class="field">Reading level or levels
@@ -862,8 +862,11 @@
     var topic = $("topic").value.trim();
     var levels = $("levels").value.trim();
     // A blank field is left out; Claude is asked for it instead of getting a literal "[topic]".
-    var use = topic && levels ? "Use it to make a handout about " + topic + " at this reading level: " + levels + "."
-      : topic ? "Use it to make a handout about " + topic + ". Ask me the reading level."
+    // A web address means "the article at this link": Claude reads it (the page never fetches anything).
+    var link = /(^|\s)(https?:\/\/|www\.)\S/i.test(topic);
+    var about = link ? "from the article at " + topic : "about " + topic;
+    var use = topic && levels ? "Use it to make a handout " + about + " at this reading level: " + levels + "."
+      : topic ? "Use it to make a handout " + about + ". Ask me the reading level."
       : levels ? "Use it to make a handout at this reading level: " + levels + ". Ask me the topic."
       : "Use it to make a handout. Ask me the topic and reading level.";
     var lines = [
@@ -873,13 +876,14 @@
       "- Keep the template's layout, boxes, tables, fonts and directions exactly as they are. Replace only the [bracketed] placeholders, and add or remove whole paragraphs only by copying an existing one so the formatting matches.",
       "- Put four Words to Know terms in the box, each with a student-friendly definition. Make each word bold and blue at least once in the article."
     ];
+    if (link) lines.push("- Read the article at that link first. If you can't open it, tell me so I can paste the text.");
     cur.notes.forEach(function(n){ lines.push("- " + n); });
     lines.push(
       "- If I listed more than one reading level, make one file per level. Every version keeps the same ideas, section headings, vocabulary and number of paragraphs. Change only sentence length and word difficulty.",
       "- Check every number and date against the source.",
       "- Add an Answer Key on its own page at the end, with an answer or sample answer for every question, blank and box.",
       "",
-      "Before you write, ask me what you need to know. Ask one question at a time and wait for my answer. Where it helps, give a few multiple-choice options. Always end with \"or Skip\", so I can leave that one to you. Include where the article should come from: text I paste, my topic, or a recent news story you find.",
+      "Before you write, ask me what you need to know. Ask one question at a time and wait for my answer. Where it helps, give a few multiple-choice options. Always end with \"or Skip\", so I can leave that one to you. Include where the article should come from: text I paste, a link, my topic, or a recent news story you find.",
       "",
       "When you're done, give me each version as a Word (.docx) file, named with the title and reading level, so I can print it or open it in Google Docs."
     );
