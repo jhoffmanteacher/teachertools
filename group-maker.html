@@ -472,7 +472,9 @@
                           {groups, fname, errors}: one group per period, so
                           one PDF per class becomes one saved period each
      Roster.drop(zone, f) files dropped anywhere on the page go to f(files);
-                          the zone lights up while files are dragged over */
+                          the zone lights up while files are dragged over
+     Roster.isTitle(line) true for a title or footer line of a printed roster
+                          ("Period 3", "Teacher: ...", "Total students: 28") */
   var Roster = (function(){
     var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","preferred_name","preferred"];
     var PREF_KEYS   = ["preferred_name","preferred","nickname","goes_by"];
@@ -636,6 +638,9 @@
     // title word is a whole word ("Schooler" is a name), and one followed by a
     // comma and a name is a surname ("Teacher, Amy").
     var JUNK = /^(?:page\s+\d|class\s+roster|students?\s*(?::|$)|student\s+(?:name|id)|(?:printed|report|total|roster|teacher|instructor|school|term|date|period|grade)(?![\p{L}\p{M}'’-])(?!\s*,\s*\p{L}))/iu;
+    // A cell that can only be part of a name: letters (two or more), spaces,
+    // ' - . and a bracketed nickname. No digits, commas or @.
+    var NAME_CELL = /^(?=.*\p{L}.*\p{L})[\p{L}\p{M}'’.\-\s()]+$/u;
     // "Period 4", "Period: 2", "Per. 3" at the start of a line in a printed roster.
     var PERIOD_LINE = /^\s*(?:period|per\.?)(?![A-Za-z])\s*[:#]?\s*([0-9]{1,2}[A-Za-z]?|[A-Za-z])\b/i;
 
@@ -646,8 +651,12 @@
       var h = findHeader(rows);
       if(h < 0){
         rows.forEach(function(r){
-          var pocket = null, nameCell = r[0];
-          if(r.length >= 2 && /^\d{1,3}$/.test(r[0])){ pocket = parseInt(r[0], 10); nameCell = r[1]; }
+          var pocket = null, cells = r;
+          if(r.length >= 2 && /^\d{1,3}$/.test(r[0])){ pocket = parseInt(r[0], 10); cells = r.slice(1); }
+          var nameCell = cells[0];
+          // Two name columns with no header row ("Reyes<TAB>Maria") are Last, First.
+          if(cells.length >= 2 && NAME_CELL.test(nameCell || "") && NAME_CELL.test(cells[1]) && !JUNK.test(nameCell) && !JUNK.test(cells[1]))
+            nameCell = nameCell + ", " + cells[1];
           if(!nameCell || !LETTER.test(nameCell) || JUNK.test(nameCell)) return;
           var sp = splitLastFirst(nameCell);
           out.push(withPocket(makeStudent(sp.first, sp.last, false), pocket, ""));
@@ -1032,7 +1041,8 @@
     return { read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
-             fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER };
+             fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER,
+             isTitle: function(s){ return JUNK.test(String(s || "").trim()); } };
   })();
   /* ===== ROSTER READER: end ===== */
   var readRoster = Roster.read;
@@ -1886,7 +1896,12 @@
      Shown while the roster box holds names. A second press within 4 seconds
      empties this class's roster (clearRoster, this page's own). */
   var clearTimer = null;
-  function showClear(){ $("clearRow").hidden = !$("roster").value.trim(); }
+  // Also called when another class comes on screen: a first press never
+  // carries over to it.
+  function showClear(){
+    if(clearTimer){ clearTimeout(clearTimer); clearTimer = null; $("bClearRoster").textContent = "Clear names"; }
+    $("clearRow").hidden = !$("roster").value.trim();
+  }
   $("bClearRoster").addEventListener("click", function(){
     var btn = this, n = Roster.read($("roster").value).length;
     if(!clearTimer){
