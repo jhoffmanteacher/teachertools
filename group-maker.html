@@ -876,13 +876,26 @@
     /* ---- several files at once, and drag and drop ---- */
     var ROSTER_FILE = /\.(csv|tsv|txt|xlsx|pdf)$/i;
     // A class with no period named in it, when several files come in: the
-    // number in the file name ("period-2.csv" -> 2), else the file name.
+    // number after "period", "per" or "p" in the file name ("period-2.csv",
+    // "Per 4.xlsx", "p3.csv" -> 2, 4, 3). Any other file name ("English 9.csv",
+    // "roster 12-06.csv") names no period: the class is called after the file
+    // and never joins another file's class.
     function nameLabel(fname){
-      var base = String(fname).replace(/\.[^.]*$/, ""), m = base.match(/(?:period|per|p)[\s_.-]*(\d{1,2})(?!\d)/i) || base.match(/(?:^|\D)(\d{1,2})(?!\d)/);
-      return m ? m[1] : base.replace(/[_-]+/g, " ").trim();
+      var base = String(fname).replace(/\.[^.]*$/, ""), m = base.match(/(?:^|[^a-z])(?:period|per|p)[\s_.-]*(\d{1,2})(?!\d)/i);
+      return m ? { label: m[1], period: true } : { label: base.replace(/[_-]+/g, " ").trim(), period: false };
     }
-    // Every file is read; periods with the same name (two pages of one class)
-    // join up, and a file that fails is listed in errors without stopping the rest.
+    // Same last, first and Goes by (a Goes by that repeats the first name, as
+    // a two-word First Name column gives, counts as none).
+    function sameStudent(a, b){
+      var id = function(s){
+        var first = String(s.first || "").toLowerCase(), goes = String(s.goesBy || "").toLowerCase();
+        return [String(s.last || "").toLowerCase(), first, goes === first ? "" : goes].join("\n");
+      };
+      return id(a) === id(b);
+    }
+    // Every file is read; periods with the same name (two pages of one class,
+    // or one class as a CSV and a PDF) join up, without a student twice, and a
+    // file that fails is listed in errors without stopping the rest.
     function readFiles(list){
       list = Array.prototype.slice.call(list || []);
       var many = list.length > 1;
@@ -893,6 +906,7 @@
           function(err){ return { f: f, err: (many ? f.name + ": " : "") + fileError(err) }; });
       })).then(function(res){
         var groups = [], at = {}, errors = [], ok = [];
+        var key = function(l){ return String(l).trim().replace(/^period\s*/i, "").toLowerCase(); };
         res.forEach(function(r){
           if(r.err){ errors.push(r.err); return; }
           var n = 0;
@@ -901,9 +915,19 @@
           ok.push(r.f.name);
           r.groups.forEach(function(g){
             if(!g.students.length) return;
-            var label = g.label || (many ? nameLabel(r.f.name) : "");
-            var k = String(label).trim().replace(/^period\s*/i, "").toLowerCase();
-            if(k && at.hasOwnProperty(k)){ at[k].students = at[k].students.concat(g.students); return; }
+            var label = g.label, joins = true;
+            if(!label && many){ var nl = nameLabel(r.f.name); label = nl.label; joins = nl.period; }
+            var k = joins ? key(label) : "";
+            if(k && at.hasOwnProperty(k)){
+              var have = at[k].students;
+              at[k].students = have.concat(g.students.filter(function(s){ return !have.some(function(o){ return sameStudent(o, s); }); }));
+              return;
+            }
+            // Two files named alike ("roster.csv", "roster.txt") stay two classes.
+            if(!joins){
+              var base = label, i = 1;
+              while(groups.some(function(c){ return key(c.label) === key(label); })) label = base + " (" + (++i) + ")";
+            }
             var c = { label: label, students: g.students.slice() };
             if(k) at[k] = c;
             groups.push(c);
