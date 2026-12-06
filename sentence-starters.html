@@ -471,10 +471,33 @@
     var b = el("button", "copy", "Copy");
     b.type = "button";
     b.setAttribute("aria-label", "Copy" + (opts.label ? " " + opts.label.toLowerCase() : "") + ": " + text.replace(/\[([^\]]*)\]/g, "$1").slice(0, 60));
+    b._line = t;
     b.addEventListener("click", function(){ doCopy(b, t, opts.prefix); });
     row.appendChild(box); row.appendChild(b);
     return row;
   }
+
+  /* A line with an empty blank: the first press of its Copy puts the cursor in that blank and
+     copies nothing. Any press after that copies as before, with [the hint] in the empty blanks.
+     This runs before count.js (capture on window), so the nudge is never counted as a copy. */
+  window.addEventListener("click", function(e){
+    var b = e.target && e.target.closest && e.target.closest("button.copy");
+    if(!b || !b._line) return;
+    if(b._nudged){
+      // The second press can come while it still reads "Fill the blank": put "Copy" back first so it counts.
+      if(b._nudging){ clearTimeout(b._t); b._nudging = false; b.textContent = "Copy"; }
+      return;
+    }
+    var empty = Array.prototype.filter.call(b._line.querySelectorAll(".slot"), function(s){ return !slotValue(s); })[0];
+    if(!empty) return;
+    e.stopPropagation();
+    b._nudged = b._nudging = true;
+    empty.focus({ preventScroll: true });
+    empty.scrollIntoView({ block: "center" });
+    b.textContent = "Fill the blank"; b.classList.remove("done");
+    clearTimeout(b._t);
+    b._t = setTimeout(function(){ b._nudging = false; b.textContent = "Copy"; }, 1500);
+  }, true);
 
   /* ── Draw the page from DATA ── */
   var main = document.getElementById("groups");
