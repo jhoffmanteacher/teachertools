@@ -142,7 +142,7 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 ## Design looks for Build an App (Jonathan, 2026-12-06)
 
 - `looks.html` is the look picker, not on the shelf (`PRIVATE_PAGES`). Mix and match: the teacher picks one option in
-  each of four rows (text and color: Fresh, Projector, Playful, Paper; shapes: Sharp, Soft, Round, Bold outline;
+  each of four rows (text and color: Poster Pop, Warm Round, Big Screen, Notebook, Arcade Night, Sticker Pastel; shapes: Sharp, Chunky, Pill, Outline;
   layout: Board, Circle, Cards, Timeline, Zones, Ranked list; menu: Tabs on top, Side menu, Home tiles), sees a live
   sample app, and copies the picks for Claude. Build an App links it.
 - The sample app must not look like this site (Jonathan: "these looks still look a whole lot like my webpage"): its

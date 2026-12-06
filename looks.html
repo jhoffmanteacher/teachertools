@@ -123,31 +123,47 @@
   @media (max-width:900px){ .pickwrap{grid-template-columns:minmax(0,1fr)} .previewcard{position:static} }
 
   /* ══ THE SAMPLE APP: everything Claude may copy lives under .app ══ */
-  /* TEXT AND COLOR: Fresh */
-  .app[data-text="fresh"]{--bg:#eef8f3;--surface:#ffffff;--ink:#0c2a24;--muted:#3d5c55;--line:#b9dccf;--ctl:#5f8077;--accent:#0b6e63;--on:#ffffff;--soft:#d3f0e6;--head:Avenir,Montserrat,Corbel,"URW Gothic",source-sans-pro,sans-serif;--body:Avenir,Montserrat,Corbel,"URW Gothic",source-sans-pro,sans-serif;--hw:700;--size:19px}
-  @media (prefers-color-scheme:dark){ .app[data-text="fresh"]{--bg:#0b1f1b;--surface:#12302a;--ink:#e3f5ee;--muted:#a3c7bc;--line:#24524a;--ctl:#5f9488;--accent:#5fd4bd;--on:#0b1f1b;--soft:#17443b} }
-  /* TEXT AND COLOR: Projector */
-  .app[data-text="projector"]{--bg:#ffffff;--surface:#ffffff;--ink:#000000;--muted:#262626;--line:#000000;--ctl:#000000;--accent:#000000;--on:#ffffff;--soft:#ffe24a;--head:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--body:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--hw:800;--size:24px}
-  @media (prefers-color-scheme:dark){ .app[data-text="projector"]{--bg:#000000;--surface:#0a0a0a;--ink:#ffffff;--muted:#e0e0e0;--line:#ffffff;--ctl:#ffffff;--accent:#ffe24a;--on:#000000;--soft:#4a3f00} }
-  /* TEXT AND COLOR: Playful */
-  .app[data-text="playful"]{--bg:#fff3c4;--surface:#ffffff;--ink:#2b1d3a;--muted:#5a4a66;--line:#ecd27a;--ctl:#8a6d2f;--accent:#7b2cbf;--on:#ffffff;--soft:#f1e4ff;--head:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--body:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--hw:800;--size:20px}
-  @media (prefers-color-scheme:dark){ .app[data-text="playful"]{--bg:#1d1430;--surface:#2a1d45;--ink:#fbf4ff;--muted:#c9b6e0;--line:#4a3570;--ctl:#9a84c2;--accent:#ffcf33;--on:#1d1430;--soft:#3f2d66} }
-  /* TEXT AND COLOR: Paper */
-  .app[data-text="paper"]{--bg:#f4ecd8;--surface:#fffaf0;--ink:#221c14;--muted:#5a4e3c;--line:#a8987a;--ctl:#7a6a50;--accent:#9b2226;--on:#ffffff;--soft:#f6dcdc;--head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;--body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;--hw:700;--size:20px}
-  @media (prefers-color-scheme:dark){ .app[data-text="paper"]{--bg:#1a160f;--surface:#241e15;--ink:#f1e8d6;--muted:#c2b49a;--line:#5a4c38;--ctl:#8f7f63;--accent:#ff8a80;--on:#1a160f;--soft:#3d2020} }
+  /* TEXT AND COLOR: Poster Pop */
+  .app[data-text="poster"]{--bg:#fff4d6;--surface:#ffffff;--ink:#111111;--muted:#4a4a4a;--line:#111111;--ctl:#111111;--accent:#ffd23f;--on:#111111;--soft:#8ec5ff;--edge:#111111;--ring:#6d28d9;--head:Bahnschrift,"DIN Alternate","Franklin Gothic Medium","Arial Black",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hw:800;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="poster"]{--bg:#15151a;--surface:#2a2a33;--ink:#f5f5f0;--muted:#b8b0a8;--line:#f5f5f0;--ctl:#f5f5f0;--accent:#ffd23f;--on:#111111;--soft:#45401f;--edge:#ffd23f;--ring:#ffd23f} }
+  .app[data-text="poster"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(3n+1):not([aria-pressed="true"]){background:#ffd23f;color:#111111}
+  .app[data-text="poster"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(3n+2):not([aria-pressed="true"]){background:#ff6b6b;color:#111111}
+  .app[data-text="poster"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(3n+3):not([aria-pressed="true"]){background:#8ec5ff;color:#111111}
+  /* TEXT AND COLOR: Warm Round */
+  .app[data-text="warm"]{--bg:#fff7ed;--surface:#ffffff;--ink:#3b2a20;--muted:#6b5444;--line:#7a5f4d;--ctl:#7a5f4d;--accent:#0f766e;--on:#ffffff;--soft:#ccfbf1;--edge:#0f766e;--ring:#c2410c;--head:ui-rounded,"Arial Rounded MT Bold",Quicksand,Calibri,system-ui,sans-serif;--body:ui-rounded,"Arial Rounded MT Bold",Quicksand,Calibri,system-ui,sans-serif;--hw:700;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="warm"]{--bg:#1e1712;--surface:#2a2019;--ink:#fdf1e4;--muted:#d6c2b0;--line:#a58a76;--ctl:#a58a76;--accent:#5eead4;--on:#06302c;--soft:#16433d;--edge:#5eead4;--ring:#fdba74} }
+  /* TEXT AND COLOR: Big Screen */
+  .app[data-text="bigscreen"]{color-scheme:dark;--bg:#0a0a0a;--surface:#1a1a1a;--ink:#f5f5f0;--muted:#cfcfc8;--line:#f5f5f0;--ctl:#f5f5f0;--accent:#ffe600;--on:#0a0a0a;--soft:#3a3500;--edge:#ffe600;--ring:#00e5ff;--head:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hw:800;--size:28px}
+  /* TEXT AND COLOR: Notebook */
+  .app[data-text="notebook"]{--bg:#fbf8ef;--surface:#ffffff;--ink:#1f2937;--muted:#4b5563;--line:#6b7280;--ctl:#6b7280;--accent:#fde68a;--on:#1f2937;--soft:#fef3c7;--edge:#1f2937;--ring:#b91c1c;--head:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;--body:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;--hw:700;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="notebook"]{--bg:#1a1d24;--surface:#232733;--ink:#ece6d6;--muted:#bdb7a8;--line:#8a93a6;--ctl:#8a93a6;--accent:#fde68a;--on:#1a1d24;--soft:#3b3522;--edge:#fde68a;--ring:#fde68a} }
+  .app[data-text="notebook"] .app-frame{border-left:3px solid #b91c1c;margin-left:24px}
+  /* TEXT AND COLOR: Arcade Night */
+  .app[data-text="arcade"]{color-scheme:dark;--bg:#14123a;--surface:#221f55;--ink:#e8e6ff;--muted:#b8b5e0;--line:#6d6ad0;--ctl:#6d6ad0;--accent:#a3e635;--on:#14123a;--soft:#2f2b78;--edge:#a3e635;--ring:#facc15;--head:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hw:700;--size:20px}
+  /* TEXT AND COLOR: Sticker Pastel */
+  .app[data-text="pastel"]{--bg:#fffdf8;--surface:#ffffff;--ink:#1b1b2f;--muted:#4a4a5e;--line:#1b1b2f;--ctl:#1b1b2f;--accent:#d9ccff;--on:#1b1b2f;--soft:#bdf5d7;--edge:#1b1b2f;--ring:#7c3aed;--head:ui-rounded,"Arial Rounded MT Bold",Quicksand,Calibri,system-ui,sans-serif;--body:ui-rounded,"Arial Rounded MT Bold",Quicksand,Calibri,system-ui,sans-serif;--hw:700;--size:20px}
+  @media (prefers-color-scheme:dark){ .app[data-text="pastel"]{--bg:#1b1b2f;--surface:#26263e;--ink:#fffdf8;--muted:#c9c9d6;--line:#fffdf8;--ctl:#fffdf8;--accent:#c4b5fd;--on:#1b1b2f;--soft:#3a3560;--edge:#c4b5fd;--ring:#c4b5fd} }
+  .app[data-text="pastel"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(5n+1):not([aria-pressed="true"]){background:#ffc9de;color:#111111}
+  .app[data-text="pastel"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(5n+2):not([aria-pressed="true"]){background:#bdf5d7;color:#111111}
+  .app[data-text="pastel"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(5n+3):not([aria-pressed="true"]){background:#d9ccff;color:#111111}
+  .app[data-text="pastel"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(5n+4):not([aria-pressed="true"]){background:#fff0a6;color:#111111}
+  .app[data-text="pastel"] :is(.lay-board button,.lay-cards button,.lay-circle .seat,.lay-zones .zone):nth-child(5n+5):not([aria-pressed="true"]){background:#bfe3ff;color:#111111}
   /* SHAPES: Sharp */
-  .app[data-shape="sharp"]{--r:0;--bw:2px;--pill:0;--seat:0;--shadow:none}
-  /* SHAPES: Soft */
-  .app[data-shape="soft"]{--r:12px;--bw:1px;--pill:12px;--seat:50%;--shadow:0 2px 8px rgba(0,0,0,.14)}
-  /* SHAPES: Round */
-  .app[data-shape="round"]{--r:24px;--bw:2px;--pill:999px;--seat:50%;--shadow:none}
-  /* SHAPES: Bold outline */
-  .app[data-shape="outline"]{--r:8px;--bw:3px;--pill:8px;--seat:50%;--shadow:4px 4px 0 var(--ink)}
-  .app{container:app/inline-size;background:var(--bg);color:var(--ink);font:400 var(--size)/1.45 var(--body);border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--line)}
+  .app[data-shape="sharp"]{--r:0;--pill:4px;--bw:3px;--pc:var(--ink);--seat:0;--shadow:5px 5px 0 var(--ink);--bshadow:5px 5px 0 var(--ink);--press:translate(5px,5px)}
+  /* SHAPES: Chunky */
+  .app[data-shape="chunky"]{--r:20px;--pill:16px;--bw:3px;--pc:var(--ink);--seat:50%;--shadow:0 6px 0 var(--ink);--bshadow:0 5px 0 var(--ink);--press:translateY(5px)}
+  /* SHAPES: Pill */
+  .app[data-shape="pill"]{--r:20px;--pill:999px;--bw:2px;--pc:var(--ctl);--seat:50%;--shadow:0 8px 24px rgb(0 0 0 / .12);--bshadow:none;--press:scale(.97)}
+  /* SHAPES: Outline */
+  .app[data-shape="outline"]{--r:12px;--pill:12px;--bw:4px;--pc:var(--ctl);--seat:50%;--shadow:none;--bshadow:none;--press:none}
+  .app{container:app/inline-size;background:var(--bg);color:var(--ink);font:400 var(--size)/1.45 var(--body);border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--line);padding-bottom:6px}
   .app *{box-sizing:border-box}
-  .app button{font:700 1em/1.2 var(--body);color:var(--ink);background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--pill);min-height:44px;padding:8px 16px;cursor:pointer;box-shadow:var(--shadow)}
-  .app button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .app button[aria-pressed="true"],.app button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+  .app button{font:700 1em/1.2 var(--body);color:var(--ink);background:var(--surface);border:var(--bw) solid var(--pc);border-radius:var(--pill);min-height:48px;padding:8px 16px;cursor:pointer;box-shadow:var(--bshadow);transition:transform 120ms cubic-bezier(.2,0,0,1),box-shadow 120ms cubic-bezier(.2,0,0,1),background-color 120ms}
+  .app button:focus-visible{outline:4px solid var(--ring);outline-offset:3px}
+  .app button:active{transform:var(--press);box-shadow:none}
+  @media (hover:hover){ .app button:hover{filter:brightness(.96)} }
+  .app button[aria-pressed="true"],.app button[aria-current="page"]{background:var(--accent);border-color:var(--edge);color:var(--on)}
+  @media (prefers-reduced-motion:reduce){ .app *{transition:none!important} .app button:active{transform:none} }
   .app-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:var(--bw) solid var(--line)}
   .app-title{font:var(--hw) 1.25em/1.2 var(--head);margin:0}
   .app-frame{padding:16px}
@@ -173,36 +189,35 @@
   .app[data-menu="tiles"].at-home .app-home{display:grid}
   .app[data-menu="tiles"].at-home .app-frame{display:none}
   .app-home button{min-height:130px;font:var(--hw) 1.3em/1.2 var(--head);border-radius:var(--r);background:var(--surface)}
-  .app-home button::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;background:var(--accent);border-radius:var(--seat)}
+  .app-home button::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;background:var(--accent);border:2px solid var(--edge);border-radius:var(--seat)}
   .app-back{display:none}
   .app[data-menu="tiles"] .app-back{display:inline-flex}
 
   /* LAYOUT: Board */
   .app[data-layout="board"] .lay-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  .lay-board button{min-height:76px;border-radius:var(--r)}
+  .lay-board button{min-height:76px;border-radius:var(--r);box-shadow:var(--shadow)}
   .lay-board button[aria-pressed="true"]::before{content:"\2713\00a0"}
   @container app (max-width:520px){ .app[data-layout="board"] .lay-board{grid-template-columns:repeat(3,minmax(0,1fr))} .lay-board button{padding:8px 4px;font-size:.85em} }
 
   /* LAYOUT: Circle */
   .app[data-layout="circle"] .lay-circle{display:block;position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
   .lay-circle .ring{position:absolute;inset:11%;border:var(--bw) dashed var(--ctl);border-radius:50%}
-  .lay-circle .center,.lay-circle .seat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--seat);box-shadow:var(--shadow);font-weight:700;font-size:clamp(16px,3.4cqi,var(--size))}
-  .lay-circle .center{left:50%;top:50%;width:30%;aspect-ratio:1;background:var(--accent);color:var(--on);border-color:var(--accent);font:var(--hw) clamp(18px,4.5cqi,1.3em)/1 var(--head)}
+  .lay-circle .center,.lay-circle .seat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;background:var(--surface);border:var(--bw) solid var(--pc);border-radius:var(--seat);box-shadow:var(--shadow);font-weight:700;font-size:clamp(16px,3.4cqi,22px)}
+  .lay-circle .center{left:50%;top:50%;width:30%;aspect-ratio:1;background:var(--accent);color:var(--on);border-color:var(--edge);font:var(--hw) clamp(18px,4.5cqi,1.3em)/1 var(--head)}
   .lay-circle .seat{left:calc(50% + 39% * cos(var(--a)));top:calc(50% + 39% * sin(var(--a)));width:max(22%,76px);aspect-ratio:1;padding:0;letter-spacing:-.02em}
 
   /* LAYOUT: Cards */
   .app[data-layout="cards"] .lay-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-  .lay-cards button{min-height:150px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .lay-cards button{min-height:150px;border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
   .lay-cards .face{font:var(--hw) 1.4em/1.1 var(--head)}
-  .lay-cards .hint{font-size:16px;font-weight:400;color:var(--muted)}
-  .lay-cards button[aria-pressed="true"] .hint{color:var(--on)}
+  .lay-cards .hint{font-size:16px;font-weight:400}
   .lay-cards button[aria-pressed="true"] .face{font-size:1em}
 
   /* LAYOUT: Timeline */
   .app[data-layout="timeline"] .lay-timeline{display:flex;list-style:none;margin:0;padding:0;position:relative}
   .lay-timeline::before{content:"";position:absolute;left:0;right:0;top:27px;border-top:calc(var(--bw) + 2px) solid var(--ctl)}
   .lay-timeline li{flex:1;position:relative;text-align:center;padding:0 4px}
-  .lay-timeline .dot{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;background:var(--accent);color:var(--on);border-radius:var(--seat);font:var(--hw) 1.1em/1 var(--head);box-shadow:var(--shadow)}
+  .lay-timeline .dot{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 8px;background:var(--accent);color:var(--on);border:var(--bw) solid var(--edge);border-radius:var(--seat);font:var(--hw) 1.1em/1 var(--head);box-shadow:var(--shadow)}
   .lay-timeline .stage{font-weight:700}
   @container app (max-width:560px){
     .app[data-layout="timeline"] .lay-timeline{flex-direction:column;gap:14px}
@@ -213,22 +228,22 @@
 
   /* LAYOUT: Zones */
   .app[data-layout="zones"] .lay-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"pond pond play" "garden picnic play";gap:10px}
-  .lay-zones .zone{background:var(--surface);border:var(--bw) solid var(--ctl);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+  .lay-zones .zone{background:var(--surface);border:var(--bw) solid var(--pc);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
   .lay-zones .zone h4{font:var(--hw) 1.1em/1.2 var(--head);margin:0 0 8px}
   .lay-zones .items{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-  .lay-zones .items li{background:var(--soft);border-radius:var(--pill);padding:4px 12px;font-size:max(16px,.85em)}
+  .lay-zones .items li{background:var(--surface);color:var(--ink);border:2px solid var(--ctl);border-radius:var(--pill);padding:4px 12px;font-size:max(16px,.85em)}
   .zone-pond{grid-area:pond}.zone-play{grid-area:play}.zone-garden{grid-area:garden}.zone-picnic{grid-area:picnic}
   @container app (max-width:520px){ .app[data-layout="zones"] .lay-zones{grid-template-columns:minmax(0,1fr);grid-template-areas:"pond" "play" "garden" "picnic"} }
 
   /* LAYOUT: Ranked list */
   .app[data-layout="ranked"] .lay-ranked{display:grid;gap:10px;list-style:none;margin:0;padding:0}
-  .lay-ranked li{display:grid;grid-template-columns:44px minmax(90px,140px) minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r);padding:8px 12px;box-shadow:var(--shadow)}
-  .lay-ranked .rank{display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--accent);color:var(--on);border-radius:var(--seat);font:var(--hw) 1em/1 var(--head)}
+  .lay-ranked li{display:grid;grid-template-columns:48px minmax(90px,160px) minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:var(--bw) solid var(--pc);border-radius:var(--r);padding:8px 12px;box-shadow:var(--shadow)}
+  .lay-ranked .rank{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--accent);color:var(--on);border:2px solid var(--edge);border-radius:var(--seat);font:var(--hw) 1em/1 var(--head)}
   .lay-ranked .name{font-weight:700}
   .lay-ranked .bar{display:flex;align-items:center;gap:10px;min-width:0}
-  .lay-ranked .fill{height:22px;width:var(--w);background:var(--accent);border-radius:var(--pill);flex:none;max-width:70%}
+  .lay-ranked .fill{height:22px;width:var(--w);background:var(--accent);border:2px solid var(--edge);border-radius:var(--pill);flex:none;max-width:70%}
   .lay-ranked .val{color:var(--muted);font-size:max(16px,.85em);white-space:nowrap}
-  @container app (max-width:520px){ .lay-ranked li{grid-template-columns:40px minmax(0,1fr)} .lay-ranked .bar{grid-column:1 / -1} }
+  @container app (max-width:520px){ .lay-ranked li{grid-template-columns:44px minmax(0,1fr)} .lay-ranked .bar{grid-column:1 / -1} .lay-ranked .fill{width:calc(var(--w) * .78)} }
   /* ══ end of THE SAMPLE APP ══ */
 </style>
 <script src="count.js" defer></script>
@@ -246,17 +261,19 @@
       <h2 id="hPick">Your picks</h2>
       <fieldset><legend>Text and color</legend>
         <div class="chips">
-          <label class="chip"><input type="radio" name="text" value="fresh" checked><span>Fresh</span></label>
-          <label class="chip"><input type="radio" name="text" value="projector"><span>Projector</span></label>
-          <label class="chip"><input type="radio" name="text" value="playful"><span>Playful</span></label>
-          <label class="chip"><input type="radio" name="text" value="paper"><span>Paper</span></label>
+          <label class="chip"><input type="radio" name="text" value="poster" checked><span>Poster Pop</span></label>
+          <label class="chip"><input type="radio" name="text" value="warm"><span>Warm Round</span></label>
+          <label class="chip"><input type="radio" name="text" value="bigscreen"><span>Big Screen</span></label>
+          <label class="chip"><input type="radio" name="text" value="notebook"><span>Notebook</span></label>
+          <label class="chip"><input type="radio" name="text" value="arcade"><span>Arcade Night</span></label>
+          <label class="chip"><input type="radio" name="text" value="pastel"><span>Sticker Pastel</span></label>
         </div><p class="say" id="say-text"></p></fieldset>
       <fieldset><legend>Shapes</legend>
         <div class="chips">
           <label class="chip"><input type="radio" name="shape" value="sharp"><span>Sharp</span></label>
-          <label class="chip"><input type="radio" name="shape" value="soft" checked><span>Soft</span></label>
-          <label class="chip"><input type="radio" name="shape" value="round"><span>Round</span></label>
-          <label class="chip"><input type="radio" name="shape" value="outline"><span>Bold outline</span></label>
+          <label class="chip"><input type="radio" name="shape" value="chunky" checked><span>Chunky</span></label>
+          <label class="chip"><input type="radio" name="shape" value="pill"><span>Pill</span></label>
+          <label class="chip"><input type="radio" name="shape" value="outline"><span>Outline</span></label>
         </div><p class="say" id="say-shape"></p></fieldset>
       <fieldset><legend>Layout</legend>
         <div class="chips">
@@ -279,7 +296,7 @@
 
     <section class="card previewcard" aria-labelledby="hPreview">
       <h2 id="hPreview">Sample</h2>
-      <div class="app" id="app" data-text="fresh" data-shape="soft" data-layout="board" data-menu="tabs">
+      <div class="app" id="app" data-text="poster" data-shape="chunky" data-layout="board" data-menu="tabs">
         <div class="app-bar"><p class="app-title">Sample app</p></div>
         <div class="app-main">
           <nav class="app-menu" aria-label="Sample menu">
@@ -361,20 +378,22 @@
 
   <section class="card rules" aria-labelledby="hRules" style="margin-top:18px">
     <h2 id="hRules">Rules for Claude</h2>
-    <p>The teacher picked one option from each row below. Build the app with those four picks. The full code is at <a href="https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html"><code>raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html</code></a>: copy only the commented blocks for the picks, under <code>.app</code>. Call the look by its picks, like "Playful text with Round shapes". Use your own content for the app, not the fruits and planets here.</p>
+    <p>The teacher picked one option from each row below. Build the app with those four picks. The full code is at <a href="https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html"><code>raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html</code></a>: copy only the commented blocks for the picks, under <code>.app</code>. Call the look by its picks, like "Poster Pop with Chunky shapes". Use your own content for the app, not the fruits and planets here.</p>
     <h3>Text and color</h3>
     <ul>
-        <li id="rule-text-fresh"><strong>Fresh.</strong> Teal and mint on white, smooth modern letters. Calm, for most apps. Headings <code>Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, sans-serif</code>, weight 700; text <code>Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro, sans-serif</code>, 19px. Light: background <code>#eef8f3</code>, pieces <code>#ffffff</code>, text <code>#0c2a24</code>, quiet text <code>#3d5c55</code>, lines <code>#b9dccf</code>, control lines <code>#5f8077</code>, accent <code>#0b6e63</code> (text on it <code>#ffffff</code>), highlight <code>#d3f0e6</code>. Dark: background <code>#0b1f1b</code>, pieces <code>#12302a</code>, text <code>#e3f5ee</code>, quiet text <code>#a3c7bc</code>, lines <code>#24524a</code>, control lines <code>#5f9488</code>, accent <code>#5fd4bd</code> (text on it <code>#0b1f1b</code>), highlight <code>#17443b</code>.</li>
-        <li id="rule-text-projector"><strong>Projector.</strong> Black and white with yellow highlights, heavy letters, big text. For the front of the room. Headings <code>Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial, sans-serif</code>, weight 800; text <code>Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial, sans-serif</code>, 24px. Light: background <code>#ffffff</code>, pieces <code>#ffffff</code>, text <code>#000000</code>, quiet text <code>#262626</code>, lines <code>#000000</code>, control lines <code>#000000</code>, accent <code>#000000</code> (text on it <code>#ffffff</code>), highlight <code>#ffe24a</code>. Dark: background <code>#000000</code>, pieces <code>#0a0a0a</code>, text <code>#ffffff</code>, quiet text <code>#e0e0e0</code>, lines <code>#ffffff</code>, control lines <code>#ffffff</code>, accent <code>#ffe24a</code> (text on it <code>#000000</code>), highlight <code>#4a3f00</code>.</li>
-        <li id="rule-text-playful"><strong>Playful.</strong> Sunny yellow and purple, rounded letters. For younger students and games. Headings <code>ui-rounded, Hiragino Maru Gothic ProN, Quicksand, Comfortaa, Manjari, Arial Rounded MT, Arial Rounded MT Bold, Calibri, source-sans-pro, sans-serif</code>, weight 800; text <code>ui-rounded, Hiragino Maru Gothic ProN, Quicksand, Comfortaa, Manjari, Arial Rounded MT, Arial Rounded MT Bold, Calibri, source-sans-pro, sans-serif</code>, 20px. Light: background <code>#fff3c4</code>, pieces <code>#ffffff</code>, text <code>#2b1d3a</code>, quiet text <code>#5a4a66</code>, lines <code>#ecd27a</code>, control lines <code>#8a6d2f</code>, accent <code>#7b2cbf</code> (text on it <code>#ffffff</code>), highlight <code>#f1e4ff</code>. Dark: background <code>#1d1430</code>, pieces <code>#2a1d45</code>, text <code>#fbf4ff</code>, quiet text <code>#c9b6e0</code>, lines <code>#4a3570</code>, control lines <code>#9a84c2</code>, accent <code>#ffcf33</code> (text on it <code>#1d1430</code>), highlight <code>#3f2d66</code>.</li>
-        <li id="rule-text-paper"><strong>Paper.</strong> Cream paper, book letters and red-pen accents. For pages that read or print like a handout. Headings <code>Rockwell, Rockwell Nova, Roboto Slab, DejaVu Serif, Sitka Small, serif</code>, weight 700; text <code>Charter, Bitstream Charter, Sitka Text, Cambria, serif</code>, 20px. Light: background <code>#f4ecd8</code>, pieces <code>#fffaf0</code>, text <code>#221c14</code>, quiet text <code>#5a4e3c</code>, lines <code>#a8987a</code>, control lines <code>#7a6a50</code>, accent <code>#9b2226</code> (text on it <code>#ffffff</code>), highlight <code>#f6dcdc</code>. Dark: background <code>#1a160f</code>, pieces <code>#241e15</code>, text <code>#f1e8d6</code>, quiet text <code>#c2b49a</code>, lines <code>#5a4c38</code>, control lines <code>#8f7f63</code>, accent <code>#ff8a80</code> (text on it <code>#1a160f</code>), highlight <code>#3d2020</code>.</li>
+        <li id="rule-text-poster"><strong>Poster Pop.</strong> Cream page, black ink, yellow, coral and sky-blue fills with black text. Loud and clear, like a poster. Headings <code>Bahnschrift, DIN Alternate, Franklin Gothic Medium, Arial Black, system-ui, sans-serif</code>, weight 800; text <code>system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif</code>, 20px. Light: background <code>#fff4d6</code>, pieces <code>#ffffff</code>, text <code>#111111</code>, quiet text <code>#4a4a4a</code>, lines <code>#111111</code>, control lines <code>#111111</code>, accent fill <code>#ffd23f</code> (text on it <code>#111111</code>, line around it <code>#111111</code>), highlight <code>#8ec5ff</code>, focus ring <code>#6d28d9</code>. Dark: background <code>#15151a</code>, pieces <code>#2a2a33</code>, text <code>#f5f5f0</code>, quiet text <code>#b8b0a8</code>, lines <code>#f5f5f0</code>, control lines <code>#f5f5f0</code>, accent fill <code>#ffd23f</code> (text on it <code>#111111</code>, line around it <code>#ffd23f</code>), highlight <code>#45401f</code>, focus ring <code>#ffd23f</code>. Pieces take turns in <code>#ffd23f</code>, <code>#ff6b6b</code>, <code>#8ec5ff</code> with <code>#111111</code> text.</li>
+        <li id="rule-text-warm"><strong>Warm Round.</strong> Warm cream and brown with a teal accent, soft rounded letters. Friendly and calm. Headings <code>ui-rounded, Arial Rounded MT Bold, Quicksand, Calibri, system-ui, sans-serif</code>, weight 700; text <code>ui-rounded, Arial Rounded MT Bold, Quicksand, Calibri, system-ui, sans-serif</code>, 20px. Light: background <code>#fff7ed</code>, pieces <code>#ffffff</code>, text <code>#3b2a20</code>, quiet text <code>#6b5444</code>, lines <code>#7a5f4d</code>, control lines <code>#7a5f4d</code>, accent fill <code>#0f766e</code> (text on it <code>#ffffff</code>, line around it <code>#0f766e</code>), highlight <code>#ccfbf1</code>, focus ring <code>#c2410c</code>. Dark: background <code>#1e1712</code>, pieces <code>#2a2019</code>, text <code>#fdf1e4</code>, quiet text <code>#d6c2b0</code>, lines <code>#a58a76</code>, control lines <code>#a58a76</code>, accent fill <code>#5eead4</code> (text on it <code>#06302c</code>, line around it <code>#5eead4</code>), highlight <code>#16433d</code>, focus ring <code>#fdba74</code>.</li>
+        <li id="rule-text-bigscreen"><strong>Big Screen.</strong> Near-black with bright yellow, very big bold letters. Dark even on a light computer, for a projector. Headings <code>system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif</code>, weight 800; text <code>system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif</code>, 28px. Same colors in light and dark mode: background <code>#0a0a0a</code>, pieces <code>#1a1a1a</code>, text <code>#f5f5f0</code>, quiet text <code>#cfcfc8</code>, lines <code>#f5f5f0</code>, control lines <code>#f5f5f0</code>, accent fill <code>#ffe600</code> (text on it <code>#0a0a0a</code>, line around it <code>#ffe600</code>), highlight <code>#3a3500</code>, focus ring <code>#00e5ff</code>.</li>
+        <li id="rule-text-notebook"><strong>Notebook.</strong> Off-white paper, book letters, a red margin line and yellow highlighter fills. Headings <code>Charter, Bitstream Charter, Sitka Text, Cambria, Georgia, serif</code>, weight 700; text <code>Charter, Bitstream Charter, Sitka Text, Cambria, Georgia, serif</code>, 20px. Light: background <code>#fbf8ef</code>, pieces <code>#ffffff</code>, text <code>#1f2937</code>, quiet text <code>#4b5563</code>, lines <code>#6b7280</code>, control lines <code>#6b7280</code>, accent fill <code>#fde68a</code> (text on it <code>#1f2937</code>, line around it <code>#1f2937</code>), highlight <code>#fef3c7</code>, focus ring <code>#b91c1c</code>. Dark: background <code>#1a1d24</code>, pieces <code>#232733</code>, text <code>#ece6d6</code>, quiet text <code>#bdb7a8</code>, lines <code>#8a93a6</code>, control lines <code>#8a93a6</code>, accent fill <code>#fde68a</code> (text on it <code>#1a1d24</code>, line around it <code>#fde68a</code>), highlight <code>#3b3522</code>, focus ring <code>#fde68a</code>.</li>
+        <li id="rule-text-arcade"><strong>Arcade Night.</strong> Deep indigo night with lime and yellow, game-style letters for scores and labels. Dark on every computer. Headings <code>ui-monospace, Cascadia Code, Menlo, Consolas, monospace</code>, weight 700; text <code>system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif</code>, 20px. Same colors in light and dark mode: background <code>#14123a</code>, pieces <code>#221f55</code>, text <code>#e8e6ff</code>, quiet text <code>#b8b5e0</code>, lines <code>#6d6ad0</code>, control lines <code>#6d6ad0</code>, accent fill <code>#a3e635</code> (text on it <code>#14123a</code>, line around it <code>#a3e635</code>), highlight <code>#2f2b78</code>, focus ring <code>#facc15</code>.</li>
+        <li id="rule-text-pastel"><strong>Sticker Pastel.</strong> White page, pastel pieces with dark ink outlines, rounded letters. Bright but gentle. Headings <code>ui-rounded, Arial Rounded MT Bold, Quicksand, Calibri, system-ui, sans-serif</code>, weight 700; text <code>ui-rounded, Arial Rounded MT Bold, Quicksand, Calibri, system-ui, sans-serif</code>, 20px. Light: background <code>#fffdf8</code>, pieces <code>#ffffff</code>, text <code>#1b1b2f</code>, quiet text <code>#4a4a5e</code>, lines <code>#1b1b2f</code>, control lines <code>#1b1b2f</code>, accent fill <code>#d9ccff</code> (text on it <code>#1b1b2f</code>, line around it <code>#1b1b2f</code>), highlight <code>#bdf5d7</code>, focus ring <code>#7c3aed</code>. Dark: background <code>#1b1b2f</code>, pieces <code>#26263e</code>, text <code>#fffdf8</code>, quiet text <code>#c9c9d6</code>, lines <code>#fffdf8</code>, control lines <code>#fffdf8</code>, accent fill <code>#c4b5fd</code> (text on it <code>#1b1b2f</code>, line around it <code>#c4b5fd</code>), highlight <code>#3a3560</code>, focus ring <code>#c4b5fd</code>. Pieces take turns in <code>#ffc9de</code>, <code>#bdf5d7</code>, <code>#d9ccff</code>, <code>#fff0a6</code>, <code>#bfe3ff</code> with <code>#111111</code> text.</li>
     </ul>
     <h3>Shapes</h3>
     <ul>
-        <li id="rule-shape-sharp"><strong>Sharp.</strong> Square corners, 2px lines, no shadows. Seats and dots are squares. Values: <code>--r:0; --bw:2px; --pill:0; --seat:0; --shadow:none</code>.</li>
-        <li id="rule-shape-soft"><strong>Soft.</strong> Gently rounded corners (12px), thin lines, a light shadow under each piece. Values: <code>--r:12px; --bw:1px; --pill:12px; --seat:50%; --shadow:0 2px 8px rgba(0,0,0,.14)</code>.</li>
-        <li id="rule-shape-round"><strong>Round.</strong> Very round: 24px corners, pill-shaped buttons, circle seats and dots. Values: <code>--r:24px; --bw:2px; --pill:999px; --seat:50%; --shadow:none</code>.</li>
-        <li id="rule-shape-outline"><strong>Bold outline.</strong> Thick 3px ink lines and a solid offset shadow, like cut-out stickers. Values: <code>--r:8px; --bw:3px; --pill:8px; --seat:50%; --shadow:4px 4px 0 var(--ink)</code>.</li>
+        <li id="rule-shape-sharp"><strong>Sharp.</strong> Square pieces, 3px ink lines and a hard shadow down and right. A pressed button slides into its shadow. Values (r = pieces, pill = buttons, pc = line color, press = how a pressed button moves): <code>--r:0; --pill:4px; --bw:3px; --pc:var(--ink); --seat:0; --shadow:5px 5px 0 var(--ink); --bshadow:5px 5px 0 var(--ink); --press:translate(5px,5px)</code>.</li>
+        <li id="rule-shape-chunky"><strong>Chunky.</strong> Thick rounded pieces (20px corners) that stand on a solid ledge. A pressed button sinks down. Values (r = pieces, pill = buttons, pc = line color, press = how a pressed button moves): <code>--r:20px; --pill:16px; --bw:3px; --pc:var(--ink); --seat:50%; --shadow:0 6px 0 var(--ink); --bshadow:0 5px 0 var(--ink); --press:translateY(5px)</code>.</li>
+        <li id="rule-shape-pill"><strong>Pill.</strong> Pill-shaped buttons, 20px cards, 2px lines and a soft shadow. A pressed button shrinks a little. Values (r = pieces, pill = buttons, pc = line color, press = how a pressed button moves): <code>--r:20px; --pill:999px; --bw:2px; --pc:var(--ctl); --seat:50%; --shadow:0 8px 24px rgb(0 0 0 / .12); --bshadow:none; --press:scale(.97)</code>.</li>
+        <li id="rule-shape-outline"><strong>Outline.</strong> 12px corners, thick 4px lines, no shadow. A picked piece fills in and gets a check mark. Values (r = pieces, pill = buttons, pc = line color, press = how a pressed button moves): <code>--r:12px; --pill:12px; --bw:4px; --pc:var(--ctl); --seat:50%; --shadow:none; --bshadow:none; --press:none</code>.</li>
     </ul>
     <h3>Layout</h3>
     <ul>
@@ -394,13 +413,23 @@
     <h3>Every app</h3>
     <ol>
       <li><strong>One file.</strong> Put the style and script inside the page. No libraries, no outside fonts, no sign-in.</li>
-      <li><strong>Big enough.</strong> Text at least 19px (labels on small pieces at least 16px). Buttons and tap targets at least 44px. Headings bigger than the text.</li>
+      <li><strong>Big enough.</strong> Text at least 20px (labels on small pieces at least 16px). Buttons and tap targets at least 48px tall, 8px apart. Headings bigger and heavier than the text.</li>
       <li><strong>Every screen.</strong> Use the full width on a laptop (about 1440 wide). On a phone (390 wide), stack or shrink the layout. Nothing ever scrolls sideways.</li>
       <li><strong>Light and dark.</strong> Follow the computer's setting, with strong contrast in both.</li>
       <li><strong>Not by color alone.</strong> A picked or finished piece also gets a check mark, a word or a number.</li>
       <li><strong>Short directions.</strong> One short sentence per step, in plain words.</li>
       <li><strong>Saving.</strong> If it must remember something, keep it in the browser, and add Save file and Open file buttons as a backup.</li>
       <li><strong>Student privacy.</strong> Never send student names or answers anywhere.</li>
+      <li><strong>Answer every tap at once.</strong> The screen changes inside the click itself. No fake waiting; show "Loading" only for work over a second.</li>
+      <li><strong>Real buttons.</strong> Every control is a button with a hover look (only on computers with a mouse), a pressed look (the shape's press move), a thick focus ring that is never removed, and a picked look (fill, check mark and <code>aria-pressed</code>).</li>
+      <li><strong>Right and wrong.</strong> Show both with a mark, a word ("Correct", "Not yet, try again"), a color and a border (solid for right, dashed for wrong), and read them out with <code>aria-live="polite"</code>. Right <code>#15803d</code>, wrong <code>#b91c1c</code> with white text; on dark pages, right <code>#86efac</code> and wrong <code>#fca5a5</code> as text.</li>
+      <li><strong>Menu.</strong> The open item is bold, filled and marked <code>aria-current</code>, and the page heading changes with it. Never hide a menu behind a ☰ button when it has fewer than 8 items. Every icon has a word.</li>
+      <li><strong>Gentle motion.</strong> Move only position and fade, for 100 to 300 ms. Turn movement off for <code>prefers-reduced-motion</code>. Nothing flashes more than 3 times a second.</li>
+      <li><strong>Drag has a tap path.</strong> Anything you can drag also works as tap the item, then tap where it goes. List rows also get ↑ and ↓ buttons.</li>
+      <li><strong>Undo, not "Are you sure?"</strong> Clear and delete happen at once and show "Cleared. Undo" for about 10 seconds. Ask first only before a big loss, naming it ("Clear all 24 names").</li>
+      <li><strong>Empty screens help.</strong> An empty board says in one line what goes there, with a "Try an example" button.</li>
+      <li><strong>Celebrate at the end.</strong> Only when a round ends, for a second or two ("Nice work: 7 of 10"). No confetti after each answer, no streaks, no public leaderboard.</li>
+      <li><strong>Sound off at first.</strong> A labeled speaker button turns it on. Sounds are short and made in the page.</li>
       <li><strong>Check before you show it.</strong> Look at it 1440 wide and 390 wide, in light and dark mode, in every state. Fix what you find.</li>
     </ol>
   </section>
@@ -413,7 +442,7 @@
 <script>
 (function(){
   "use strict";
-  var SAY = {"text":{"fresh":{"name":"Fresh","say":"Teal and mint on white, smooth modern letters. Calm, for most apps."},"projector":{"name":"Projector","say":"Black and white with yellow highlights, heavy letters, big text. For the front of the room."},"playful":{"name":"Playful","say":"Sunny yellow and purple, rounded letters. For younger students and games."},"paper":{"name":"Paper","say":"Cream paper, book letters and red-pen accents. For pages that read or print like a handout."}},"shape":{"sharp":{"name":"Sharp","say":"Square corners, 2px lines, no shadows. Seats and dots are squares."},"soft":{"name":"Soft","say":"Gently rounded corners (12px), thin lines, a light shadow under each piece."},"round":{"name":"Round","say":"Very round: 24px corners, pill-shaped buttons, circle seats and dots."},"outline":{"name":"Bold outline","say":"Thick 3px ink lines and a solid offset shadow, like cut-out stickers."}},"layout":{"board":{"name":"Board","say":"A grid of tiles to tap, like a game board or a bingo card. Tapped tiles get a check mark."},"circle":{"name":"Circle","say":"Pieces around a center, like seats at a round table or planets around the sun."},"cards":{"name":"Cards","say":"A row of flash cards. Tap one to flip it."},"timeline":{"name":"Timeline","say":"Numbered stages along a line, in order. Goes down the screen on a phone."},"zones":{"name":"Zones","say":"A map or room split into labeled areas, each holding a few items."},"ranked":{"name":"Ranked list","say":"Numbered rows from most to least, each with a bar and its number written out."}},"menu":{"tabs":{"name":"Tabs on top","say":"A row of tabs across the top. The open tab is filled and underlined."},"side":{"name":"Side menu","say":"A menu down the left side. On a phone it moves to the top."},"tiles":{"name":"Home tiles","say":"A home screen of big tiles. Each opens a screen with a Back button."}}};
+  var SAY = {"text":{"poster":{"name":"Poster Pop","say":"Cream page, black ink, yellow, coral and sky-blue fills with black text. Loud and clear, like a poster."},"warm":{"name":"Warm Round","say":"Warm cream and brown with a teal accent, soft rounded letters. Friendly and calm."},"bigscreen":{"name":"Big Screen","say":"Near-black with bright yellow, very big bold letters. Dark even on a light computer, for a projector."},"notebook":{"name":"Notebook","say":"Off-white paper, book letters, a red margin line and yellow highlighter fills."},"arcade":{"name":"Arcade Night","say":"Deep indigo night with lime and yellow, game-style letters for scores and labels. Dark on every computer."},"pastel":{"name":"Sticker Pastel","say":"White page, pastel pieces with dark ink outlines, rounded letters. Bright but gentle."}},"shape":{"sharp":{"name":"Sharp","say":"Square pieces, 3px ink lines and a hard shadow down and right. A pressed button slides into its shadow."},"chunky":{"name":"Chunky","say":"Thick rounded pieces (20px corners) that stand on a solid ledge. A pressed button sinks down."},"pill":{"name":"Pill","say":"Pill-shaped buttons, 20px cards, 2px lines and a soft shadow. A pressed button shrinks a little."},"outline":{"name":"Outline","say":"12px corners, thick 4px lines, no shadow. A picked piece fills in and gets a check mark."}},"layout":{"board":{"name":"Board","say":"A grid of tiles to tap, like a game board or a bingo card. Tapped tiles get a check mark."},"circle":{"name":"Circle","say":"Pieces around a center, like seats at a round table or planets around the sun."},"cards":{"name":"Cards","say":"A row of flash cards. Tap one to flip it."},"timeline":{"name":"Timeline","say":"Numbered stages along a line, in order. Goes down the screen on a phone."},"zones":{"name":"Zones","say":"A map or room split into labeled areas, each holding a few items."},"ranked":{"name":"Ranked list","say":"Numbered rows from most to least, each with a bar and its number written out."}},"menu":{"tabs":{"name":"Tabs on top","say":"A row of tabs across the top. The open tab is filled and underlined."},"side":{"name":"Side menu","say":"A menu down the left side. On a phone it moves to the top."},"tiles":{"name":"Home tiles","say":"A home screen of big tiles. Each opens a screen with a Back button."}}};
   var app = document.getElementById("app"), head = document.getElementById("appH");
   function pick(row){ var r = document.querySelector('input[name="' + row + '"]:checked'); return r ? r.value : ""; }
   function show(){
