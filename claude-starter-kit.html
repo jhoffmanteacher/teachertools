@@ -118,6 +118,9 @@
   .flabel{display:block;font-weight:700;margin:0 0 4px}
   .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;max-height:20em;overflow:auto}
   @media print{ .out{max-height:none;overflow:visible} }
+  /* The prompt sits open beside its step on a wide screen (Jonathan, 2026-12-06: no empty right side, lines no longer). */
+  .two > details > summary{padding-top:0}
+  .two > details .out{margin-top:0;max-width:none;max-height:17em}
   .more{margin:24px 0 40px;color:var(--muted)}
 </style>
 <script src="count.js" defer></script>
@@ -135,6 +138,8 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hCopy">Begin your app build</h2>
+        <div class="two">
+        <div>
         <p>Copy the prompt. In Claude, open <strong>Projects</strong>, choose <strong>New project</strong> and name it. Paste the prompt in its chat and send it.</p>
         <p>Claude asks what you want to make, then builds a first version. Click an answer or type its number. Say “Skip” when you don't know.</p>
         <div class="btns">
@@ -143,9 +148,11 @@
         </div>
         <p class="sr" id="reqSt" role="status"></p>
         <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
-        <details><summary>See the prompt</summary>
+        </div>
+        <details class="show"><summary>See the prompt</summary>
           <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
         </details>
+        </div>
       </div>
     </section>
 
@@ -153,12 +160,16 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hPolish">Polish the design</h2>
+        <div class="two">
+        <div>
         <p>Copy the prompt and paste it in the same chat. Claude checks it on every screen and fixes what it finds.</p>
-        <div class="btns"><button type="button" class="main" id="polCopy" data-act="polish" data-status="polSt">Copy the polish prompt</button></div>
+        <div class="btns"><button type="button" class="main" id="polCopy" data-act="polish" data-status="polSt">Copy the prompt</button></div>
         <p class="sr" id="polSt" role="status"></p>
-        <details><summary>See the polish prompt</summary>
+        </div>
+        <details class="show"><summary>See the prompt</summary>
           <pre class="out" id="polOut" tabindex="0" role="group" aria-label="The polish prompt, ready to paste"></pre>
         </details>
+        </div>
       </div>
     </section>
 
@@ -166,12 +177,16 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hShare">Choose how to host or share it</h2>
+        <div class="two">
+        <div>
         <p>Copy the prompt and paste it in the same chat. Claude asks how you'll use it, helps you decide where to put it online, and gives you the clicks.</p>
-        <div class="btns"><button type="button" class="main" id="shCopy" data-act="share" data-status="shSt">Copy the share prompt</button></div>
+        <div class="btns"><button type="button" class="main" id="shCopy" data-act="share" data-status="shSt">Copy the prompt</button></div>
         <p class="sr" id="shSt" role="status"></p>
-        <details><summary>See the share prompt</summary>
+        </div>
+        <details class="show"><summary>See the prompt</summary>
           <pre class="out" id="shOut" tabindex="0" role="group" aria-label="The share prompt, ready to paste"></pre>
         </details>
+        </div>
       </div>
     </section>
   </main>
@@ -248,41 +263,43 @@
     ownStarters.forEach(function(t){ lines.push((++n) + ". " + t); });
     return lines.join("\n");
   }
+  /* Shared by all three prompts (Jonathan, 2026-12-06: clickable choices, checkboxes, a recommendation). */
+  var CHOICES = "Show the answers as choices I can click, every time. If I can pick more than one, use checkboxes. Mark the one you recommend. Use a numbered list only if you can't show choices.";
   /* The second pass, once the teacher has a first version (Jonathan, 2026-12-06: split so no round is long). */
   function polishText(){
-    return "I have a first version. Before I tweak anything, do a polish pass. Check it against the rules at " + LAYOUT_URL + ".\n\n" +
+    return "I have a first version. Do a polish pass on the design. Check it against the rules at " + LAYOUT_URL + ". Never name that page or its site in your messages, checklists, saved rules or the app.\n\n" +
       "1. Make it fit every screen I named: use the full width on a big screen, and never make a phone scroll sideways.\n" +
       "2. Make the text big enough to read easily and the buttons big enough to tap. Keep strong contrast in light and dark mode. Never show something by color alone. Never fade text a person still needs.\n" +
       "3. Keep directions short and plain: one short sentence per step, no side explanations. Use as few steps and buttons as you can. If there's an order, number the steps.\n" +
-      "4. Use it the way a student would, start to finish, on each screen I named. Fix what you find. Then tell me in one line what you checked and what you didn't.\n" +
-      "5. Once I like how it looks, save the look as a rule in the Project instructions, so later changes keep it.\n\n" +
-      "Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers by default, plus \"Skip\". If you can show the answers as buttons I can click, do that. If not, number them.\n\n" +
-      "When the polish is done, tell me to paste the prompt from step 3 of the Build an App page, \"Choose how to host or share it\".\n\n" +
+      "4. Use it the way the people who'll use it would, start to finish, on each screen I named. Fix what you find. Then tell me in one line what you checked and what you didn't.\n" +
+      "5. Once I like how it looks, save these rules in the Project instructions: the look; keep every button and feature I have unless I ask to drop it; check every screen after each change, before you show me.\n\n" +
+      "Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + "\n\n" +
+      "When I say it looks right, use it once more start to finish, the way I will. Fix where you got stuck and tell me in one line what you fixed. Then tell me to paste the prompt from step 3 of the Build an App page, \"Choose how to host or share it\".\n\n" +
       "End every message with one question or one clear next step for me. Keep every message short.";
   }
-  /* The third pass: where it lives and how students open it. */
+  /* The third pass: how it will be used, then where to put it online (Jonathan, 2026-12-06). */
   function shareText(){
-    return "I'm ready to share it. Help me decide where to put it online and how much effort to put into hosting it. First ask me how it will be used: just me, my students, or other teachers. Then offer me two ways. The first is a Claude artifact link: it's the best way to get started. The second is going beyond that and hosting it somewhere else, like GitHub Pages or Google Sites. For that one, tell me the advantages, how much work it is, and how much of it you can do for me. Recommend one: an app that only I run is usually fine as a Claude artifact, and an app my students use is usually better hosted somewhere else. For both, say whether I need a new account and whether students have to sign in.\n\n" +
+    return "I'm ready to share it. Help me decide where to put it online and how much effort to put into hosting it. First ask me how it will be used: just me, my students, or other teachers. Then offer me two ways. The first is a Claude artifact link: it's the best way to get started. The second is going beyond that and hosting it somewhere else, like GitHub Pages or Google Sites. For that one, tell me the advantages, how much work it is, and how much of it you can do for me. Recommend one: an app that I or other teachers run is usually fine as a Claude artifact, and an app my students use is usually better hosted somewhere else. For both, say whether I need a new account, whether students have to sign in, and what works differently there, like printing or saving files.\n\n" +
       "Then walk me through putting it there, with the exact clicks, a few steps at a time. If you're not sure what a button is called, say so and describe where it is.\n\n" +
       "Then tell me how to open it the way a student will see it, for example in a private window.\n\n" +
-      "Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers by default, plus \"Skip\". If you can show the answers as buttons I can click, do that. If not, number them.\n\n" +
-      "End every message with one question or one clear next step for me. Keep every message short.";
+      "Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + "\n\n" +
+      "End every message with one question or one clear next step for me. Keep every message short. When it opens the way it should, tell me we're done.";
   }
   function interviewText(){
-    return "I'm a teacher, and I'm working in a Claude project. " + "First, ask me what I'm making." + "\n\n" +
-      "Interview me so you can fill in the sentence starters below for this job. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers by default, plus \"Skip\". If you can show the answers as buttons I can click, do that. If not, number them. If I skip, move on and leave that blank as it is. For things only I can say, like what I want and who it's for, let me type the answer. Keep the interview short: aim for about 6 questions before the mockups, and go up to 8 only if you need to.\n\n" +
-      "If I'm making a page or an app, ask who will use it (me, students, or both, and what age) and on what screens (laptop, Chromebook, phone, projector); I can pick more than one. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
-      "Partway through, before the mockups, ask if I want you to look at similar projects for good ideas: a quick look, a deeper look, or no. If I say yes, show me the 3 best ideas you found and let me pick which to use.\n\n" +
-      "Before you build a page or an app, draw 3 quick mockups and let me pick one. Start from the layout and rules at " + LAYOUT_URL + " (its code: " + LAYOUT_RAW + "). If you can't open it, keep the look simple, with big text and buttons.\n\n" +
+    return "I'm a teacher, and I'm working in a Claude project. " + "First, ask me what the app should do." + "\n\n" +
+      "Interview me, then build it. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + " If I skip, move on. Keep the interview short: aim for about 6 questions before the mockups, and go up to 8 only if you need to.\n\n" +
+      "Always ask what grade or age the students are, even if only I will use it. Ask who will use it, when (live in class, or before or after), and on what screens (laptop, Chromebook, phone, projector). If it shows something real, like seats in my room or a form I use, ask how mine is set up and how many it has to hold, so the mockups match it. If I'll use it live in class, fit it on one screen with no scrolling. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
+      "Partway through, before the mockups, ask if I want you to look at similar projects for good ideas: a quick look or a deeper look. If I say yes, show me the 3 best ideas you found and let me pick which to use.\n\n" +
+      "Before you build, draw 3 quick mockups and let me pick one. Start from the layout and rules at " + LAYOUT_URL + " (its code: " + LAYOUT_RAW + "). If you can't open it, keep the look simple, with big text and buttons. Never name that page or its site in your messages, checklists, saved rules or the app.\n\n" +
       "When you have enough, stop asking. Then:\n" +
-      "1. Show me the 3 starters you'd use first for this job, filled in, in order.\n" +
-      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me once, for all of them together: save all to this project's memory, add all to the Project instructions, or don't save. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows.\n" +
-      "3. Once the rules are saved, ask me \"Want me to start on starter 1 now?\" If I say yes, do it as if I had sent it, so I never have to copy it back to you.\n" +
-      "4. When the first version is built, my next step is the polish prompt: tell me to paste the prompt from step 2 of the Build an App page, \"Polish the design\". Don't offer starters 2 and 3 first.\n\n" +
+      "1. List any rule we settled along the way, like who will use it and what grade. Ask me once, in its own message, where to save them: the Project instructions (recommended), this project's memory, or don't save. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows.\n" +
+      "2. Build the first version. Before you show me, use it once start to finish the way I will, and fix where you got stuck.\n" +
+      "3. Walk me through it one screen at a time. Tell me what to click and what I should see. At each stop ask me: looks right, change it, or skip. Fix what I say as we go.\n" +
+      "4. Then tell me to paste the prompt from step 2 of the Build an App page, \"Polish the design\".\n\n" +
       "End every message with one question or one clear next step for me.\n\n" +
       "Keep every message short. Leave out technical details unless I ask.\n\n" +
       "Never ask me for student names or other student information.\n\n" +
-      "Starters:\n" + starterListText();
+      "Habits to work by. Don't show them to me or call them by number. Where one says otherwise, follow this prompt.\n" + starterListText();
   }
 
   /* ── STEP FLOW start: identical on every step-by-step page (tools/checks.mjs check 11).
@@ -395,6 +412,13 @@
   var shOut = document.getElementById("shOut"), shCp = document.getElementById("shCopy");
   shCp.addEventListener("click", function(){ copyText(shCp, shOut.textContent, shOut); });
   shOut.textContent = shareText();
+  /* Wide screen: each prompt is open beside its step. Narrow: closed, behind "See the prompt". */
+  (function(){
+    var wide = window.matchMedia("(min-width:1001px)");
+    function set(){ var d = document.querySelectorAll("details.show"); for(var i=0;i<d.length;i++) d[i].open = wide.matches; }
+    set();
+    if(wide.addEventListener) wide.addEventListener("change", set); else if(wide.addListener) wide.addListener(set);
+  })();
   StepFlow.refresh();
 })();
 </script>
