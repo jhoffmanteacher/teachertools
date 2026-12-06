@@ -16,7 +16,8 @@
 //      its visitor id, and reads nothing a teacher typed or stored
 //  10  every page that takes a roster file (id="rosterFile") holds the same ROSTER READER block,
 //      byte for byte, so a parser fix reaches every roster tool, and the same drop area (markup
-//      and ROSTER DROP CSS), so every roster upload takes several files by picking or dropping
+//      and ROSTER DROP CSS), so every roster upload takes several files by picking or dropping, and
+//      the same Clear roster button and handler
 //  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
 //      (script) blocks, byte for byte, and one number circle per step
 
@@ -173,12 +174,17 @@ rosterPages.forEach(f => {
   const a = src.indexOf(DROP_CSS);
   if (a < 0) { p10.push(`${f}: has no ROSTER DROP CSS`); return; }
   const css = src.slice(a, src.indexOf('\n', src.indexOf('.drop.over>span', a)));
-  const both = m[0] + '\n' + css;
+  // Clear roster: the same button and the same two-press handler on every roster page.
+  const cm = src.match(/<div class="row" id="clearRow" hidden>[\s\S]*?<\/div>/);
+  const ca = src.indexOf('  /* ---------- Clear roster (the same on every roster page)');
+  if (!cm || ca < 0) { p10.push(`${f}: has no Clear roster button (#clearRow) or its shared handler`); return; }
+  const ch = src.slice(ca, src.indexOf('\n  });\n', ca));
+  const both = m[0] + '\n' + css + '\n' + cm[0] + '\n' + ch;
   if (firstDrop === null) firstDrop = { both, f };
-  else if (both !== firstDrop.both) p10.push(`${f}: drop area or ROSTER DROP CSS differs from ${firstDrop.f}`);
+  else if (both !== firstDrop.both) p10.push(`${f}: drop area, ROSTER DROP CSS or Clear roster differs from ${firstDrop.f}`);
 });
 if (rosterPages.length < 4) p10.push(`only ${rosterPages.length} roster pages found; expected at least 4`);
-check('10', `roster reader and drop area are the same on every roster page (${rosterPages.length} pages)`, p10);
+check('10', `roster reader, drop area and Clear roster are the same on every roster page (${rosterPages.length} pages)`, p10);
 
 // 11 — the step-by-step pages (the ones with <main id="flow">) share one look and one step flow:
 // the SITE LOOK block of CSS and the STEP FLOW block of script. Pages drifted apart when each kept

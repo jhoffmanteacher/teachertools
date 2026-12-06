@@ -317,6 +317,9 @@
           <span>or drop roster files here</span>
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" multiple hidden>
         </div>
+        <div class="row" id="clearRow" hidden>
+          <button type="button" class="quiet" id="bClearRoster">Clear roster</button>
+        </div>
         <p class="hint" id="upStatus"></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
@@ -1982,6 +1985,7 @@
      is rewritten as tidy lines to match. One Undo step per field edited. */
   var nameEditMarked = false;
   function renderNames(){
+    showClear();
     var list = state.students.map(function(s){
       return { first: s.given || s.first, last: s.last, goesBy: s.given ? s.first : "", name: s.first };
     });
@@ -2045,6 +2049,7 @@
   });
   $("fClass").addEventListener("input", function(){ render(); });
   $("roster").addEventListener("input", function(){
+    showClear();
     if(!$("picker").hidden && room.items.length === 0){
       var n = parseRoster($("roster").value).length;
       if(n && $("pickN")) $("pickN").value = n;
@@ -2619,6 +2624,30 @@
       if(r.errors.length) status(($("upStatus").textContent + " " + r.errors.join(" ")).trim());
     });
   }
+  /* ---------- Clear roster (the same on every roster page) ----------
+     Shown while the roster box holds names. A second press within 4 seconds
+     empties this class's roster (clearRoster, this page's own). */
+  var clearTimer = null;
+  function showClear(){ $("clearRow").hidden = !$("roster").value.trim(); }
+  $("bClearRoster").addEventListener("click", function(){
+    var btn = this, n = Roster.read($("roster").value).length;
+    if(!clearTimer){
+      btn.textContent = "Clear all " + n + " name" + (n === 1 ? "" : "s") + "? Press again";
+      clearTimer = setTimeout(function(){ clearTimer = null; btn.textContent = "Clear roster"; }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer); clearTimer = null; btn.textContent = "Clear roster";
+    clearRoster();
+    showClear();
+    $("upStatus").textContent = "Roster cleared.";
+    $("roster").focus();
+  });
+  function clearRoster(){
+    mark("clearing the roster", true);
+    $("roster").value = "";
+    readRoster(); selSeat = selBench = null; render();
+  }
+
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
   $("rosterFile").addEventListener("change", function(e){
     var fs = Array.prototype.slice.call(e.target.files || []);
