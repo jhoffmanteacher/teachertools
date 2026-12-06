@@ -26,7 +26,7 @@
 //  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
 //      (the Paper look uses system fonts); no other page holds the block
 //  14  every page but the look picker, which Claude reads as a sample (NO_TOP_BAR), has the top and bottom bars: the
-//      same TOP BAR CSS block byte for byte, a .topbar holding the Home link and the site name ("Claude Prompts &
+//      same TOP BAR CSS block byte for byte, a .topbar holding the Home link (not on the shelf) and the site name ("Claude Prompts &
 //      Productivity Tools for Teachers"), a .botbar after the content holding the quick-links list, and topbar.js,
 //      which adds the date and clock and fills the list
 
@@ -287,6 +287,9 @@ for (const f of barPages) {
   if (a < 0 || b < a) { p14.push(`${f}: has no TOP BAR CSS block`); continue; }
   if (src.indexOf('/* ── TOP BAR start', a + 1) >= 0) { p14.push(`${f}: holds the TOP BAR block twice`); continue; }
   const block = src.slice(a, b);
+  // A <style> with an id is one a page's script rewrites (the poster's @page size): the bar would lose its look.
+  const styleTag = src.slice(0, a).match(/<style[^>]*>(?![\s\S]*<style)/);
+  if (styleTag && /\sid=/.test(styleTag[0])) p14.push(`${f}: the TOP BAR block sits in ${styleTag[0]}, which the page's script rewrites`);
   if (firstBar === null) { firstBar = block; firstBarPg = f; }
   else if (block !== firstBar) {
     const x = block.split('\n'), y = firstBar.split('\n');
@@ -295,7 +298,9 @@ for (const f of barPages) {
   }
   const bar = (src.match(/<(nav|header) class="topbar"[^>]*>([\s\S]*?)<\/\1>/) || [])[2];
   if (!bar) { p14.push(`${f}: no <nav class="topbar"> (or <header class="topbar">)`); continue; }
-  if (!/<a class="home" href="index\.html"/.test(bar)) p14.push(`${f}: the top bar has no Home link (a.home to index.html)`);
+  // The shelf is home, so its bar has no Home link (Jonathan, 2026-12-06); every other page has exactly one.
+  if (f === 'index.html') { if (/class="home"/.test(src)) p14.push('index.html: the shelf shows a Home link; it is the home page'); }
+  else if (!/<a class="home" href="index\.html"/.test(bar)) p14.push(`${f}: the top bar has no Home link (a.home to index.html)`);
   if (!bar.includes('class="site">' + SITE_NAME + '<')) p14.push(`${f}: the top bar does not name the site ("${SITE_NAME}")`);
   const bot = (src.match(/<nav class="botbar"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
   if (!bot || !/<ul class="tb-links"/.test(bot)) p14.push(`${f}: no bottom bar with the quick-links list (nav.botbar > ul.tb-links)`);
@@ -303,7 +308,7 @@ for (const f of barPages) {
   const tb = src.indexOf('class="topbar"'), wrapAt = src.indexOf('<div class="wrap"');
   if (/<h1[\s>]/.test(src.slice(0, tb)) || (wrapAt >= 0 && wrapAt < tb))
     p14.push(`${f}: the top bar is not the first thing on the page`);
-  if ((src.match(/<a class="home"/g) || []).length !== 1) p14.push(`${f}: has more than one Home link; the top bar holds it`);
+  if (f !== 'index.html' && (src.match(/<a class="home"/g) || []).length !== 1) p14.push(`${f}: has more than one Home link; the top bar holds it`);
   if (!/<script src="topbar\.js" defer><\/script>/.test(src)) p14.push(`${f}: does not load topbar.js (date, clock and quick links)`);
 }
 if (!existsSync(join(ROOT, 'topbar.js'))) p14.push('topbar.js is missing');

@@ -180,9 +180,12 @@
     padding:6px max(28px, calc((100% - 1600px) / 2 + 28px));background:var(--tb-bg);
     color:var(--tb-ink);font:19px/1.2 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left}
   @media (prefers-color-scheme:dark){ .topbar,.botbar{--tb-bg:#19212a;--tb-line:#2d3845;--tb-ink:#e7ecf2;--tb-accent:#86b4ff;--tb-ctl:#6b7a8b;--tb-muted:#9ba8b7} }
-  .topbar{margin:0 0 8px;border-bottom:1px solid var(--tb-line)}
-  .topbar a.home{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;font-size:19px;font-weight:700;
-    color:var(--tb-accent);text-decoration:none;white-space:nowrap}
+  /* Home sits at the window's far left, in a slot every page keeps (the shelf leaves it empty), so the
+     site name starts at the same spot on every page (Jonathan, 2026-12-06). */
+  .topbar{position:relative;min-height:57px;margin:0 0 8px;padding-left:max(130px, calc((100% - 1600px) / 2 + 28px));
+    border-bottom:1px solid var(--tb-line)}
+  .topbar a.home{position:absolute;left:16px;top:6px;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;
+    font-size:19px;font-weight:700;color:var(--tb-accent);text-decoration:none;white-space:nowrap}
   .topbar .site{margin:0;font:700 23px/1.2 "Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:-.01em;
     color:var(--tb-ink);min-width:0;flex:0 1 auto}
   /* Today's date and a small analog clock, far right (topbar.js draws and updates them). */
@@ -214,6 +217,8 @@
   }
   @media (max-width:520px){
     .topbar,.botbar{padding:4px 14px 8px;column-gap:14px}
+    .topbar{padding-left:112px}
+    .topbar a.home{left:14px;top:4px}
     .botbar{padding-top:6px}
     .topbar .site{font-size:19px;flex:1 1 0}
     .topbar .tb-now{margin-left:0;width:100%;min-height:36px}
