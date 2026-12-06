@@ -1203,13 +1203,26 @@
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster instead."); return; }
-    var p = state.periods[state.cur], multi = groups.length > 1, here = !multi || !p.text.trim();
+    // Where each class goes (the pocket poster's rule): the saved class with
+    // the same name (an updated roster); else the one on screen, when it's
+    // empty or the file names no period; else a new class. A file for another
+    // period never overwrites the class on screen. The class keeps what
+    // follows its students by name (picks and absences).
+    var multi = groups.length > 1, cur = state.cur, used = {}, first = -1;
+    var key = function(l){ return String(l || "").trim().replace(/^period\s*/i, "").toLowerCase(); };
     groups.forEach(function(g, i){
-      var t = p;
-      if(i > 0 || !here){ t = blankPeriod(); state.periods.push(t); if(i === 0) state.cur = state.periods.length - 1; }
+      var at = -1, k = key(g.label);
+      if(k) state.periods.forEach(function(q, j){ if(at < 0 && !used[j] && key(q.label) === k) at = j; });
+      var here = state.periods[cur];
+      if(at < 0 && !used[cur] && (!here.text.trim() || (!k && !multi))) at = cur;
+      if(at < 0){ state.periods.push(blankPeriod()); at = state.periods.length - 1; }
+      used[at] = true;
+      if(i === 0) first = at;
+      var t = state.periods[at];
       t.text = Roster.tidy(g.students);
       if(g.label) t.label = "Period " + g.label;
     });
+    state.cur = first;
     persist(); showPeriod(); checkPoster();
     $("names").open = true;
     status(Roster.found(groups, fname, function(l){ return "Period " + l; }) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
