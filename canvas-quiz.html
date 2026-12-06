@@ -504,14 +504,16 @@
 
   function parse(raw){
     var text = String(raw || "").replace(/\r\n?/g, "\n");
-    var fence = text.match(/```[^\n]*\n([\s\S]*?)```/);
-    if(fence) text = fence[1];
+    // Claude may split the quiz over more than one code block: read them all, in order.
+    var fences = [], fm, FENCE = /```[^\n]*\n([\s\S]*?)```/g;
+    while((fm = FENCE.exec(text))) fences.push(fm[1]);
+    if(fences.length) text = fences.join("\n");
     var quiz = { title: "", instructions: [], questions: [], problems: [], notes: [] };
     var cur = null;
 
     text.split("\n").forEach(function(line, i){
       var l = tidy(line), m;
-      if(!l) return;
+      if(!l){ if(cur && cur.text.length) cur.gap = true; return; }
       if((m = l.match(HEAD))){
         cur = { num: +m[1], bracket: m[2], kind: kindOf(m[2]), points: null, text: [], choices: [], pairs: [], extras: [], answers: [], errs: [], line: i + 1, stage: "text" };
         // ".5 points" and "1,5 points" (a decimal comma) are half points.
@@ -534,6 +536,9 @@
     });
 
     quiz.questions.forEach(function(q, i){ check(q, i, quiz); });
+    // A whole reply pasted without its code block: what Claude wrote after the quiz lands in a last essay question.
+    var lastQ = quiz.questions[quiz.questions.length - 1];
+    if(lastQ && lastQ.kind === "essay" && lastQ.paras > 1) quiz.notes.push("Check the end of question " + lastQ.num + ". Text after the quiz may have been pasted in.");
     if(!quiz.questions.length && text.trim()) quiz.problems.push("No questions found. Each question needs a number line like “1. [multiple choice, 1 point]”.");
     if(!quiz.title && quiz.questions.length){ quiz.title = "Quiz from Claude"; quiz.notes.push("No Title: line, so the quiz is called “Quiz from Claude”. You can rename it in Canvas."); }
     quiz.questions.forEach(function(q){
@@ -591,7 +596,7 @@
       }
       if(/^\*\s*[a-z]\s*[).]/i.test(l) && !q.lost && q.kind && q.kind !== "mc" && q.kind !== "ma"){ q.errs.push("the line “" + short(l) + "” looks like a choice, but this question has none. Check that each number line has [type, points]."); return; }
     }
-    if(q.stage === "text") q.text.push(l);
+    if(q.stage === "text"){ if(q.gap) q.paras = (q.paras || 1) + 1; q.gap = false; q.text.push(l); }
     else q.errs.push("couldn't read the line “" + short(l) + "”.");
   }
 
