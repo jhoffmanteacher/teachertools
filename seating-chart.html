@@ -384,7 +384,7 @@
         <div class="drop" id="rosterDrop">
           <button type="button" id="bUpload">Upload roster</button>
           <span>or drop roster files here</span>
-          <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" multiple hidden>
+          <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf" multiple hidden>
         </div>
         <div class="row" id="clearRow" hidden>
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
@@ -1028,7 +1028,7 @@
     }
 
     /* ---- several files at once, and drag and drop ---- */
-    var ROSTER_FILE = /\.(csv|tsv|txt|xlsx|pdf)$/i;
+    var ROSTER_FILE = /\.(csv|tsv|txt|xlsx|xls|pdf)$/i;
     // A class with no period named in it, when several files come in: the
     // number after "period", "per" or "p" in the file name ("period-2.csv",
     // "Per 4.xlsx", "p3.csv" -> 2, 4, 3). Any other file name ("English 9.csv",
@@ -1056,6 +1056,9 @@
       return Promise.all(list.map(function(f){
         if(!ROSTER_FILE.test(f.name) && f.type !== "application/pdf")
           return { f: f, err: f.name + " isn't a roster file. Use a spreadsheet, a PDF or a text file." };
+        // An old Excel file (.xls) can't be read here: say how to make one that can.
+        if(/\.xls$/i.test(f.name))
+          return { f: f, err: (many ? f.name + ": " : "") + "This is an old Excel file. Save it as .xlsx or CSV, then upload it." };
         return readFile(f).then(function(t){ return { f: f, groups: split(t) }; },
           function(err){ return { f: f, err: (many ? f.name + ": " : "") + fileError(err) }; });
       })).then(function(res){
@@ -1065,7 +1068,11 @@
           if(r.err){ errors.push(r.err); return; }
           var n = 0;
           r.groups.forEach(function(g){ n += g.students.length; });
-          if(!n){ errors.push("No names found in " + r.f.name + ". Try pasting the roster instead."); return; }
+          if(!n){
+            var pdf = /\.pdf$/i.test(r.f.name) || r.f.type === "application/pdf";
+            errors.push("No names found in " + r.f.name + (pdf ? ". If it's a scan, the names are pictures. Type them instead." : ". Try pasting the roster instead."));
+            return;
+          }
           ok.push(r.f.name);
           r.groups.forEach(function(g){
             if(!g.students.length) return;
