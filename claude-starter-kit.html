@@ -9,11 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   BUILD AN APP - CLAUDE STARTER KIT — the short version (2026-12-05).
-  Five steps, top to bottom: copy the interview prompt, paste it into a new Claude project, answer
-  Claude's questions until it builds a first version, then copy the polish prompt, then the share
-  prompt (Jonathan, 2026-12-06: three short rounds, not one long one; every prompt tells Claude to
-  ask follow-up questions often, with 3 or 4 answers, clickable where it can). Both prompts point Claude to app-template.html,
-  the sample layout page, so a teacher's app starts with this site's look. The starters themselves, with
+  Three steps, top to bottom, one per prompt (Jonathan, 2026-12-06: three short rounds, not one
+  long one): 1 copy the interview prompt and paste it into a new Claude project, where Claude asks
+  what the teacher is making and builds a first version; 2 the polish prompt; 3 the share prompt.
+  Every prompt tells Claude to ask follow-up questions often, with 3 or 4 answers, clickable where
+  it can. The first two prompts point Claude to app-template.html, the sample layout page, so a
+  teacher's app starts with this site's look. The starters themselves, with
   their blanks and Copy buttons, live on sentence-starters.html.
 
   One self-contained page: no library, no build step, no call to any outside
@@ -28,7 +29,7 @@
   stars and the teacher's own starters under STORE_KEY. This page only READS
   that key, once, for the teacher's own starters, which it adds to the
   prompt's list. It never writes or deletes anything, so the saved data stays
-  where it was. "What are you making?" is not saved.
+  where it was. The page has no "What are you making?" box (Jonathan, 2026-12-06): Claude asks first.
 -->
 <style>
   /* ── SITE LOOK start: the one look for the step-by-step pages. This block is identical on every one of
@@ -115,7 +116,6 @@
   /* ── This page only ── */
   h1{max-width:24ch}
   .flabel{display:block;font-weight:700;margin:0 0 4px}
-  #making{max-width:70ch;margin:0 0 8px}
   .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;max-height:20em;overflow:auto}
   @media print{ .out{max-height:none;overflow:visible} }
   .more{margin:24px 0 40px;color:var(--muted)}
@@ -134,33 +134,18 @@
     <section class="step" data-step="copy" aria-labelledby="hCopy">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopy">Copy the prompt.</h2>
-        <label class="flabel" for="making">What are you making? (optional)</label>
-        <textarea id="making" rows="2" autocomplete="off"></textarea>
-        <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
-        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button></div>
+        <h2 id="hCopy">Copy the prompt and paste it in a new Claude project.</h2>
+        <p>In Claude, open <strong>Projects</strong>, choose <strong>New project</strong> and name it. Paste the prompt in its chat and send it.</p>
+        <p>Claude asks what you want to make, then builds a first version. Click an answer or type its number. Say “Skip” when you don't know.</p>
+        <div class="btns">
+          <button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button>
+          <a class="btn" href="https://claude.ai/projects" target="_blank" rel="noopener">Open Claude projects<span class="sr"> (opens in a new tab)</span></a>
+        </div>
         <p class="sr" id="reqSt" role="status"></p>
+        <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
         <details><summary>See the prompt</summary>
           <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
         </details>
-      </div>
-    </section>
-
-    <section class="step" data-step="claude" aria-labelledby="hClaude">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hClaude">In Claude, make a new project and paste the prompt.</h2>
-        <p>Open <strong>Projects</strong>, choose <strong>New project</strong> and name it. Paste the prompt in its chat and send it.</p>
-        <div class="btns"><a class="btn main" href="https://claude.ai/projects" target="_blank" rel="noopener" data-act="claude">Open Claude projects<span class="sr"> (opens in a new tab)</span></a></div>
-        <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
-      </div>
-    </section>
-
-    <section class="step" data-step="answer" aria-labelledby="hAnswer">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hAnswer">Answer Claude's questions. It builds a first version.</h2>
-        <p>Click an answer or type its number. Say “Skip” when you don't know.</p>
       </div>
     </section>
 
@@ -263,7 +248,6 @@
     ownStarters.forEach(function(t){ lines.push((++n) + ". " + t); });
     return lines.join("\n");
   }
-  function makingText(){ return document.getElementById("making").value.replace(/\s+/g, " ").trim(); }
   /* The second pass, once the teacher has a first version (Jonathan, 2026-12-06: split so no round is long). */
   function polishText(){
     return "I have a first version. Before I tweak anything, do a polish pass. Check it against the rules at " + LAYOUT_URL + ".\n\n" +
@@ -285,8 +269,7 @@
       "End every message with one question or one clear next step for me. Keep every message short.";
   }
   function interviewText(){
-    var m = makingText();
-    return "I'm a teacher, and I'm working in a Claude project. " + (m ? "I want to make this: " + m : "First, ask me what I'm making.") + "\n\n" +
+    return "I'm a teacher, and I'm working in a Claude project. " + "First, ask me what I'm making." + "\n\n" +
       "Interview me so you can fill in the sentence starters below for this job. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers by default, plus \"Skip\". If you can show the answers as buttons I can click, do that. If not, number them. If I skip, move on and leave that blank as it is. For things only I can say, like what I want and who it's for, let me type the answer. Keep the interview short: aim for about 6 questions before the mockups, and go up to 8 only if you need to.\n\n" +
       "If I'm making a page or an app, ask who will use it (me, students, or both, and what age) and on what screens (laptop, Chromebook, phone, projector); I can pick more than one. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
       "Partway through, before the mockups, ask if I want you to look at similar projects for good ideas: a quick look, a deeper look, or no. If I say yes, show me the 3 best ideas you found and let me pick which to use.\n\n" +
@@ -400,13 +383,11 @@
     } else fail();
   }
 
-  var making = document.getElementById("making");
   var out = document.getElementById("reqOut");
   var cp = document.getElementById("reqCopy");
   var polOut = document.getElementById("polOut");
   var polCp = document.getElementById("polCopy");
   function draw(){ out.textContent = interviewText(); }
-  making.addEventListener("input", draw);
   cp.addEventListener("click", function(){ draw(); copyText(cp, out.textContent, out); });
   polCp.addEventListener("click", function(){ copyText(polCp, polOut.textContent, polOut); });
   draw();
