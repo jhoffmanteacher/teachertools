@@ -68,10 +68,11 @@
 
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
   /* Buttons: primary (.main) = filled accent, one per step; secondary = card color with a visible border. */
-  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
-  button:hover{border-color:var(--accent)}
-  button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-  button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  button,a.btn{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  a.btn{display:inline-flex;align-items:center;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent)}
+  button.main,a.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button.main:hover,a.btn.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
   button:disabled{opacity:.5;cursor:not-allowed}
   button:disabled:hover{border-color:var(--ctl-line)}
   button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
@@ -113,25 +114,10 @@
   </header>
 
   <main id="flow">
-    <section class="step" data-step="pick" aria-labelledby="hPick">
-      <div class="num" aria-hidden="true"></div>
-      <div><h2 id="hPick">Pick a handout you already use.</h2></div>
-    </section>
-
-    <section class="step" data-step="open" aria-labelledby="hOpen">
-      <div class="num" aria-hidden="true"></div>
-      <div><h2 id="hOpen">Open <a href="https://claude.ai/new" target="_blank" rel="noopener" data-act="open">Claude</a> and start a new chat.</h2></div>
-    </section>
-
-    <section class="step" data-step="attach" aria-labelledby="hAttach">
-      <div class="num" aria-hidden="true"></div>
-      <div><h2 id="hAttach">Attach your handout, plus anything for the new content.</h2></div>
-    </section>
-
     <section class="step" data-step="copy" aria-labelledby="hCopy">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopy">Copy the request, paste it into the chat and send.</h2>
+        <h2 id="hCopy">Copy the request.</h2>
         <div class="btns"><button class="main" id="copy" data-act="copy" type="button">Copy the request</button></div>
         <p class="status" id="st" role="status"></p>
         <details>
@@ -141,14 +127,20 @@
       </div>
     </section>
 
-    <section class="step" data-step="answer" aria-labelledby="hAnswer">
+    <section class="step" data-step="claude" aria-labelledby="hClaude">
       <div class="num" aria-hidden="true"></div>
-      <div><h2 id="hAnswer">Answer Claude's questions.</h2></div>
+      <div>
+        <h2 id="hClaude">In Claude, attach your handout and paste the request.</h2>
+        <p class="muted">Add anything for the new content.</p>
+        <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claude">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
+      </div>
     </section>
 
-    <section class="step" data-step="download" aria-labelledby="hDl">
+    <section class="step" data-step="answer" aria-labelledby="hAnswer">
       <div class="num" aria-hidden="true"></div>
-      <div><h2 id="hDl">Download the file Claude makes.</h2></div>
+      <div>
+        <h2 id="hAnswer">Answer Claude's questions, then download the file.</h2>
+      </div>
     </section>
 
     <div class="cards">

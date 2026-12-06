@@ -75,10 +75,11 @@
 
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
   /* Buttons: primary (.main) = filled accent, one per step; secondary = card color with a visible border. */
-  button{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
-  button:hover{border-color:var(--accent)}
-  button.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-  button.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  button,a.btn{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  a.btn{display:inline-flex;align-items:center;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent)}
+  button.main,a.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button.main:hover,a.btn.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
   button:disabled{opacity:.5;cursor:not-allowed}
   button:disabled:hover{border-color:var(--ctl-line)}
   button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
@@ -166,25 +167,10 @@
       </div>
     </section>
 
-    <section class="step" data-for="both" data-step="open" hidden aria-labelledby="hOpen">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hOpen">Open <a id="openClaude" data-act="open" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> and start a new chat.</h2>
-      </div>
-    </section>
-
-    <section class="step" data-for="convert" data-step="attach" hidden aria-labelledby="hAttach">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hAttach">Upload your quiz to the Claude chat by attaching it.</h2>
-        <p class="muted">A document or a photo works. Include the answer key.</p>
-      </div>
-    </section>
-
     <section class="step" data-for="convert" data-step="copyC" hidden aria-labelledby="hCopyC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopyC">Copy the request, paste it into the chat and send.</h2>
+        <h2 id="hCopyC">Copy the request.</h2>
         <div class="btns"><button class="main" id="copyConvert" data-act="copyC" type="button">Copy the request</button></div>
         <p class="status" id="stConvert" role="status"></p>
         <details>
@@ -197,8 +183,7 @@
     <section class="step" data-for="write" data-step="copyW" hidden aria-labelledby="hCopyW">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopyW">Copy the request, paste it into the chat and send.</h2>
-        <p class="muted">Attach anything you want the quiz built on.</p>
+        <h2 id="hCopyW">Copy the request.</h2>
         <div class="btns"><button class="main" id="copyWrite" data-act="copyW" type="button">Copy the request</button></div>
         <p class="status" id="stWrite" role="status"></p>
         <details>
@@ -208,18 +193,28 @@
       </div>
     </section>
 
-    <section class="step" data-for="write" data-step="answer" hidden aria-labelledby="hAnswer">
+    <section class="step" data-step="claudeC" data-for="convert" hidden aria-labelledby="hClaudeC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hAnswer">Answer Claude's questions.</h2>
-        <p class="muted">Say "skip" to any you don't care about.</p>
+        <h2 id="hClaudeC">In Claude, attach your quiz and paste the request.</h2>
+        <p class="muted">A document or a photo works. Include the answer key.</p>
+        <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeC">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
+      </div>
+    </section>
+
+    <section class="step" data-step="claudeW" data-for="write" hidden aria-labelledby="hClaudeW">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hClaudeW">In Claude, paste the request and answer the questions.</h2>
+        <p class="muted">Attach anything you want the quiz built on. Say "skip" to any you don't care about.</p>
+        <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeW">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
     </section>
 
     <section class="step" data-for="both" data-step="paste" hidden aria-labelledby="hPaste">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hPaste">Copy Claude's quiz and paste it here.</h2>
+        <h2 id="hPaste">Paste Claude's quiz here, then download the file.</h2>
         <div class="two">
           <div>
             <label class="big" for="paste">Claude's quiz</label>
@@ -237,25 +232,18 @@
           <div>
             <p class="big">Preview</p>
             <div id="summary" class="sum none" role="status">Paste a quiz to see it here.</div>
+            <div class="btns"><button class="main" id="download" data-act="paste" type="button" disabled>Download the quiz file</button></div>
+            <p class="status" id="stDl" role="status"></p>
             <div id="preview"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="step" data-for="both" data-step="download" hidden aria-labelledby="hDl">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hDl">Download the Canvas quiz file.</h2>
-        <div class="btns"><button class="main" id="download" data-act="download" type="button" disabled>Download the Canvas quiz file (.zip)</button></div>
-        <p class="status" id="stDl" role="status"></p>
-      </div>
-    </section>
-
     <section class="step" data-for="both" data-step="import" hidden aria-labelledby="hImport">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hImport">Import it into Canvas.</h2>
+        <h2 id="hImport">Import the file into Canvas.</h2>
         <div class="two">
           <ul>
             <li>In your course, click <b>Settings</b>, then <b>Import Course Content</b>.</li>
@@ -729,7 +717,7 @@
       sum.appendChild(ul);
     }
     $("download").disabled = !ok;
-    $("stDl").textContent = ok ? "" : "Fix the questions marked in the preview first. You can edit the text in the box, or ask Claude to fix them.";
+    $("stDl").textContent = ok ? "" : "You can fix the text in the box, or ask Claude to fix it.";
 
     box.appendChild(el("p", "qtitle", quiz.title));
     if(quiz.instructions) box.appendChild(el("p", "qinstr", quiz.instructions));
@@ -761,7 +749,7 @@
   var saveT;
   function changed(){
     render();
-    StepFlow.undo("download");
+    StepFlow.undo("paste");
     StepFlow.refresh();
     clearTimeout(saveT);
     saveT = setTimeout(function(){
@@ -875,9 +863,6 @@
   function holdWidth(btn){ if(!btn.style.minWidth) btn.style.minWidth = btn.offsetWidth + "px"; }
   /* ── STEP FLOW end ── */
 
-  StepFlow.check = function(name){
-    if(name === "paste") return !!(current && current.questions.length && !current.problems.length);
-  };
   StepFlow.onPath = function(){ changed(); };
   function showPath(p){ StepFlow.setPath(p === "convert" || p === "write" ? p : ""); }
 
