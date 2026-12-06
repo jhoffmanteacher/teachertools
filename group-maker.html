@@ -130,6 +130,8 @@
     border:2px solid var(--accent);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-60%);white-space:nowrap}
   body.dragname{cursor:grabbing;-webkit-user-select:none;user-select:none}
   .stamp{margin:12px 0 0}
+  #ruleNote{margin:4px 0 0}
+  #ruleNote button{padding:4px 0;border-width:0;font-size:1em}
   .emptygroups{display:grid;place-items:center;min-height:150px;margin:0;text-align:center;color:var(--muted);font-size:1.25rem}
 
   /* Eight group colours, readable in light and dark. */
@@ -445,6 +447,7 @@
       <p class="sronly" id="moveHelp">Press the left or right arrow key to move this name to another group, or up or down to move it within its group.</p>
       <p class="sronly" id="moveSay" role="status"></p>
       <p class="hint stamp hidewhenshow" id="stamp"></p>
+      <p class="hint stamp hidewhenshow" id="ruleNote" hidden>One Teacher settings rule could not be met. <button type="button" class="quiet" id="bOpenSecret">Open Teacher settings</button>.</p>
     </section>
   </div>
 </div>
@@ -1522,7 +1525,16 @@
     $("secretNote").textContent = bad.length
       ? "These could not be kept apart with this many groups: " + bad.map(function(pr){ return shown(byKey[pr[0]]) + " and " + shown(byKey[pr[1]]); }).join("; ") + ". Try more groups."
       : "";
+    // Under the groups, no names: just a pointer to the note in this drawer
+    // (never on the projector or the printout: hidewhenshow, and print shows #printArea only).
+    $("ruleNote").hidden = !bad.length;
   }
+  $("bOpenSecret").addEventListener("click", function(){
+    var d = $("secret");
+    d.open = true;
+    $("secretNote").scrollIntoView({ behavior: "smooth", block: "center" });
+    d.querySelector("summary").focus({ preventScroll: true });
+  });
   $("bClearTags").addEventListener("click", function(){ cur().tags = {}; persist(); render(); });
   $("bApart").addEventListener("click", function(){
     var a = $("apA").value, b = $("apB").value, p = cur();
