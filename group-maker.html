@@ -1979,9 +1979,11 @@
     $("upStatus").textContent = "Roster cleared.";
     $("roster").focus();
   });
+  // Names, absences and groups only. Tags and never-together pairs stay saved
+  // (as when a name is deleted from the box) and come back with the student.
   function clearRoster(){
     var p = cur();
-    p.text = ""; p.absent = []; p.groups = null; p.made = ""; p.tags = {}; p.apart = [];
+    p.text = ""; p.absent = []; p.groups = null; p.made = "";
     persist(); showPeriod();
   }
 
