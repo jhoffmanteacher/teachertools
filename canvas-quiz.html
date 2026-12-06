@@ -496,7 +496,7 @@
     var text = String(raw || "").replace(/\r\n?/g, "\n");
     var fence = text.match(/```[^\n]*\n([\s\S]*?)```/);
     if(fence) text = fence[1];
-    var quiz = { title: "", instructions: "", questions: [], problems: [], notes: [] };
+    var quiz = { title: "", instructions: [], questions: [], problems: [], notes: [] };
     var cur = null;
 
     text.split("\n").forEach(function(line, i){
@@ -504,16 +504,19 @@
       if(!l) return;
       if((m = l.match(HEAD))){
         cur = { num: +m[1], bracket: m[2], kind: kindOf(m[2]), points: null, text: [], choices: [], pairs: [], extras: [], answers: [], errs: [], line: i + 1, stage: "text" };
-        var pm = m[2].match(/(\d+(?:\.\d+)?)\s*(?:points?|pts?\.?)/i);
-        if(pm) cur.points = parseFloat(pm[1]);
+        // ".5 points" and "1,5 points" (a decimal comma) are half points.
+        var pm = m[2].match(/(^|[^\d.])(\d+(?:[.,]\d+)?|\.\d+)\s*(?:points?|pts?\.?)/i);
+        if(pm) cur.points = parseFloat(pm[2].replace(",", "."));
         if(m[3]) cur.text.push(m[3]);
         quiz.questions.push(cur);
         return;
       }
       if(!cur){
         if((m = l.match(/^(?:quiz\s+)?title\s*:\s*(.*)$/i))){ quiz.title = m[1].trim(); return; }
-        if((m = l.match(/^(?:instructions|directions)\s*:\s*(.*)$/i))){ quiz.instructions = m[1].trim(); return; }
+        if((m = l.match(/^(?:instructions|directions)\s*:\s*(.*)$/i))){ if(m[1].trim()) quiz.instructions.push(m[1].trim()); quiz.hasInstr = true; return; }
         if(/^#+\s/.test(l) && !quiz.title){ quiz.title = l.replace(/^#+\s*/, ""); return; }
+        // The prompt allows one or two lines of instructions: a line after "Instructions:" is its own paragraph.
+        if(quiz.hasInstr){ quiz.instructions.push(l); return; }
         quiz.notes.push("Skipped a line before question 1: “" + short(l) + "”");
         return;
       }
@@ -524,7 +527,7 @@
     if(!quiz.questions.length && text.trim()) quiz.problems.push("No questions found. Each question needs a number line like “1. [multiple choice, 1 point]”.");
     if(!quiz.title && quiz.questions.length){ quiz.title = "Quiz from Claude"; quiz.notes.push("No Title: line, so the quiz is called “Quiz from Claude”. You can rename it in Canvas."); }
     quiz.questions.forEach(function(q){
-      q.errs.forEach(function(e){ quiz.problems.push("Question " + q.num + ": " + e); });
+      q.errs.forEach(function(e){ quiz.problems.push(/^Question \d/.test(e) ? e : "Question " + q.num + ": " + e); });
     });
     quiz.total = quiz.questions.reduce(function(a, q){ return a + (q.points || 0); }, 0);
     return quiz;
@@ -535,7 +538,9 @@
   function readLine(q, l){
     var m;
     if(q.kind === "mc" || q.kind === "ma"){
-      if((m = l.match(CHOICE)) && m[4]){
+      // The first line under the number line is question text ("I. M. Pei ...", "E. coli ...").
+      // After that a line is a choice only when its letter is the next one due: a, then b, ...
+      if(q.text.length && (m = l.match(CHOICE)) && m[4] && m[2].toLowerCase() === String.fromCharCode(97 + q.choices.length)){
         q.choices.push({ text: m[4].trim(), right: !!(m[1] || m[3]) });
         q.stage = "answers"; return;
       }
@@ -549,9 +554,12 @@
         q.stage = "answers"; return;
       }
       // Padded so "item =" and "= match" (a side left empty) still read as a pair and get flagged.
-      var sp = " " + l + " ", eq = sp.indexOf(" = ");
+      var sp = " " + l + " ", eq = sp.indexOf(" = "), w = 3;
+      // "H2O=water" with no spaces: one "=" in the line still makes a pair.
+      if(eq < 0 && l.split("=").length === 2){ sp = l; eq = l.indexOf("="); w = 1; }
       if(eq >= 0){
-        var left = sp.slice(0, eq).trim().replace(/^(?:[a-z]|\d+)\s*[).]\s+/i, "").trim(), right = sp.slice(eq + 3).trim();
+        // A leading "a)" or "1." label comes off later, only when every pair has one ("F. Scott Fitzgerald" keeps his F.).
+        var left = sp.slice(0, eq).trim(), right = sp.slice(eq + w).trim();
         q.pairs.push({ left: left, right: right }); q.stage = "answers"; return;
       }
     } else if(q.kind === "fill"){
@@ -562,13 +570,23 @@
     } else if(q.kind === "essay"){
       // An answer line would otherwise land in the question text, where students see it.
       if(/^answers?\s*:/i.test(l)){ q.errs.push("essay questions have no “Answer:” line, so students would see it. Delete it, or make the question fill in the blank."); return; }
+      if((m = l.match(/^(sample\s+answer|model\s+answer|answer\s+key|rubric)\s*:/i))){ q.errs.push("essay questions have no “" + m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + ":” line, so students would see it. Delete it."); return; }
+    }
+    if(q.stage === "text"){
+      // The next question's number line with its [type, points] missing would land in this question.
+      // (An inner list that starts "1." in this question's own text is left alone.)
+      var listed = q.text.some(function(t){ return /^\d+\s*[.)]\s/.test(t); });
+      if((m = l.match(/^(?:q(?:uestion)?\s*)?(\d+)\s*[.):](?:\s|$)/i)) && +m[1] === q.num + 1 && !listed){
+        q.errs.push("Question " + m[1] + "'s number line has no [type, points]."); q.lost = true; return;
+      }
+      if(/^\*\s*[a-z]\s*[).]/i.test(l) && !q.lost && q.kind && q.kind !== "mc" && q.kind !== "ma"){ q.errs.push("the line “" + short(l) + "” looks like a choice, but this question has none. Check that each number line has [type, points]."); return; }
     }
     if(q.stage === "text") q.text.push(l);
     else q.errs.push("couldn't read the line “" + short(l) + "”.");
   }
 
   function check(q, i, quiz){
-    if(!q.kind) q.errs.push("the type “" + (q.bracket.replace(/,?\s*\d+(?:\.\d+)?\s*(?:points?|pts?\.?)/i, "").trim() || "(none)") + "” isn't one this page knows. Use multiple choice, multiple answers, true/false, matching, fill in the blank or essay.");
+    if(!q.kind) q.errs.push("the type “" + (q.bracket.replace(/,?\s*(?:\d+(?:[.,]\d+)?|\.\d+)\s*(?:points?|pts?\.?)/i, "").trim() || "(none)") + "” isn't one this page knows. Use multiple choice, multiple answers, true/false, matching, fill in the blank or essay.");
     if(q.points === null){ q.points = 1; quiz.notes.push("Question " + q.num + " shows no points, so it's worth 1."); }
     if(q.num !== i + 1) quiz.notes.push("Question " + q.num + " is number " + (i + 1) + " in the list. Canvas numbers them in order anyway.");
     if(!q.text.length) q.errs.push("there's no question text.");
@@ -587,6 +605,13 @@
       else q.tf = /^true\.?$/i.test(q.answers[0]);
     }
     if(q.kind === "match"){
+      // Strip "a)" / "1." labels only when every pair has one, in order (a, b, c or 1, 2, 3).
+      var LABEL = /^([a-z]|\d+)\s*[).]\s+/i;
+      var labelled = q.pairs.length && q.pairs.every(function(p, j){
+        var lm = p.left.match(LABEL);
+        return lm && (lm[1].toLowerCase() === String.fromCharCode(97 + j) || +lm[1] === j + 1);
+      });
+      if(labelled) q.pairs.forEach(function(p){ p.left = p.left.replace(LABEL, "").trim(); });
       if(q.pairs.length < 2) q.errs.push("needs at least two lines like “item = its match”.");
       var seen = {};
       q.pairs.forEach(function(p){
@@ -687,7 +712,7 @@
     var meta = XML +
       '<quiz identifier="' + qid + '" xmlns="http://canvas.instructure.com/xsd/cccv1p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://canvas.instructure.com/xsd/cccv1p0 https://canvas.instructure.com/xsd/cccv1p0.xsd">\n' +
       "<title>" + xesc(title) + "</title>\n" +
-      "<description>" + xesc(quiz.instructions ? html([quiz.instructions]) : "") + "</description>\n" +
+      "<description>" + xesc(quiz.instructions.length ? html(quiz.instructions) : "") + "</description>\n" +
       "<shuffle_answers>false</shuffle_answers>\n<scoring_policy>keep_highest</scoring_policy>\n<hide_results></hide_results>\n" +
       "<quiz_type>assignment</quiz_type>\n<points_possible>" + num(quiz.total) + "</points_possible>\n" +
       "<require_lockdown_browser>false</require_lockdown_browser>\n<show_correct_answers>true</show_correct_answers>\n" +
@@ -778,12 +803,12 @@
     $("stDl").textContent = ok ? "" : "You can fix the text in the box, or ask Claude to fix it.";
 
     box.appendChild(el("p", "qtitle", quiz.title));
-    if(quiz.instructions) box.appendChild(el("p", "qinstr", quiz.instructions));
+    quiz.instructions.forEach(function(l){ box.appendChild(el("p", "qinstr", l)); });
     quiz.questions.forEach(function(q){
       var d = el("div", "q" + (q.errs.length ? " has-err" : ""));
       var h = el("div", "qhead");
       h.appendChild(el("b", null, "Question " + q.num));
-      h.appendChild(el("span", "tag", q.kind ? TYPES[q.kind].label : (q.bracket || "").replace(/,?\s*\d+(?:\.\d+)?\s*(?:points?|pts?\.?)/i, "").trim() || "No type"));
+      h.appendChild(el("span", "tag", q.kind ? TYPES[q.kind].label : (q.bracket || "").replace(/,?\s*(?:\d+(?:[.,]\d+)?|\.\d+)\s*(?:points?|pts?\.?)/i, "").trim() || "No type"));
       h.appendChild(el("span", null, num(q.points) + " point" + (q.points === 1 ? "" : "s")));
       d.appendChild(h);
       var t = el("div", "qtext");
