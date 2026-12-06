@@ -261,7 +261,10 @@ const WALKS = {
   async roster(fail) {
     const sel = `[...document.querySelectorAll('textarea')].filter(__tt.vis).find(t => /roster|student|name/i.test(t.id + ' ' + t.name + ' ' + t.placeholder + ' ' + (t.getAttribute('aria-label') || '') + ' ' + ((t.labels && t.labels[0] && t.labels[0].innerText) || '')))`;
     if (!(await tt(`!!(${sel})`))) return false;
-    await focusAndType(sel, NAMES.join('\n'));
+    // On a line of its own: a box left holding a name by an earlier run would
+    // otherwise run the first name into it ("Patel, AshaReyes, Maria").
+    const had = await tt(`(${sel}).value.trim() !== ''`);
+    await focusAndType(sel, (had ? '\n' : '') + NAMES.join('\n'));
     const pressed = await tt(`(() => { const b = __tt.near(${sel}, /fill|seat|import|add|load|use|place|go/i, /clear|upload|shuffle|remove|undo|print/i); if (!b) return ''; b.click(); return __tt.label(b); })()`, true);
     // No fill button is fine when the page updates as you type (the pocket poster does).
     await sleep(400);
