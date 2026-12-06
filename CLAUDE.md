@@ -131,7 +131,7 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 - An upload writes tidy `Last, First (Goes by)` lines into the roster box; a two-period file becomes two saved
   periods. The upload sits in one drop area (`#rosterDrop`, the same markup and ROSTER DROP CSS on all four,
   also check 10): pick or drop several files at once, one per class, and each period becomes its own saved period
-  (`Roster.readFiles`, `Roster.drop`). Under it, **Clear roster** (same button and two-press handler on all four, check
+  (`Roster.readFiles`, `Roster.drop`). Under it, **Clear names** (Jonathan's wording; same button and two-press handler on all four, check
   10) empties the class on screen; each page has its own `clearRoster()`. **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
   groups, tags or seats across by row. Test with the made-up sample rosters (project files `sample-roster/`).
 

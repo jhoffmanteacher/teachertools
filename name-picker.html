@@ -186,7 +186,7 @@
           <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" multiple hidden>
         </div>
         <div class="row" id="clearRow" hidden>
-          <button type="button" class="quiet" id="bClearRoster">Clear roster</button>
+          <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
         <p class="status hint" id="upStatus" role="status"></p>
         <details class="names" id="names">
@@ -1206,10 +1206,10 @@
     var btn = this, n = Roster.read($("roster").value).length;
     if(!clearTimer){
       btn.textContent = "Clear all " + n + " name" + (n === 1 ? "" : "s") + "? Press again";
-      clearTimer = setTimeout(function(){ clearTimer = null; btn.textContent = "Clear roster"; }, 4000);
+      clearTimer = setTimeout(function(){ clearTimer = null; btn.textContent = "Clear names"; }, 4000);
       return;
     }
-    clearTimeout(clearTimer); clearTimer = null; btn.textContent = "Clear roster";
+    clearTimeout(clearTimer); clearTimer = null; btn.textContent = "Clear names";
     clearRoster();
     showClear();
     $("upStatus").textContent = "Roster cleared.";
