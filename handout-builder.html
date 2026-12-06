@@ -132,7 +132,7 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hCopy">Copy the request, paste it into the chat and send.</h2>
-        <div class="btns"><button class="main" id="copy" data-act="copy" type="button">Click here to copy the request to paste into Claude</button></div>
+        <div class="btns"><button class="main" id="copy" data-act="copy" type="button">Copy the request</button></div>
         <p class="status" id="st" role="status"></p>
         <details>
           <summary>See the request</summary>
@@ -286,7 +286,7 @@
         holdWidth(btn);
         btn.textContent = "Copied";
         clearTimeout(btn._t);
-        btn._t = setTimeout(function(){ btn.textContent = "Click here to copy the request to paste into Claude"; }, 1600);
+        btn._t = setTimeout(function(){ btn.textContent = "Copy the request"; }, 1600);
       }
       say(ok ? "Copied. Paste it into Claude with your handout attached." : "Copy didn't work. Open \"See the request\", select it and copy it.");
     }

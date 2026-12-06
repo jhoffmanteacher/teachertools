@@ -147,7 +147,7 @@
         <label class="flabel" for="making">What are you making? (optional)</label>
         <textarea id="making" rows="2" autocomplete="off"></textarea>
         <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
-        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy">Click here to copy the request to paste into Claude</button></div>
+        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy">Copy the prompt</button></div>
         <p class="note">Paste it in your project. Edit it first if you like.</p>
         <p class="sr" id="reqSt" role="status"></p>
         <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
@@ -320,7 +320,7 @@
     btn.textContent = word;
     var st = document.getElementById("reqSt"); st.textContent = ""; st.textContent = word + ".";
     clearTimeout(btn._t);
-    btn._t = setTimeout(function(){ btn.textContent = "Click here to copy the request to paste into Claude"; }, 1600);
+    btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
   }
   function copyText(btn, text, target){
     function fail(){
