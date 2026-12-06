@@ -25,9 +25,10 @@
 //      and it never says the site's name (Claude repeats it to teachers as the name of their look)
 //  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
 //      (the Paper look uses system fonts); no other page holds the block
-//  14  every page but the look picker, which Claude reads as a sample (NO_TOP_BAR), has the top bar: the same TOP BAR CSS
-//      block byte for byte, a .topbar holding the Home link, the site name ("Claude Prompts & Productivity Tools for Teachers") and the
-//      quick-links list, and topbar.js, which adds the date and clock and fills the list
+//  14  every page but the look picker, which Claude reads as a sample (NO_TOP_BAR), has the top and bottom bars: the
+//      same TOP BAR CSS block byte for byte, a .topbar holding the Home link and the site name ("Claude Prompts &
+//      Productivity Tools for Teachers"), a .botbar after the content holding the quick-links list, and topbar.js,
+//      which adds the date and clock and fills the list
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -296,7 +297,9 @@ for (const f of barPages) {
   if (!bar) { p14.push(`${f}: no <nav class="topbar"> (or <header class="topbar">)`); continue; }
   if (!/<a class="home" href="index\.html"/.test(bar)) p14.push(`${f}: the top bar has no Home link (a.home to index.html)`);
   if (!bar.includes('class="site">' + SITE_NAME + '<')) p14.push(`${f}: the top bar does not name the site ("${SITE_NAME}")`);
-  if (!/<ul class="tb-links"/.test(bar)) p14.push(`${f}: the top bar has no quick-links list (ul.tb-links)`);
+  const bot = (src.match(/<nav class="botbar"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
+  if (!bot || !/<ul class="tb-links"/.test(bot)) p14.push(`${f}: no bottom bar with the quick-links list (nav.botbar > ul.tb-links)`);
+  else if (src.indexOf('class="botbar"') < src.lastIndexOf('<div class="wrap"')) p14.push(`${f}: the bottom bar comes before the page's content`);
   const tb = src.indexOf('class="topbar"'), wrapAt = src.indexOf('<div class="wrap"');
   if (/<h1[\s>]/.test(src.slice(0, tb)) || (wrapAt >= 0 && wrapAt < tb))
     p14.push(`${f}: the top bar is not the first thing on the page`);
@@ -304,7 +307,7 @@ for (const f of barPages) {
   if (!/<script src="topbar\.js" defer><\/script>/.test(src)) p14.push(`${f}: does not load topbar.js (date, clock and quick links)`);
 }
 if (!existsSync(join(ROOT, 'topbar.js'))) p14.push('topbar.js is missing');
-check('14', `every page has the same top bar with Home, the site name and quick links (${barPages.length} pages)`, p14);
+check('14', `every page has the same top bar (Home, site name, date, clock) and bottom bar (quick links) (${barPages.length} pages)`, p14);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

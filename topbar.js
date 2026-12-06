@@ -1,16 +1,17 @@
-/* The top bar's moving parts, on every page that has the bar (the shelf too).
-   Each page carries the bar itself (<nav class="topbar"> with Home and the
-   site name) and its CSS (the TOP BAR block). This file adds:
-   - today's date and a small analog clock, kept current;
-   - on tool pages, the teacher's quick links, read from the key the shelf
-     saves them in. The shelf (its list is #ql-list) draws its own editable
-     copy, so there this file leaves the list alone. With no links saved, a
-     tool page shows one "Add quick links" link to the shelf.
+/* The top and bottom bars' moving parts, on every page that has them (the shelf too).
+   Each page carries the bars themselves (<nav class="topbar"> with Home and the
+   site name; <nav class="botbar"> with an empty quick-links list) and their CSS
+   (the TOP BAR block). This file adds:
+   - today's date and a small analog clock at the right of the top bar, kept current;
+   - on tool pages, the teacher's quick links in the bottom bar, read from the key
+     the shelf saves them in. The shelf (its list is #ql-list) draws its own
+     editable copy, so there this file leaves the list alone. With no links saved,
+     a tool page shows one "Add quick links" link to the shelf.
    Nothing here is sent anywhere. */
 (function () {
   var bar = document.querySelector(".topbar");
   if (!bar) return;
-  var list = bar.querySelector(".tb-links");
+  var list = document.querySelector(".botbar .tb-links");
 
   /* Date and clock */
   var NS = "http://www.w3.org/2000/svg";
@@ -36,23 +37,17 @@
   el("circle", { cx: 20, cy: 20, r: 2, "class": "hub" });
   var day = document.createElement("span");
   day.className = "tb-day";
-  now.appendChild(svg);
   now.appendChild(day);
-  /* Date, clock and links sit in one group on the right, so that when the
-     bar wraps they move down together and stay right-justified. */
-  var right = document.createElement("div");
-  right.className = "tb-right";
-  bar.insertBefore(right, list || null);
-  right.appendChild(now);
-  if (list) right.appendChild(list);
+  now.appendChild(svg);
+  bar.appendChild(now);
 
   function tick() {
     var d = new Date(), m = d.getMinutes(), h = d.getHours() % 12 + m / 60;
     hh.setAttribute("transform", "rotate(" + (h * 30) + " 20 20)");
     mh.setAttribute("transform", "rotate(" + (m * 6) + " 20 20)");
     var t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    day.textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     now.setAttribute("role", "img");
+    day.textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
     now.setAttribute("aria-label", day.textContent + ", " + t);
     now.title = t;
   }
