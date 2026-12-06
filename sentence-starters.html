@@ -113,13 +113,48 @@
   #project{font-size:1.2rem}
   #project .lead{font-weight:700;margin:0 0 8px}
   #project .note{font-size:1em}
+  /* ── TOP BAR start ── identical on every page (tools/checks.mjs check 14); own colors, so a page's look never changes it */
+  .topbar{--tb-bg:#fff;--tb-line:#d5dce4;--tb-ink:#17202b;--tb-accent:#1d57b3;--tb-ctl:#7b8794;
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 8px;
+    padding:6px max(28px, calc((100% - 1600px) / 2 + 28px));background:var(--tb-bg);border-bottom:1px solid var(--tb-line);
+    color:var(--tb-ink);font:19px/1.2 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left}
+  @media (prefers-color-scheme:dark){ .topbar{--tb-bg:#19212a;--tb-line:#2d3845;--tb-ink:#e7ecf2;--tb-accent:#86b4ff;--tb-ctl:#6b7a8b} }
+  .topbar a.home{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;font-size:19px;font-weight:700;
+    color:var(--tb-accent);text-decoration:none;white-space:nowrap}
+  .topbar .site{margin:0;font:700 23px/1.2 "Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:-.01em;
+    color:var(--tb-ink);white-space:nowrap}
+  .topbar .tb-links{list-style:none;margin:0 0 0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0}
+  .topbar .tb-links:empty{display:none}
+  .topbar .tb-links li{display:flex;min-width:0;max-width:100%}
+  .topbar .tb-links a{display:block;min-height:44px;line-height:42px;padding:0 12px;max-width:240px;min-width:0;
+    border:1px solid var(--tb-ctl);border-radius:6px;background:var(--tb-bg);color:var(--tb-accent);font-size:19px;font-weight:700;
+    text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar a:hover{text-decoration:underline}
+  .topbar .tb-links a:hover{border-color:var(--tb-accent)}
+  .topbar a:focus-visible,.topbar button:focus-visible{outline:3px solid var(--tb-accent);outline-offset:2px}
+  @media (max-width:520px){
+    .topbar{padding:4px 14px 8px;column-gap:14px}
+    .topbar .site{font-size:21px}
+    /* Phones: the quick links are one row under Home that slides sideways. */
+    .topbar .tb-links{flex-wrap:nowrap;justify-content:flex-start;width:calc(100% + 28px);margin:-4px -14px;padding:5px 14px;
+      overflow-x:auto;scrollbar-width:none}
+    .topbar .tb-links::-webkit-scrollbar{display:none}
+    .topbar .tb-links li{flex:none}
+  }
+  @media print{ .topbar{display:none} }
+  /* ── TOP BAR end ── */
 </style>
 <script src="count.js" defer></script>
+<script src="topbar.js" defer></script>
 </head>
 <body>
+<nav class="topbar" aria-label="Site">
+  <a class="home" href="index.html">&larr; Home</a>
+  <span class="site">Teacher Tools</span>
+  <ul class="tb-links" aria-label="Quick links"></ul>
+</nav>
 <div class="wrap">
   <header>
-    <a class="home" href="index.html">&larr; Home</a>
     <h1>Starting with Claude Sentence Frames</h1>
     <p class="intro">Most of these <span id="count">25</span> starters come from the prompts that did the most work while one teacher built class websites, lessons and handouts with Claude.</p>
     <div class="local">

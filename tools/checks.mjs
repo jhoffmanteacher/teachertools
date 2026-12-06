@@ -25,6 +25,9 @@
 //      and it never says the site's name (Claude repeats it to teachers as the name of their look)
 //  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
 //      (the Paper look uses system fonts); no other page holds the block
+//  14  every page but the two Claude reads as a sample (NO_TOP_BAR) has the top bar: the same TOP BAR CSS
+//      block byte for byte, a .topbar holding the Home link, the site name "Teacher Tools" and the
+//      quick-links list, and (tool pages) topbar.js, which fills the list
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -265,6 +268,39 @@ const p13 = [];
   });
 }
 check('13', `classroom tools share one Paper look (${PAPER_PAGES.length} pages)`, p13);
+
+// 14 — the top bar (Jonathan, 2026-12-06: Home, "Teacher Tools" and the quick links on every page).
+// app-template.html and looks.html are pages Claude reads as a sample for a teacher's own app: a
+// "Teacher Tools" bar there would be copied into it (check 12), so they keep a plain Home link.
+const p14 = [];
+const NO_TOP_BAR = ['app-template.html', 'looks.html'];
+const barPages = pages.filter(f => !NO_TOP_BAR.includes(f));
+let firstBar = null, firstBarPg = '';
+for (const f of barPages) {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  const a = src.indexOf('/* ── TOP BAR start'), b = src.indexOf('/* ── TOP BAR end ── */');
+  if (a < 0 || b < a) { p14.push(`${f}: has no TOP BAR CSS block`); continue; }
+  if (src.indexOf('/* ── TOP BAR start', a + 1) >= 0) { p14.push(`${f}: holds the TOP BAR block twice`); continue; }
+  const block = src.slice(a, b);
+  if (firstBar === null) { firstBar = block; firstBarPg = f; }
+  else if (block !== firstBar) {
+    const x = block.split('\n'), y = firstBar.split('\n');
+    let i = 0; while (x[i] === y[i]) i++;
+    p14.push(`${f}: TOP BAR differs from ${firstBarPg} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
+  }
+  const bar = (src.match(/<(nav|header) class="topbar"[^>]*>([\s\S]*?)<\/\1>/) || [])[2];
+  if (!bar) { p14.push(`${f}: no <nav class="topbar"> (or <header class="topbar">)`); continue; }
+  if (!/<a class="home" href="index\.html"/.test(bar)) p14.push(`${f}: the top bar has no Home link (a.home to index.html)`);
+  if (!/class="site">Teacher Tools</.test(bar)) p14.push(`${f}: the top bar does not name the site ("Teacher Tools")`);
+  if (!/<ul class="tb-links"/.test(bar)) p14.push(`${f}: the top bar has no quick-links list (ul.tb-links)`);
+  const tb = src.indexOf('class="topbar"'), wrapAt = src.indexOf('<div class="wrap"');
+  if (/<h1[\s>]/.test(src.slice(0, tb)) || (wrapAt >= 0 && wrapAt < tb))
+    p14.push(`${f}: the top bar is not the first thing on the page`);
+  if ((src.match(/<a class="home"/g) || []).length !== 1) p14.push(`${f}: has more than one Home link; the top bar holds it`);
+  if (f !== 'index.html' && !/<script src="topbar\.js" defer><\/script>/.test(src)) p14.push(`${f}: does not load topbar.js (it fills the quick links)`);
+}
+if (!existsSync(join(ROOT, 'topbar.js'))) p14.push('topbar.js is missing');
+check('14', `every page has the same top bar with Home, the site name and quick links (${barPages.length} pages)`, p14);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));
