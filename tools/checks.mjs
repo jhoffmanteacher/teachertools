@@ -23,6 +23,8 @@
 //  12  looks.html (the mix-and-match look picker Build an App offers): every option in its four rows has a
 //      radio button, a visible rule for Claude and a commented style block, it links its own raw code,
 //      and it never says the site's name (Claude repeats it to teachers as the name of their look)
+//  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
+//      (the Paper look uses system fonts); no other page holds the block
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -238,6 +240,31 @@ for (const [row, label] of Object.entries(ROWS)) {
 if (looks && !looks.includes('raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html')) p12.push('looks.html does not link its own raw code');
 if (/Teacher Tools/i.test(looks)) p12.push('looks.html says "Teacher Tools"; Claude would call the teacher\'s look by the site\'s name');
 check('12', `the look picker has a rule and a style for every option (${options} options)`, p12);
+
+// 13 — the classroom tools wear the Paper look (Jonathan, 2026-12-06: Paper text and color, Round shapes,
+// from the look picker). One shared PAPER LOOK block, so a fix to the look reaches all four pages.
+const PAPER_PAGES = ['classroom-timer.html', 'name-picker.html', 'group-maker.html', 'noise-meter.html'];
+const p13 = [];
+{
+  const start = '/* ── PAPER LOOK:', end = '/* ── PAPER LOOK end ── */';
+  let first = null, firstPg = null;
+  pages.forEach(f => {
+    const src = readFileSync(join(ROOT, f), 'utf8');
+    const a = src.indexOf(start), b = src.indexOf(end);
+    if (!PAPER_PAGES.includes(f)) { if (a >= 0) p13.push(`${f}: holds the PAPER LOOK block but is not in PAPER_PAGES`); return; }
+    if (a < 0 || b < a) { p13.push(`${f}: is a classroom tool but has no PAPER LOOK block`); return; }
+    if (src.indexOf(start, a + 1) >= 0) { p13.push(`${f}: holds the PAPER LOOK block twice`); return; }
+    if (/fonts\.googleapis\.com/.test(src)) p13.push(`${f}: loads Google Fonts; the Paper look uses system fonts`);
+    const block = src.slice(a, b + end.length);
+    if (first === null) { first = block; firstPg = f; return; }
+    if (block !== first) {
+      const x = block.split('\n'), y = first.split('\n');
+      let i = 0; while (i < x.length && x[i] === y[i]) i++;
+      p13.push(`${f}: PAPER LOOK differs from ${firstPg} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
+    }
+  });
+}
+check('13', `classroom tools share one Paper look (${PAPER_PAGES.length} pages)`, p13);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

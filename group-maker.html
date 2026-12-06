@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group Maker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   GROUP MAKER: paste a class roster, choose a group size or a number of
   groups, and get random groups. Reshuffle for a new mix. Show them big on the
@@ -44,10 +41,9 @@
   at them, and the drawer is never saved open.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--accent-soft:#e3ecfa;--warn:#a4361d;--warn-bg:#fdf0ec;--on-accent:#fff;--field:#7b8794;
-    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
-    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-soft:#1d2b40;--warn:#ffab94;--warn-bg:#3a211b;--on-accent:#11161c;--field:#6b7a8b}}
+  :root{--bg:var(--p-bg);--surface:var(--p-surface);--ink:var(--p-ink);--muted:var(--p-muted);--line:var(--p-line);--accent:var(--p-accent);--accent-soft:var(--p-soft);--warn:#a4361d;--warn-bg:#fdf0ec;--on-accent:var(--p-on);--field:var(--p-ctl);
+    --font-display:var(--p-head);--font-body:var(--p-body)}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:var(--p-bg);--surface:var(--p-surface);--ink:var(--p-ink);--muted:var(--p-muted);--line:var(--p-line);--accent:var(--p-accent);--accent-soft:var(--p-soft);--warn:#ffab94;--warn-bg:#3a211b;--on-accent:var(--p-on);--field:var(--p-ctl)}}
   *{box-sizing:border-box}
   body{margin:0;font:19px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
@@ -92,7 +88,7 @@
 
   .modes{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px;border:0;padding:0}
   .modes legend{font-weight:700;font-size:1em;margin:0 0 4px;padding:0}
-  .mode{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer}
+  .mode{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--p-field-r);padding:10px 12px;cursor:pointer}
   .mode:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
   .mode input[type=radio]{margin:0;accent-color:var(--accent)}
   .mode span{flex:1;font-weight:700;font-size:1em;line-height:1.25}
@@ -115,7 +111,7 @@
   .groupsbar h2{margin:0}
   .groupsbar .row{margin:0}
   .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-  .group{border:1px solid var(--line);border-top:6px solid var(--gc,var(--accent));border-radius:6px;padding:10px 14px 12px;background:var(--surface)}
+  .group{border:1px solid var(--line);border-top:6px solid var(--gc,var(--accent));border-radius:var(--p-field-r);padding:10px 14px 12px;background:var(--surface)}
   .group h3{font:700 1.4rem/1.2 var(--font-display);margin:0 0 6px;color:var(--gc,var(--accent))}
   .group h3 small{font:400 17px var(--font-body);color:var(--muted);margin-left:6px}
   .group ol{margin:0;padding:0;list-style:none}
@@ -231,6 +227,26 @@
     .nmhead{display:none}
     .nmrow .nmrm{justify-self:start}
   }
+  /* ── PAPER LOOK: the same on every classroom tool (Jonathan's picks from looks.html, 2026-12-06: Paper text and
+     color, Round shapes). tools/checks.mjs check 13 fails if the copies differ. The page's own :root tokens point at
+     these --p-* values; page-only rules go above this block. Screen only: printouts keep their own plain rules. ── */
+  :root{--p-bg:#f4ecd8;--p-surface:#fffaf0;--p-ink:#221c14;--p-muted:#5a4e3c;--p-line:#a8987a;--p-ctl:#7a6a50;
+    --p-accent:#9b2226;--p-on:#ffffff;--p-soft:#f6dcdc;--p-sunk:#ece1c6;
+    --p-head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;
+    --p-body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;
+    --p-r:24px;--p-field-r:14px;--p-pill:999px}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--p-bg:#1a160f;--p-surface:#241e15;--p-ink:#f1e8d6;--p-muted:#c2b49a;
+    --p-line:#5a4c38;--p-ctl:#8f7f63;--p-accent:#ff8a80;--p-on:#1a160f;--p-soft:#3d2020;--p-sunk:#2c2418}}
+  @media screen{
+    body{background:var(--p-bg);color:var(--p-ink);font-family:var(--p-body)}
+    h1,h2,h3{font-family:var(--p-head);letter-spacing:0}
+    a.home{color:var(--p-accent)}
+    .card{border:2px solid var(--p-line);border-radius:var(--p-r)}
+    button{font-family:var(--p-body);border-width:2px;border-radius:var(--p-pill)}
+    input[type=text],input[type=number],select,textarea{font-family:var(--p-body);border-width:2px;border-radius:var(--p-field-r)}
+    details.names{border:2px solid var(--p-line);border-radius:var(--p-field-r)}
+  }
+  /* ── PAPER LOOK end ── */
 </style>
 <script src="count.js" defer></script>
 </head>

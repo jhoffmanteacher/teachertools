@@ -4,46 +4,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Classroom Timer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
 
 <style>
   :root{
-    --bg:#f1f4f7;
-    --card:#ffffff;
-    --ink:#17202b;
-    --muted:#566373;
-    --line:#d5dce4;
-    --line-strong:#aab6c2;
-    --accent:#1d57b3;
-    --accent-ink:#ffffff;
-    --btn-line:#7b8794;
-    --accent-soft:#e3ecfa;
-    --field:#ffffff;
-    --btn:#eef2f6;
-    --track:#e4e9ef;
+    --bg:var(--p-bg);
+    --card:var(--p-surface);
+    --ink:var(--p-ink);
+    --muted:var(--p-muted);
+    --line:var(--p-line);
+    --line-strong:var(--p-ctl);
+    --accent:var(--p-accent);
+    --accent-ink:var(--p-on);
+    --btn-line:var(--p-ctl);
+    --accent-soft:var(--p-soft);
+    --field:var(--p-surface);
+    --btn:var(--p-sunk);
+    --track:var(--p-sunk);
     --soon:#b06a00;
     --done:#17633d;
     --done-soft:#e2f2e8;
-    --font-ui:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    --font-head:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-ui:var(--p-body);
+    --font-head:var(--p-head);
   }
   @media (prefers-color-scheme:dark){
     :root{
-      --bg:#11161c;
-      --card:#19212a;
-      --ink:#e7ecf2;
-      --muted:#9ba8b7;
-      --line:#2d3845;
-      --line-strong:#4f5d6b;
-      --accent:#86b4ff;
-      --accent-ink:#11161c;
-      --btn-line:#6b7a8b;
-      --accent-soft:#1f2f48;
-      --field:#131a21;
-      --btn:#242d37;
-      --track:#26303b;
+      --bg:var(--p-bg);
+      --card:var(--p-surface);
+      --ink:var(--p-ink);
+      --muted:var(--p-muted);
+      --line:var(--p-line);
+      --line-strong:var(--p-ctl);
+      --accent:var(--p-accent);
+      --accent-ink:var(--p-on);
+      --btn-line:var(--p-ctl);
+      --accent-soft:var(--p-soft);
+      --field:var(--p-surface);
+      --btn:var(--p-sunk);
+      --track:var(--p-sunk);
       --soon:#f0b357;
       --done:#6fd39a;
       --done-soft:#17301f;
@@ -194,6 +191,26 @@
     .board.allbig{grid-template-columns:1fr !important;grid-auto-rows:minmax(min-content,1fr);overflow-y:auto;padding-bottom:84px}
     .board.allbig .timer{overflow:visible}
   }
+  /* ── PAPER LOOK: the same on every classroom tool (Jonathan's picks from looks.html, 2026-12-06: Paper text and
+     color, Round shapes). tools/checks.mjs check 13 fails if the copies differ. The page's own :root tokens point at
+     these --p-* values; page-only rules go above this block. Screen only: printouts keep their own plain rules. ── */
+  :root{--p-bg:#f4ecd8;--p-surface:#fffaf0;--p-ink:#221c14;--p-muted:#5a4e3c;--p-line:#a8987a;--p-ctl:#7a6a50;
+    --p-accent:#9b2226;--p-on:#ffffff;--p-soft:#f6dcdc;--p-sunk:#ece1c6;
+    --p-head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;
+    --p-body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;
+    --p-r:24px;--p-field-r:14px;--p-pill:999px}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--p-bg:#1a160f;--p-surface:#241e15;--p-ink:#f1e8d6;--p-muted:#c2b49a;
+    --p-line:#5a4c38;--p-ctl:#8f7f63;--p-accent:#ff8a80;--p-on:#1a160f;--p-soft:#3d2020;--p-sunk:#2c2418}}
+  @media screen{
+    body{background:var(--p-bg);color:var(--p-ink);font-family:var(--p-body)}
+    h1,h2,h3{font-family:var(--p-head);letter-spacing:0}
+    a.home{color:var(--p-accent)}
+    .card{border:2px solid var(--p-line);border-radius:var(--p-r)}
+    button{font-family:var(--p-body);border-width:2px;border-radius:var(--p-pill)}
+    input[type=text],input[type=number],select,textarea{font-family:var(--p-body);border-width:2px;border-radius:var(--p-field-r)}
+    details.names{border:2px solid var(--p-line);border-radius:var(--p-field-r)}
+  }
+  /* ── PAPER LOOK end ── */
 </style>
 
 <script src="count.js" defer></script>

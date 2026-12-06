@@ -19,7 +19,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 | Command | What it does | GitHub runs it |
 |---|---|---|
-| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look, shared look-page rules). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look, shared look-page rules, shared Paper look on the classroom tools). Offline, 1 s. | every push and PR (`checks.yml`) |
 | `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
 | `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
 
@@ -56,6 +56,13 @@ Every tool page must:
   back to system fonts); body text 19px at every width, phones included; labels, buttons, hints and field text 19px;
   captions at least 16px; headings scaled to match (tool h1 44px desktop, 34px phone; buttons at least 44px tall)
   (Jonathan, 2026-12-05)
+- **except the four Classroom Tools** (timer, name picker, group maker, noise meter), which wear the **Paper look**
+  Jonathan picked in the look picker (2026-12-06: Paper text and color, Round shapes): cream `#f4ecd8` page,
+  `#fffaf0` cards, ink `#221c14`, red-pen accent `#9b2226` (dark: `#1a160f`, `#241e15`, `#ff8a80`), system slab
+  and book serifs (no web fonts), 24px card corners, pill buttons, 2px lines. The shared **PAPER LOOK** block sits
+  at the end of each page's CSS and `tools/checks.mjs` check 13 holds the copies identical: change one, copy it to
+  all four. The page's own `:root` tokens point at its `--p-*` values. Text sizes and the other rules here stay.
+  The shelf and every other page keep the Starter Kit look (Jonathan, 2026-12-06).
 - keep its directions short and plain (Jonathan, 2026-12-05): one short sentence per step where possible, no
   side explanations, and no lists of file types or options when a general word works ("a document or a photo",
   not "a Word file, PDF, or a photo"). This covers intros, steps and hints, not the Claude requests or the starters

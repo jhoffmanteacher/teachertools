@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="count.js" defer></script>
 <title>Noise Meter</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   NOISE METER: the laptop's microphone in, a big green / yellow / red face and
   bar out, to project for the class.
@@ -15,8 +12,8 @@
   Privacy: the microphone is read with getUserMedia and measured with the Web
   Audio API's AnalyserNode, entirely in this browser. No sound is recorded,
   stored or sent: the page only keeps one number (how loud it is right now).
-  Stop releases the microphone. The only outside call is the Google Fonts link
-  above.
+  Stop releases the microphone. The page makes no outside call besides
+  count.js (usage counts). Fonts are system fonts (the Paper look).
 
   The dB number: an estimate of the room's sound level, dB below full scale
   plus DB_OFFSET. Browser microphones are not calibrated (each laptop's mic
@@ -38,12 +35,11 @@
   screen is asked for on top where it exists.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--btn-line:#7b8794;--on-accent:#fff;--accent:#1d57b3;--warn:#a4361d;--warn-bg:#fdf0ec;
-    --green:#1f8a4c;--yellow:#e0a800;--red:#c8331b;--off:#9aa6b4;
-    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
-    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--btn-line:#6b7a8b;--on-accent:#11161c;--accent:#86b4ff;--warn:#ffab94;--warn-bg:#3a211b;
-    --green:#3fbf73;--yellow:#f2c230;--red:#ff6a4d;--off:#5d6b7a}}
+  :root{--bg:var(--p-bg);--surface:var(--p-surface);--ink:var(--p-ink);--muted:var(--p-muted);--line:var(--p-line);--btn-line:var(--p-ctl);--on-accent:var(--p-on);--accent:var(--p-accent);--warn:#a4361d;--warn-bg:#fdf0ec;
+    --green:#1f8a4c;--yellow:#e0a800;--red:#c8331b;--off:#a8987a;
+    --font-display:var(--p-head);--font-body:var(--p-body)}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:var(--p-bg);--surface:var(--p-surface);--ink:var(--p-ink);--muted:var(--p-muted);--line:var(--p-line);--btn-line:var(--p-ctl);--on-accent:var(--p-on);--accent:var(--p-accent);--warn:#ffab94;--warn-bg:#3a211b;
+    --green:#3fbf73;--yellow:#f2c230;--red:#ff6a4d;--off:#6b5d48}}
   *{box-sizing:border-box}
   body{margin:0;font:19px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
@@ -133,6 +129,26 @@
     .card{padding:14px}
     .meter{padding:20px 14px}
   }
+  /* ── PAPER LOOK: the same on every classroom tool (Jonathan's picks from looks.html, 2026-12-06: Paper text and
+     color, Round shapes). tools/checks.mjs check 13 fails if the copies differ. The page's own :root tokens point at
+     these --p-* values; page-only rules go above this block. Screen only: printouts keep their own plain rules. ── */
+  :root{--p-bg:#f4ecd8;--p-surface:#fffaf0;--p-ink:#221c14;--p-muted:#5a4e3c;--p-line:#a8987a;--p-ctl:#7a6a50;
+    --p-accent:#9b2226;--p-on:#ffffff;--p-soft:#f6dcdc;--p-sunk:#ece1c6;
+    --p-head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;
+    --p-body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;
+    --p-r:24px;--p-field-r:14px;--p-pill:999px}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--p-bg:#1a160f;--p-surface:#241e15;--p-ink:#f1e8d6;--p-muted:#c2b49a;
+    --p-line:#5a4c38;--p-ctl:#8f7f63;--p-accent:#ff8a80;--p-on:#1a160f;--p-soft:#3d2020;--p-sunk:#2c2418}}
+  @media screen{
+    body{background:var(--p-bg);color:var(--p-ink);font-family:var(--p-body)}
+    h1,h2,h3{font-family:var(--p-head);letter-spacing:0}
+    a.home{color:var(--p-accent)}
+    .card{border:2px solid var(--p-line);border-radius:var(--p-r)}
+    button{font-family:var(--p-body);border-width:2px;border-radius:var(--p-pill)}
+    input[type=text],input[type=number],select,textarea{font-family:var(--p-body);border-width:2px;border-radius:var(--p-field-r)}
+    details.names{border:2px solid var(--p-line);border-radius:var(--p-field-r)}
+  }
+  /* ── PAPER LOOK end ── */
 </style>
 </head>
 <body>
