@@ -119,6 +119,12 @@
   .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;max-height:20em;overflow:auto}
   @media print{ .out{max-height:none;overflow:visible} }
   /* The prompt sits open beside its step on a wide screen (Jonathan, 2026-12-06: no empty right side, lines no longer). */
+  /* Mini steps a, b, c inside step 1 (Jonathan, 2026-12-06), each with its own button. */
+  ol.mini{list-style:lower-alpha;padding-left:1.4em;margin:0 0 8px}
+  ol.mini li{margin:0 0 12px;padding-left:4px}
+  ol.mini li::marker{font-weight:700}
+  ol.mini li > span{display:block;margin:0 0 6px}
+  details.tips ul{margin:0;color:var(--muted)}
   .two > details > summary{padding-top:0}
   .two > details .out{margin-top:0;max-width:none;max-height:17em}
   .more{margin:24px 0 40px;color:var(--muted)}
@@ -201,16 +207,19 @@
         <h2 id="hCopy">Begin your app build</h2>
         <div class="two">
         <div>
-        <p>Copy the prompt. In Claude, open <strong>Projects</strong>, choose <strong>New project</strong> and name it. Paste the prompt in its chat and send it.</p>
-        <p>Claude asks what you want to make, then builds a first version. Click an answer or type its number. Say “Skip” when you don't know.</p>
-        <div class="btns">
-          <button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button>
-          <a class="btn" href="https://claude.ai/projects" target="_blank" rel="noopener">Open Claude projects<span class="sr"> (opens in a new tab)</span></a>
-        </div>
-        <p class="note">Plan on about 45 minutes. If Claude says you have reached your limit, come back later and type: continue.</p>
-        <p class="note">Optional: <a href="looks.html">Pick a look for your app</a> first. Claude asks for it.</p>
+        <ol class="mini">
+          <li><span>Copy the prompt.</span> <button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button></li>
+          <li><span>In Claude, open <strong>Projects</strong> and choose <strong>New project</strong>.</span> <a class="btn" href="https://claude.ai/projects" target="_blank" rel="noopener">Open Claude projects<span class="sr"> (opens in a new tab)</span></a></li>
+          <li><span>Paste the prompt and send it.</span></li>
+        </ol>
         <p class="sr" id="reqSt" role="status"></p>
-        <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
+        <details class="tips"><summary>Tips</summary>
+          <ul>
+            <li>Plan on about 45 minutes. If Claude says you have reached your limit, come back later and type: continue.</li>
+            <li>Optional: <a href="looks.html">Pick a look for your app</a> first. Claude asks for it.</li>
+            <li>If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</li>
+          </ul>
+        </details>
         </div>
         <details class="show"><summary>See the prompt</summary>
           <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
