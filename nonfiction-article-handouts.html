@@ -115,6 +115,7 @@
   /* ── SITE LOOK end ── */
 
   /* ── This page only ── */
+  .two + .btns{margin-top:18px}
   button.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
   .pick{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;margin:0}
@@ -198,23 +199,28 @@
     <section class="step" data-step="pick" aria-labelledby="h1s">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="h1s">Pick a format</h2>
+        <h2 id="h1s">Pick a format and download its template.</h2>
         <div class="two">
-          <div class="picks" id="picks" role="radiogroup" aria-labelledby="h1s" data-act="pick"></div>
+          <div class="picks" id="picks" role="radiogroup" aria-labelledby="h1s"></div>
           <div>
             <p class="big" id="hp">What the template looks like</p>
             <p class="note">The <span style="background:var(--mark);color:var(--mark-ink);padding:0 .25em;border-radius:3px">[bracketed]</span> parts are what Claude fills in.</p>
             <div class="paperwrap" tabindex="0" role="region" aria-labelledby="hp"><div class="paper" id="paper"></div></div>
           </div>
         </div>
+        <div class="btns">
+          <button class="main" id="dlword" data-act="pick" type="button">Download Word template</button>
+          <button id="copydocs" type="button">Copy for Google Docs</button>
+        </div>
+        <p class="note">"Copy for Google Docs" is for filling it in yourself.</p>
+        <p class="status" id="st3" role="status"></p>
       </div>
     </section>
 
     <section class="step" data-step="article" aria-labelledby="h2s">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="h2s">Your article</h2>
-        <div data-act="article">
+        <h2 id="h2s">Your article, then copy the prompt.</h2>
         <label class="field">Topic or source
           <small>A topic, a web address, or "the article I'm pasting below".</small>
           <input id="topic" type="text" autocomplete="off" placeholder="e.g., a city that pays people to plant trees">
@@ -223,28 +229,7 @@
           <small>A Lexile or grade level. List more than one for several versions.</small>
           <input id="levels" type="text" autocomplete="off" placeholder="e.g., 810L–1000L, or 610L–800L and 1010L–1200L">
         </label>
-        </div>
-      </div>
-    </section>
-
-    <section class="step" data-step="template" aria-labelledby="h3s">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="h3s">Download the blank template</h2>
-        <div class="btns">
-          <button class="main" id="dlword" data-act="template" type="button">Download Word template</button>
-          <button id="copydocs" type="button">Copy for Google Docs</button>
-        </div>
-        <p class="note">"Copy for Google Docs" is for filling it in yourself.</p>
-        <p class="status" id="st3" role="status"></p>
-      </div>
-    </section>
-
-    <section class="step" data-step="copy" aria-labelledby="h4s">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="h4s">Copy the prompt.</h2>
-        <div class="btns"><button class="main" id="copyreq" data-act="copy" type="button">Copy the prompt</button></div>
+        <div class="btns"><button class="main" id="copyreq" data-act="article" type="button">Copy the prompt</button></div>
         <p class="status" id="st4" role="status"></p>
         <details>
           <summary>See the prompt</summary>
