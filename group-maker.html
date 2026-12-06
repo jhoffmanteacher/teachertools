@@ -481,6 +481,20 @@
     function fixCaps(s){
       return s.length > 1 && LETTER.test(s) && (s === s.toUpperCase() || s === s.toLowerCase()) ? titleCase(s) : s;
     }
+    // A first name gets the same, except initials typed in capitals ("AJ",
+    // "TJ", "A.J.", "JD Salinger"). When the whole name is in capitals
+    // ("LEE, JORDAN"), only dotted initials or a two-letter first name stay
+    // ("O'BRIEN, TJ"); "KIM, AMY" becomes Amy.
+    var CAPS_INITIALS = /^\p{Lu}\.?\p{Lu}\.?(?:\p{Lu}\.?)?$/u;
+    function tidyName(first, last){
+      var allCaps = function(x){ return LETTER.test(x) && x === x.toUpperCase() && x !== x.toLowerCase(); };
+      var shouting = last ? allCaps(last) : true, words = first.split(/\s+/).filter(Boolean);
+      if(fixCaps(first) !== first) first = first.split(/(\s+)/).map(function(w){
+        var keep = CAPS_INITIALS.test(w) && (!shouting || w.indexOf(".") >= 0 || (words.length === 1 && w.length === 2));
+        return keep ? w : titleCase(w);
+      }).join("");
+      return { first: first, last: fixCaps(last) };
+    }
 
     // Pull a bracketed or quoted nickname: "Smith, Alexander J (Alex)".
     // Exports put program codes in the same brackets ("(IEP)", "(504)"): a
@@ -508,8 +522,9 @@
       // drop trailing middle initials ("Alexander J", "Alexander J.")
       while(words.length > 1 && INITIAL.test(words[words.length - 1])) words.pop();
       var first = words.join(" "), last = lastP.rest;
-      var fixedFirst = fixCaps(first), capsFixed = fixedFirst !== first;
-      first = fixedFirst; last = fixCaps(last); pref = fixCaps(pref);
+      // A Goes by name is kept exactly as typed.
+      var tidied = tidyName(first, last), capsFixed = !pref && tidied.first !== first;
+      first = tidied.first; last = tidied.last;
       words = first.split(/\s+/).filter(Boolean);
       // A First Name column holding two words is a two-word first name ("Maria Jose"):
       // keep it whole by making it the Goes by name.
@@ -915,7 +930,7 @@
     return { read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
-             fileError: fileError, fixCaps: fixCaps, LETTER: LETTER };
+             fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, LETTER: LETTER };
   })();
   /* ===== ROSTER READER: end ===== */
   var readRoster = Roster.read;
