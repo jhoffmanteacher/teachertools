@@ -128,7 +128,9 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   (parser, period splitter, Edit names list, Excel and PDF reading). `tools/checks.mjs` check 10 fails if the
   copies differ: fix it in one page and copy the whole block to the other three in the same commit.
 - An upload writes tidy `Last, First (Goes by)` lines into the roster box; a two-period file becomes two saved
-  periods. **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
+  periods. The upload sits in one drop area (`#rosterDrop`, the same markup and ROSTER DROP CSS on all four,
+  also check 10): pick or drop several files at once, one per class, and each period becomes its own saved period
+  (`Roster.readFiles`, `Roster.drop`). **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
   groups, tags or seats across by row. Test with the made-up sample rosters (project files `sample-roster/`).
 
 ## Saved data and storage keys

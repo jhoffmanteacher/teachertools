@@ -212,6 +212,12 @@
   }
   /* Edit names: Last, First, Goes by, Remove (same rules on every roster page) */
   details.names{margin:14px 0 0;border:1px solid var(--line);border-radius:6px}
+  /* ROSTER DROP: the same on every roster page */
+  .drop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0;padding:12px 14px;border:2px dashed var(--edge,var(--field));border-radius:6px}
+  .drop>span{color:var(--muted);font-size:19px}
+  @media (hover:none) and (pointer:coarse){.drop{border:0;padding:0}.drop>span{display:none}}
+  .drop.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft,transparent)}
+  .drop.over>span{color:var(--ink);font-weight:700}
   details.names>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--accent)}
   details.names[open]>summary{border-bottom:1px solid var(--line)}
   details.names>.hint{margin:10px 14px 0}
@@ -285,9 +291,10 @@
         <label class="f" for="roster">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name"></textarea>
         <p class="hint">Any name format works, even spreadsheet columns.</p>
-        <div class="row">
+        <div class="drop" id="rosterDrop">
           <button type="button" id="bUpload">Upload roster</button>
-          <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" hidden>
+          <span>or drop roster files here</span>
+          <input type="file" id="rosterFile" accept=".csv,.tsv,.txt,.xlsx,.pdf" multiple hidden>
         </div>
         <div id="posterBox" hidden>
           <label class="f" for="posterSel" style="margin-top:14px">Or copy a roster from the Phone Pocket Poster</label>
@@ -385,7 +392,12 @@
                           with "7, " in front when the roster gave a pocket
      Roster.editor(...)   the "Edit names" list: Last, First, Goes by, Remove
      Roster.readFile(f)   a File (CSV, text, Excel, PDF) -> Promise of its text.
-                          PDF needs pdf.js, fetched from a CDN only then. */
+                          PDF needs pdf.js, fetched from a CDN only then.
+     Roster.readFiles(fs) several files at once (picked or dropped) -> Promise of
+                          {groups, fname, errors}: one group per period, so
+                          one PDF per class becomes one saved period each
+     Roster.drop(zone, f) files dropped anywhere on the page go to f(files);
+                          the zone lights up while files are dragged over */
   var Roster = (function(){
     var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","preferred_name","preferred"];
     var PREF_KEYS   = ["preferred_name","preferred","nickname","goes_by"];
@@ -835,9 +847,64 @@
       return "That file couldn't be read. Paste the roster instead.";
     }
 
+    /* ---- several files at once, and drag and drop ---- */
+    var ROSTER_FILE = /\.(csv|tsv|txt|xlsx|pdf)$/i;
+    // A class with no period named in it, when several files come in: the
+    // number in the file name ("period-2.csv" -> 2), else the file name.
+    function nameLabel(fname){
+      var base = String(fname).replace(/\.[^.]*$/, ""), m = base.match(/(?:period|per|p)[\s_.-]*(\d{1,2})(?!\d)/i) || base.match(/(?:^|\D)(\d{1,2})(?!\d)/);
+      return m ? m[1] : base.replace(/[_-]+/g, " ").trim();
+    }
+    // Every file is read; periods with the same name (two pages of one class)
+    // join up, and a file that fails is listed in errors without stopping the rest.
+    function readFiles(list){
+      list = Array.prototype.slice.call(list || []);
+      var many = list.length > 1;
+      return Promise.all(list.map(function(f){
+        if(!ROSTER_FILE.test(f.name) && f.type !== "application/pdf")
+          return { f: f, err: f.name + " isn't a roster file. Use a spreadsheet, a PDF or a text file." };
+        return readFile(f).then(function(t){ return { f: f, groups: split(t) }; },
+          function(err){ return { f: f, err: (many ? f.name + ": " : "") + fileError(err) }; });
+      })).then(function(res){
+        var groups = [], at = {}, errors = [], ok = [];
+        res.forEach(function(r){
+          if(r.err){ errors.push(r.err); return; }
+          var n = 0;
+          r.groups.forEach(function(g){ n += g.students.length; });
+          if(!n){ errors.push("No names found in " + r.f.name + ". Try pasting the roster instead."); return; }
+          ok.push(r.f.name);
+          r.groups.forEach(function(g){
+            if(!g.students.length) return;
+            var label = g.label || (many ? nameLabel(r.f.name) : "");
+            var k = String(label).trim().replace(/^period\s*/i, "").toLowerCase();
+            if(k && at.hasOwnProperty(k)){ at[k].students = at[k].students.concat(g.students); return; }
+            var c = { label: label, students: g.students.slice() };
+            if(k) at[k] = c;
+            groups.push(c);
+          });
+        });
+        return { groups: groups, errors: errors, fname: ok.length === 1 ? ok[0] : ok.length + " files" };
+      });
+    }
+    function drop(zone, onFiles){
+      var depth = 0;
+      function files(e){ var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, "Files") >= 0; }
+      function off(){ depth = 0; zone.classList.remove("over"); }
+      document.addEventListener("dragenter", function(e){ if(!files(e)) return; depth++; zone.classList.add("over"); });
+      document.addEventListener("dragleave", function(e){ if(files(e) && --depth <= 0) off(); });
+      document.addEventListener("dragover", function(e){ if(!files(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+      document.addEventListener("drop", function(e){
+        if(!files(e)) return;
+        e.preventDefault(); off();
+        var fs = Array.prototype.slice.call(e.dataTransfer.files || []);
+        if(fs.length) onFiles(fs);
+      });
+    }
+
     return { read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
-             readFile: readFile, fileError: fileError, fixCaps: fixCaps, LETTER: LETTER };
+             readFile: readFile, readFiles: readFiles, drop: drop,
+             fileError: fileError, fixCaps: fixCaps, LETTER: LETTER };
   })();
   /* ===== ROSTER READER: end ===== */
   var readRoster = Roster.read;
@@ -1626,8 +1693,8 @@
 
   /* ---------- roster upload: text and Excel ---------- */
   function status(msg){ $("upStatus").textContent = msg || ""; }
-  function importText(text, fname){
-    var groups = Roster.split(text), n = 0;
+  function importGroups(groups, fname){
+    var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster instead."); return; }
     var p = cur(), multi = groups.length > 1, here = !multi || !p.text.trim();
@@ -1663,13 +1730,23 @@
     });
   }
 
+  // Picked or dropped: one file or several (one PDF per class is fine).
+  function takeFiles(files){
+    if(!files.length) return;
+    status(files.length === 1 ? "Reading " + files[0].name + "…" : "Reading " + files.length + " files…");
+    Roster.readFiles(files).then(function(r){
+      status("");
+      if(r.groups.length) importGroups(r.groups, r.fname);
+      if(r.errors.length) status(($("upStatus").textContent + " " + r.errors.join(" ")).trim());
+    });
+  }
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
   $("rosterFile").addEventListener("change", function(e){
-    var f = e.target.files[0]; e.target.value = "";
-    if(!f) return;
-    status("Reading " + f.name + "…");
-    Roster.readFile(f).then(function(text){ importText(text, f.name); }, function(err){ status(Roster.fileError(err)); });
+    var fs = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = "";
+    takeFiles(fs);
   });
+  Roster.drop($("rosterDrop"), takeFiles);
 
   /* ---------- start ---------- */
   load();

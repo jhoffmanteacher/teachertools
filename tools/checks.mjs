@@ -15,7 +15,8 @@
 //   9  every page loads count.js (usage counts), and count.js talks only to Firestore, keeps only
 //      its visitor id, and reads nothing a teacher typed or stored
 //  10  every page that takes a roster file (id="rosterFile") holds the same ROSTER READER block,
-//      byte for byte, so a parser fix reaches every roster tool
+//      byte for byte, so a parser fix reaches every roster tool, and the same drop area (markup
+//      and ROSTER DROP CSS), so every roster upload takes several files by picking or dropping
 //  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
 //      (script) blocks, byte for byte, and one number circle per step
 
@@ -159,8 +160,25 @@ rosterPages.forEach(f => {
     p10.push(`${f}: ROSTER READER differs from ${firstPage} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
   }
 });
+// The drop area: the same markup and CSS on every roster page (2026-12-06, Jonathan: "make all
+// roster uploads drag/drop", several single-class PDFs at once).
+const DROP_CSS = '  /* ROSTER DROP: the same on every roster page */';
+let firstDrop = null;
+rosterPages.forEach(f => {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  const m = src.match(/<div class="drop" id="rosterDrop">[\s\S]*?<\/div>/);
+  if (!m) { p10.push(`${f}: takes a roster file but has no drop area (<div class="drop" id="rosterDrop">)`); return; }
+  if (!/<input type="file" id="rosterFile"[^>]*\bmultiple\b/.test(m[0])) p10.push(`${f}: the roster file input is not inside the drop area, or lacks "multiple"`);
+  if (!/Roster\.drop\(\$\("rosterDrop"\)/.test(src)) p10.push(`${f}: never calls Roster.drop on the drop area`);
+  const a = src.indexOf(DROP_CSS);
+  if (a < 0) { p10.push(`${f}: has no ROSTER DROP CSS`); return; }
+  const css = src.slice(a, src.indexOf('\n', src.indexOf('.drop.over>span', a)));
+  const both = m[0] + '\n' + css;
+  if (firstDrop === null) firstDrop = { both, f };
+  else if (both !== firstDrop.both) p10.push(`${f}: drop area or ROSTER DROP CSS differs from ${firstDrop.f}`);
+});
 if (rosterPages.length < 4) p10.push(`only ${rosterPages.length} roster pages found; expected at least 4`);
-check('10', `roster reader is the same on every roster page (${rosterPages.length} pages)`, p10);
+check('10', `roster reader and drop area are the same on every roster page (${rosterPages.length} pages)`, p10);
 
 // 11 — the step-by-step pages (the ones with <main id="flow">) share one look and one step flow:
 // the SITE LOOK block of CSS and the STEP FLOW block of script. Pages drifted apart when each kept
