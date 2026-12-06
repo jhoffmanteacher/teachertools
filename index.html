@@ -354,9 +354,11 @@
     } else {
       var url = fUrl.value.trim(), name = fName.value.trim();
       if(!url){ fMsg.textContent = name ? "Add the web address too." : "Pick a tool, or type a website's address."; fUrl.focus(); return; }
-      if(/^[a-z][a-z0-9+.\-]*:/i.test(url) && !/^https?:\/\//i.test(url)){ fMsg.textContent = "Use a web address that starts with https://"; fUrl.focus(); return; }
+      // A scheme, but not a port: "example.org:8080/path" is a web address.
+      if(/^[a-z][a-z0-9+.\-]*:(?!\d+([\/?#]|$))/i.test(url) && !/^https?:\/\//i.test(url)){ fMsg.textContent = "Use a web address that starts with https://"; fUrl.focus(); return; }
       if(!/^https?:\/\//i.test(url)) url = "https://" + url;
-      if(/\s/.test(url) || !/^https?:\/\/[^\/.]+\.[^\/]/i.test(url)){ fMsg.textContent = "That doesn't look like a web address. Try something like classroom.google.com"; fUrl.focus(); return; }
+      // "@" before the first "/" is an email or a sign-in name, not a website.
+      if(/\s/.test(url) || /^https?:\/\/[^\/]*@/i.test(url) || !/^https?:\/\/[^\/.]+\.[^\/]/i.test(url)){ fMsg.textContent = "That doesn't look like a web address. Try something like classroom.google.com"; fUrl.focus(); return; }
       pick = { label: name, href: url };
     }
     qlLinks[qlIdx] = pick; qlDone();

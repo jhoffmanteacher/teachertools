@@ -83,6 +83,7 @@
     /* Only a web address or a page on this shelf, so a stored "javascript:"
        link can never be clicked. */
     if (!web && !/^[a-z0-9-]+\.html$/i.test(x.href)) return;
+    if (web && /^https?:\/\/[^\/]*@/i.test(x.href)) return;   // an email or sign-in name, not a website (same as the shelf)
     add(x.href, String(x.label || "") || x.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), web);
   });
   if (!list.children.length) add("index.html", "+ Add quick links", false).className = "tb-add";
