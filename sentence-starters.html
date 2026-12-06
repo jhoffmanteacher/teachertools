@@ -41,11 +41,13 @@
   a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:2px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
   h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 14px;max-width:24ch}
-  .intro{margin:0 0 10px;font-size:20px;color:var(--ink);max-width:70ch}
-  .local{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px;color:var(--muted);font-size:1em}
+  .intro{margin:0 0 6px;font-size:20px;color:var(--ink);max-width:33em}
+  .local{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 0;color:var(--muted);font-size:1em}
   .local p{margin:0}
 
-  .boxes{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;margin:18px 0}
+  .boxes{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:stretch;margin:18px 0}
+  /* Wide screens: the two boxes side by side, the same height. */
+  @media (min-width:1001px){ .boxes{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .box{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;padding:16px 20px;margin:0}
   .box h2{font:700 1.45rem/1.2 var(--font-display);margin:0 0 8px}
   .box p{margin:0 0 10px}
@@ -53,18 +55,18 @@
   .box li{margin:0 0 6px}
   .box .note{color:var(--muted);font-size:1em;margin:0}
 
-  nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
+  /* Sticks just under the top bar (which is sticky above 520px); --tb-h is set by the script. */
+  nav.jump{position:sticky;top:var(--tb-h,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
   nav.jump .row{max-width:1600px;margin:0 auto;padding:10px 28px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
   nav.jump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:5px 14px;border:1px solid var(--accent);border-radius:999px;font-size:19px;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
   nav.jump a.bonus{border-color:var(--bonus);color:var(--bonus)}
   nav.jump a:hover{text-decoration:underline}
 
-  section.group{padding-top:26px}
-  [id]{scroll-margin-top:64px}
+  section.group{padding-top:36px}
   .ghead{display:flex;align-items:center;gap:12px;margin:0 0 6px}
   .num{flex:none;display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font:700 19px/1 var(--font-display)}
   .ghead h2{font:700 1.75rem/1.15 var(--font-display);margin:0;letter-spacing:-.01em}
-  .gblurb{margin:0 0 14px;color:var(--muted);max-width:80ch}
+  .gblurb{margin:0 0 14px;color:var(--muted);max-width:33em}
   .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
   .bonus-tag{display:inline-block;font-size:17px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--bonus);margin:0 0 2px}
 
@@ -78,15 +80,17 @@
   .sub .text{font-weight:700;line-height:1.45}
   .label{font-size:17px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:1px}
   .group.bonus .label{color:var(--bonus)}
-  .why{border-top:1px dashed var(--line);color:var(--muted);font-size:1em;margin:0;padding-top:9px}
+  .why{border-top:1px solid var(--line);color:var(--muted);font-size:1em;margin:0;padding-top:9px}
   /* One starter per row, full width: the starter and its Copy button on the left,
      "Why it works" beside it on the right (stacked again on narrow screens). */
   @media (min-width:901px){
-    .starter{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:32px;grid-auto-flow:row dense}
+    .starter{display:grid;grid-template-columns:minmax(0,44rem) minmax(0,1fr);column-gap:32px;grid-auto-flow:row dense}
     .starter>*{grid-column:1}
-    .starter>.why{grid-column:2;grid-row:1 / span 8;align-self:start;border-top:0;border-left:1px dashed var(--line);padding:0 0 0 24px}
+    .starter>.why{grid-column:2;grid-row:1 / span 8;align-self:start;border-top:0;border-left:1px solid var(--line);padding:0 0 0 24px;max-width:33em}
     .starter>.row:last-of-type,.starter>.examples{padding-bottom:0}
   }
+  /* A rule's examples sit indented under it, so they read as one group. */
+  .examples{margin-top:4px;padding-left:16px;border-left:3px solid var(--line)}
   .why .label{display:inline;margin-right:6px;color:var(--muted)}
 
   .slot{background:var(--mark);color:var(--mark-ink);border-bottom:2px solid var(--mark-line);border-radius:3px 3px 0 0;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
@@ -178,6 +182,8 @@
   }
   @media print{ .topbar,.botbar{display:none} }
   /* ── TOP BAR end ── */
+  /* A jump lands below both sticky bars (the script sets --tb-h and --jump-h). */
+  html{scroll-padding-top:calc(var(--tb-h,0px) + var(--jump-h,66px) + 8px)}
 </style>
 <script src="count.js" defer></script>
 <script src="topbar.js" defer></script>
@@ -191,10 +197,6 @@
   <header>
     <h1>Starting with Claude Sentence Frames</h1>
     <p class="intro">Most of these <span id="count">25</span> starters come from the prompts that did the most work while one teacher built class websites, lessons and handouts with Claude.</p>
-    <div class="local">
-      <p>What you type is saved in this browser only. Leave out student names.</p>
-      <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
-    </div>
   </header>
 
   <div class="boxes">
@@ -223,6 +225,10 @@
 <nav class="jump" aria-label="Jump to a group"><div class="row" id="jump"></div></nav>
 
 <div class="wrap">
+  <div class="local">
+    <p>What you type is saved in this browser only. Leave out student names.</p>
+    <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
+  </div>
   <main id="groups"></main>
   <footer>
     <p>Groups 1 to 3 follow the order a project runs, from getting set up to saving the routine. The Bonus section applies the same habits to handouts.</p>
@@ -527,6 +533,15 @@
     if(LS_OK){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
   });
 
+  // The jump bar sticks under the top bar, which is sticky only on wider screens.
+  function barHeights(){
+    var tb = document.querySelector(".topbar"), nav = document.querySelector("nav.jump");
+    var h = tb && getComputedStyle(tb).position === "sticky" ? tb.offsetHeight : 0;
+    document.documentElement.style.setProperty("--tb-h", h + "px");
+    if(nav) document.documentElement.style.setProperty("--jump-h", nav.offsetHeight + "px");
+  }
+  barHeights();
+  window.addEventListener("resize", barHeights);
   // The page was drawn after load, so jump to a #starter address by hand.
   if(location.hash.length > 1){
     var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
