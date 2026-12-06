@@ -66,7 +66,7 @@
   label.f{display:block;font-weight:700;font-size:1em;margin:0 0 4px}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:12px}
   .fields .wide{grid-column:1/-1}
-  input[type=text],input[type=number],select,textarea{width:100%;font:19px/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--field);border-radius:6px;padding:7px 10px}
+  input[type=text],input[type=number],select,textarea{width:100%;font:19px/1.4 var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--field);border-radius:6px;padding:7px 10px;min-height:44px}
   input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--accent)}
   ::placeholder{color:var(--muted);opacity:1}
   textarea{min-height:150px;resize:vertical;font-size:19px;line-height:1.5}
@@ -84,7 +84,7 @@
   button:disabled{opacity:.5;cursor:not-allowed}
   button:disabled:hover{border-color:var(--field)}
   button.primary:disabled:hover{filter:none;border-color:var(--accent)}
-  label.check{display:flex;gap:8px;align-items:center;font-size:1em;margin:4px 0 0}
+  label.check{display:flex;gap:8px;align-items:center;font-size:1em;margin:4px 0 0;min-height:44px}
 
   .modes{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px;border:0;padding:0}
   .modes legend{font-weight:700;font-size:1em;margin:0 0 4px;padding:0}
@@ -119,6 +119,7 @@
   .group li:first-child{border-top:0}
   /* Drag a name to another group (mouse: just drag; touch: press and hold, then drag). */
   #groups li[data-key]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body:not(.show) #groups li[data-key]{min-height:44px;display:flex;align-items:center} /* a finger-sized row to drag */
   #groups li[data-key]:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-radius:3px}
   .sronly{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #groups li.dragging{opacity:.3}
@@ -144,7 +145,8 @@
   body.show .groupscard{position:static;border:0;background:transparent;padding:0;margin:0}
   body.show .groupsbar h2{font-size:clamp(1.6rem,3vw,2.6rem)}
   body.show .groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--gw,260px)),1fr));gap:18px}
-  body.show .group h3{font-size:var(--hs,2rem)}
+  body.show .group h3{font-size:var(--hs,2rem);white-space:nowrap;overflow:hidden} /* one line: fitShow() counts on it */
+  body.show .group h3.tight small{display:none} /* no room for "3 students": the heading keeps just "Group 7" */
   body.show .group li{font-size:var(--ns,1.9rem)}
   body.show .group:has(.none){display:none}
   #bExit{display:none}
@@ -204,6 +206,7 @@
     #printArea .group{break-inside:avoid;border:1.5pt solid #444;border-top-width:5pt;border-radius:4pt;padding:6pt 10pt 8pt;background:#fff}
     #printArea .group h3{color:#000;font-size:15pt;margin:0 0 4pt}
     #printArea .group h3 small{color:#444}
+    #printArea .groups.many .group h3 small{display:none} /* four across: "Group 20" alone keeps the heading on one line */
     #printArea .group li{font-size:var(--pn,15pt);border-top:.75pt solid #bbb;color:#000}
   }
   /* Edit names: Last, First, Goes by, Remove (same rules on every roster page) */
@@ -1273,13 +1276,29 @@
     return (apart || []).filter(function(pr){ return where[pr[0]] !== undefined && where[pr[0]] === where[pr[1]]; });
   }
 
+  // An absence is for today only. A tab left open overnight checks the date
+  // again on Make groups, on each absence click and when it comes back into view.
+  function newDay(){
+    var t = today(), changed = false;
+    state.periods.forEach(function(p){
+      if(p.day !== t){ if(p.absent.length) changed = true; p.absent = []; p.day = t; }
+    });
+    return changed;
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && !drag && newDay()){ persist(); render(); }
+  });
+
   function makeGroups(){
+    newDay();
     var p = cur(), absent = {};
     p.absent.forEach(function(k){ absent[k] = 1; });
-    var keys = studentsOf(p).filter(function(s){ return !absent[s.key]; }).map(function(s){ return s.key; });
+    var all = studentsOf(p);
+    var keys = all.filter(function(s){ return !absent[s.key]; }).map(function(s){ return s.key; });
     if(!keys.length){
       p.groups = null; p.made = "";
       persist(); render();
+      if(all.length){ $("upStatus").textContent = "Everyone is marked out today."; return; }
       $("upStatus").textContent = "Paste a roster first. Then press Make groups.";
       $("roster").focus();
       return;
@@ -1375,6 +1394,7 @@
       b.setAttribute("aria-pressed", c.absent[s.key] ? "true" : "false");
       b.title = c.absent[s.key] ? "Absent today. Tap to bring back." : "Tap to leave out today.";
       b.addEventListener("click", function(){
+        newDay();
         var i = p.absent.indexOf(s.key);
         if(i >= 0) p.absent.splice(i, 1); else p.absent.push(s.key);
         persist(); render();
@@ -1650,9 +1670,23 @@
       if(!best || size > best.size) best = { cols: cols, size: size };
     }
     var ns = Math.max(16, best.size);
-    box.style.setProperty("--ns", ns.toFixed(1) + "px");
-    box.style.setProperty("--hs", Math.max(18, ns * 0.95).toFixed(1) + "px");
+    var size = function(){
+      box.style.setProperty("--ns", ns.toFixed(1) + "px");
+      box.style.setProperty("--hs", Math.max(18, ns * 0.95).toFixed(1) + "px");
+      // A heading too wide for its card drops its "3 students".
+      Array.prototype.forEach.call(box.querySelectorAll(".group h3"), function(h){
+        h.classList.remove("tight");
+        if(h.scrollWidth > h.clientWidth + 1) h.classList.add("tight");
+      });
+    };
     box.style.setProperty("--gw", Math.floor((W - (best.cols - 1) * 18) / best.cols - 2) + "px");
+    size();
+    // The guess above can be off (a long name wraps): step down while the page
+    // is still taller than the window.
+    while(ns > 16 && document.documentElement.scrollHeight > window.innerHeight){
+      ns = Math.max(16, ns * 0.94);
+      size();
+    }
   }
   function showOn(){
     document.body.classList.add("show");
@@ -1689,7 +1723,10 @@
     area.appendChild(node("p", "when", madeText(cur().made)));
     var cards = groupCards(groups);
     var most = Math.max.apply(null, groups.map(function(g){ return g.length; }).concat([1]));
-    cards.style.setProperty("--pc", groups.length <= 4 ? 2 : 3);
+    // Columns that keep one page: 3 groups side by side, 4 across for many small groups.
+    var pc = groups.length === 3 ? 3 : groups.length <= 4 ? 2 : groups.length > 18 ? 4 : 3;
+    cards.style.setProperty("--pc", pc);
+    if(pc === 4) cards.classList.add("many");
     cards.style.setProperty("--pn", most > 7 ? "12pt" : groups.length > 12 ? "13pt" : "15pt");
     area.appendChild(cards);
   }
