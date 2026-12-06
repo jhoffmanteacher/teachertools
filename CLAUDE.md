@@ -91,7 +91,7 @@ Every page is one of two kinds. Decide which before you lay anything out.
   - The Claude hand-off is copy first, then one trip to Claude (Jonathan, 2026-12-06), in the same words on every
     page: "Copy the prompt." (the button reads "Copy the prompt", with a quiet "See the prompt" under it), then
     "In Claude, attach ... and paste the prompt." with an "Open a new Claude chat" button, then "Answer Claude's
-    questions, then download the file." Never bring back the long "Click here to copy..." label.
+    questions, then download the file." Never bring back the long "Click here to copy..." label. On the Canvas Quiz Maker the step reads "In Claude or another AI chat, ..." (Jonathan, 2026-12-06: its prompts work in any AI chat).
   - The text a teacher pastes into Claude is a **prompt** (or "Claude prompt"), never a "request", wherever the page
     talks to the teacher: buttons, headings, directions, status messages, the shelf (Jonathan, 2026-12-06). The
     starters' own wording and the text inside the prompts stay as written.

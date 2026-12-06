@@ -254,7 +254,7 @@
     <section class="step" data-step="claudeC" data-for="convert" hidden aria-labelledby="hClaudeC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaudeC">In Claude, paste the prompt, then send your quiz when Claude asks.</h2>
+        <h2 id="hClaudeC">In Claude or another AI chat, paste the prompt, then send your quiz when it asks.</h2>
         <p class="muted">Include the answer key.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeC">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -263,7 +263,7 @@
     <section class="step" data-step="claudeW" data-for="write" hidden aria-labelledby="hClaudeW">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaudeW">In Claude, paste the prompt and answer the questions.</h2>
+        <h2 id="hClaudeW">In Claude or another AI chat, paste the prompt and answer the questions.</h2>
         <p class="muted">Attach anything you want the quiz built on. Say "skip" to any you don't care about.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeW">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
@@ -855,7 +855,7 @@
         clearTimeout(btn._t);
         btn._t = setTimeout(function(){ btn.textContent = label; }, 1600);
       }
-      $(stId).textContent = ok ? "Copied. Paste it into Claude." : "Copy didn't work. Open “See the prompt”, select it and copy it.";
+      $(stId).textContent = ok ? "Copied. Paste it into Claude or another AI chat." : "Copy didn't work. Open “See the prompt”, select it and copy it.";
     }
     function fallback(){
       var ta = $(taId); ta.closest("details").open = true; ta.focus(); ta.select();
