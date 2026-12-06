@@ -63,9 +63,9 @@ const TYPED = 'Room 12 test';
 const ctx = {};
 vm.runInNewContext(readFileSync(join(ROOT, 'tools.js'), 'utf8') + '\n;this.__t = TEACHER_TOOLS;', ctx);
 const TOOL_FILES = ctx.__t.map(t => t.file);
-// Not on the shelf, but the Build an App prompts send Claude (and teachers) to them, so they must load clean too:
-// app-template.html and the look picker.
-let PAGES = ['index.html', ...TOOL_FILES, 'app-template.html', 'looks.html'];
+// Not on the shelf, but the Build an App prompts send Claude (and teachers) to them, so it must load clean too:
+// the look picker.
+let PAGES = ['index.html', ...TOOL_FILES, 'looks.html'];
 if (ONLY) PAGES = PAGES.filter(p => p === ONLY);
 if (!PAGES.length) { console.error(`No page named ${ONLY}.`); process.exit(2); }
 

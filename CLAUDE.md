@@ -126,9 +126,9 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   it into a new project, then the polish prompt, then the share prompt (no "What are you making?" box: Claude asks
   first; three short rounds, not one long
   one; each tells Claude to ask follow-up questions often, 3 or 4 answers, clickable where it can; Jonathan, 2026-12-06).
-  The prompt lists every starter from its DATA block. Keep the kit that short: the interview covers the rest
-  (Jonathan, 2026-12-05). The prompts' wording is his approved text. The first two point Claude to `app-template.html`, the
-  sample layout page (not on the shelf; its layout rules are visible text because a link reader may see only text).
+  The first prompt carries every starter from its DATA block as habits Claude follows silently: it never shows, quotes or numbers a starter to the teacher (his pick, 2026-12-06). Claude test-runs the app after the build and again before sharing. On a wide screen each prompt shows open beside its step (`.two`), closed on a phone. Keep the kit that short: the interview covers the rest
+  (Jonathan, 2026-12-05). The prompts' wording is his approved text. The first prompt asks how the app should look:
+  picks from `looks.html`, the teacher's own words, or a website they like; Claude never names that page or its site.
 - Their starter data (`var DATA = {...}`) is identical. Change both files in the same commit.
   `tools/checks.mjs` check 8 fails if the two blocks differ.
 - The starters and their "Why it works" lines are Jonathan's wording. Never reword, add or remove one without

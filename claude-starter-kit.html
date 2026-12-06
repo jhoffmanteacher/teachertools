@@ -13,8 +13,8 @@
   long one): 1 copy the interview prompt and paste it into a new Claude project, where Claude asks
   what the teacher is making and builds a first version; 2 the polish prompt; 3 the share prompt.
   Every prompt tells Claude to ask follow-up questions often, with 3 or 4 answers, clickable where
-  it can. The first two prompts point Claude to app-template.html, the sample layout page, so a
-  teacher's app starts with this site's look. The starters themselves, with
+  it can. The first prompt has Claude ask for a look: picks from looks.html (the look picker), the
+  teacher's own words, or a website they like. The starters ride along as silent habits. The starters themselves, with
   their blanks and Copy buttons, live on sentence-starters.html.
 
   One self-contained page: no library, no build step, no call to any outside
@@ -146,6 +146,7 @@
           <button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button>
           <a class="btn" href="https://claude.ai/projects" target="_blank" rel="noopener">Open Claude projects<span class="sr"> (opens in a new tab)</span></a>
         </div>
+        <p class="note">Optional: <a href="looks.html">Pick a look for your app</a> first. Claude asks for it.</p>
         <p class="sr" id="reqSt" role="status"></p>
         <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
         </div>
@@ -249,9 +250,9 @@
     }
   }catch(e){ /* storage blocked or a broken saved value: the page works without it */ }
 
-  /* The sample page the prompt points Claude to (app-template.html): the live page to look at and its raw code. */
-  var LAYOUT_URL = "https://jhoffmanteacher.github.io/teachertools/app-template.html";
-  var LAYOUT_RAW = "https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/app-template.html";
+  /* The look picker the prompts point Claude to (looks.html): the live page and its raw code. */
+  var LAYOUT_URL = "https://jhoffmanteacher.github.io/teachertools/looks.html";
+  var LAYOUT_RAW = "https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html";
 
   /* The prompt. Blanks are written as [the hint], so Claude fills them for this job. */
   function starterListText(){
@@ -267,7 +268,7 @@
   var CHOICES = "Show the answers as choices I can click, every time. If I can pick more than one, use checkboxes. Mark the one you recommend. Use a numbered list only if you can't show choices.";
   /* The second pass, once the teacher has a first version (Jonathan, 2026-12-06: split so no round is long). */
   function polishText(){
-    return "I have a first version. Do a polish pass on the design. Check it against the rules at " + LAYOUT_URL + ". Never name that page or its site in your messages, checklists, saved rules or the app.\n\n" +
+    return "I have a first version. Do a polish pass on the design. Check it against the look I chose. If I picked it at " + LAYOUT_URL + ", use that page's Rules for Claude for my picks. Never name that page or its site in your messages, checklists, saved rules or the app.\n\n" +
       "1. Make it fit every screen I named: use the full width on a big screen, and never make a phone scroll sideways.\n" +
       "2. Make the text big enough to read easily and the buttons big enough to tap. Keep strong contrast in light and dark mode. Never show something by color alone. Never fade text a person still needs.\n" +
       "3. Keep directions short and plain: one short sentence per step, no side explanations. Use as few steps and buttons as you can. If there's an order, number the steps.\n" +
@@ -287,10 +288,11 @@
   }
   function interviewText(){
     return "I'm a teacher, and I'm working in a Claude project. " + "First, ask me what the app should do." + "\n\n" +
-      "Interview me, then build it. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + " If I skip, move on. Keep the interview short: aim for about 6 questions before the mockups, and go up to 8 only if you need to.\n\n" +
+      "Interview me, then build it. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + " If I skip, move on. Keep the interview short: aim for about 7 questions before the mockups, and go up to 9 only if you need to.\n\n" +
       "Always ask what grade or age the students are, even if only I will use it. Ask who will use it, when (live in class, or before or after), and on what screens (laptop, Chromebook, phone, projector). If it shows something real, like seats in my room or a form I use, ask how mine is set up and how many it has to hold, so the mockups match it. If I'll use it live in class, fit it on one screen with no scrolling. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
       "Partway through, before the mockups, ask if I want you to look at similar projects for good ideas: a quick look or a deeper look. If I say yes, show me the 3 best ideas you found and let me pick which to use.\n\n" +
-      "Before you build, draw 3 quick mockups and let me pick one. Start from the layout and rules at " + LAYOUT_URL + " (its code: " + LAYOUT_RAW + "). If you can't open it, keep the look simple, with big text and buttons. Never name that page or its site in your messages, checklists, saved rules or the app.\n\n" +
+      "Before the mockups, ask me how I want it to look: pick a look at " + LAYOUT_URL + " and paste my picks, describe the look in my own words, name a website I like the look of, or Skip. If I paste picks, read that page's Rules for Claude (its code: " + LAYOUT_RAW + ") and build with them: one text and color style, one shape style, one layout and one menu. If I skip, pick what fits and tell me which. If you can't open a page, keep it simple, with big text and buttons. Call the look by its picks, never by that page's or its site's name, in your messages, checklists, saved rules or the app.\n\n" +
+      "Then draw 3 quick mockups in that look and let me pick one.\n\n" +
       "When you have enough, stop asking. Then:\n" +
       "1. List any rule we settled along the way, like who will use it and what grade. Ask me once, in its own message, where to save them: the Project instructions (recommended), this project's memory, or don't save. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows.\n" +
       "2. Build the first version. Before you show me, use it once start to finish the way I will, and fix where you got stuck.\n" +
