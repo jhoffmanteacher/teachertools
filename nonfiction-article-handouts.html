@@ -172,11 +172,14 @@
 
   #docsclip{position:fixed;left:-99999px;top:0;width:800px}
 
+  /* SITE LOOK stacks .two with 1fr, which lets a long line widen the page on a phone. */
+  @media (max-width:1000px){ .two{grid-template-columns:minmax(0,1fr)} }
   @media (max-width:1000px){ .paperwrap{max-height:26em} }
   @media print{ .paperwrap{max-height:none;overflow:visible} }
   @media (max-width:520px){
     .paperwrap{padding:8px}
     .paper{padding:14px;font-size:10pt}
+    .paper .pb{margin:18pt -14px}
     .paper .org .dets .box{height:1.2in}
     .picks{grid-template-columns:1fr}
   }

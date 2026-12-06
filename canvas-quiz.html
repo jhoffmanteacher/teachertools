@@ -142,6 +142,8 @@
   .q .err::before{content:"\26A0  "}
   .fmt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:0;max-width:70ch}
 
+  /* SITE LOOK stacks .two with 1fr, which lets a long line widen the page on a phone. */
+  @media (max-width:1000px){ .two{grid-template-columns:minmax(0,1fr)} }
   @media (max-width:620px){ .pick{grid-template-columns:1fr} }
   @media (max-width:520px){ #paste{min-height:18em} }
   /* ── TOP BAR start ── identical on every page (tools/checks.mjs check 14); own colors, so a page's look never changes it */
