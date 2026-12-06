@@ -53,10 +53,10 @@
     font-family:var(--font-ui);font-size:19px;line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1600px;margin:0 auto;padding:18px 28px 40px}
+  .wrap{max-width:1600px;margin:0 auto;padding:10px 28px 16px}
 
   /* ---------- header ---------- */
-  header.top{padding-bottom:4px;margin-bottom:8px}
+  header.top{padding-bottom:2px;margin-bottom:6px}
   a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:0;color:var(--accent);text-decoration:none;font-weight:700;font-size:19px}
   a.home:hover{text-decoration:underline}
   a.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -83,11 +83,11 @@
 
 
   /* ---------- toolbar ---------- */
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
   .toolbar .sp{flex:1 1 auto}
   label.check{display:flex;align-items:center;gap:8px}
   input[type=checkbox]{accent-color:var(--accent);width:20px;height:20px}
-  .hint{color:var(--muted);font-size:19px;margin:16px 0 0}
+  .hint{color:var(--muted);font-size:19px;margin:10px 0 0}
   kbd{font-family:var(--font-ui);font-size:19px;border:1px solid var(--line-strong);border-bottom-width:2px;
     border-radius:4px;padding:0 6px;background:var(--btn)}
   @media (max-width:700px){ .hint .keys{display:none} }
@@ -95,7 +95,7 @@
   /* ---------- the timers ---------- */
   .board{display:grid;gap:16px;grid-template-columns:1fr}
   .board.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
-  .timer{container-type:inline-size;padding:16px 20px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .timer{container-type:inline-size;padding:12px 20px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}
   .tophead{display:flex;gap:10px;width:100%;align-items:center}
   input.label{
     flex:1 1 auto;min-width:0;background:var(--field);border:1px dashed var(--btn-line);color:var(--ink);
@@ -104,17 +104,21 @@
   }
   input.label::placeholder{color:var(--muted);font-weight:600;opacity:1}
   input.label:focus{border-style:solid;border-color:var(--accent)}
-  .status{font-family:var(--font-head);font-weight:700;font-size:22px;min-height:33px;color:var(--muted);margin:10px 0 0}
+  .status{font-family:var(--font-head);font-weight:700;font-size:22px;min-height:33px;color:var(--muted);margin:4px 0 0}
   .digits{
     font-family:var(--font-head);font-weight:700;font-variant-numeric:tabular-nums;
-    font-size:clamp(64px,min(24cqi,24vh),280px);line-height:1;letter-spacing:-.02em;margin:4px 0 12px;color:var(--ink);
+    /* Sized to the window height too, so one timer fits a laptop screen without scrolling (Jonathan, 2026-12-06);
+       full screen has its own, bigger sizes below. */
+    font-size:clamp(56px,min(24cqi,24vh,calc(100vh - 645px)),280px);line-height:1;letter-spacing:-.02em;margin:0 0 8px;color:var(--ink);
   }
   .over{font-size:19px;color:var(--muted);min-height:28px;margin:-4px 0 6px}
   .bar{flex:none;width:min(100%,1100px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
   .bar > i{display:block;height:100%;width:100%;background:var(--accent);border-radius:7px;transition:width .25s linear}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
   .setup{display:flex;flex-direction:column;gap:12px;align-items:center;
-    margin-top:18px;padding-top:16px;border-top:1px solid var(--line);width:100%}
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--line);width:100%}
+  /* A wide timer puts "Set time" and "When time is up" on one line. */
+  @container (min-width:1150px){ .setup{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 32px} .setup .srow{width:auto} .setup .slabel{flex:0 0 auto} }
   .srow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-start;width:min(100%,920px)}
   .slabel{flex:0 0 170px;text-align:right;font-weight:700;color:var(--muted)}
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}

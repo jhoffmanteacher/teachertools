@@ -43,19 +43,22 @@
     --green:#3fbf73;--yellow:#f2c230;--red:#ff6a4d;--off:#6b5d48}}
   *{box-sizing:border-box}
   body{margin:0;font:19px/1.5 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
-  .wrap{max-width:1600px;margin:0 auto;padding:0 28px 40px}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px 12px}
   a{color:var(--accent)}
   a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-  header{padding:22px 0 8px}
+  header{padding:10px 0 4px;display:flex;flex-wrap:wrap;column-gap:24px;row-gap:4px;align-items:flex-start}
+  header h1{flex:0 0 100%}  /* the intro and the lock line share a line when there is room */
   a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:0;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
   a.home:hover{text-decoration:underline}
-  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 10px}
-  .intro{margin:0 0 6px;font-size:20px;color:var(--ink);max-width:75ch}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 6px}
+  .intro{margin:0;font-size:20px;color:var(--ink);max-width:75ch}
   .local{margin:0;color:var(--muted);font-size:19px;display:flex;gap:6px;align-items:flex-start}
   .local svg{flex:none;width:18px;height:18px;margin-top:2px}
 
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start;margin-top:16px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:20px;align-items:start;margin-top:10px}
+  .layout .card{margin-bottom:0;padding-top:12px;padding-bottom:12px}
+  .layout .card h2{margin-bottom:4px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 16px}
   .card h2{font:700 1.45rem/1.2 var(--font-display);margin:0 0 10px}
   .card p{margin:0 0 10px}
@@ -70,18 +73,19 @@
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
   /* ── the meter ── */
-  .meter{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 22px 22px;text-align:center;
+  .meter{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 22px 18px;text-align:center;
     --c:var(--off)}
   .meter[data-zone="green"]{--c:var(--green)}
   .meter[data-zone="yellow"]{--c:var(--yellow)}
   .meter[data-zone="red"]{--c:var(--red)}
-  .face{width:min(190px,45vw);height:auto;display:block;transition:color .25s}
+  /* Sized to the window height too, so the page fits a laptop screen (Jonathan, 2026-12-06); full screen is bigger. */
+  .face{width:max(96px,min(190px,45vw,calc(100vh - 640px)));height:auto;display:block;transition:color .25s}
   .face .disc{fill:var(--c);transition:fill .25s}
   .face .fx{stroke:var(--surface);fill:none;stroke-width:7;stroke-linecap:round}
   .face .eye{fill:var(--surface)}
   .face .m{display:none}
   .meter[data-zone="off"] .m-off,.meter[data-zone="green"] .m-green,.meter[data-zone="yellow"] .m-yellow,.meter[data-zone="red"] .m-red{display:inline}
-  .word{font:700 clamp(1.8rem,5vw,3rem)/1.1 var(--font-display);margin:0;color:var(--ink)}
+  .word{font:700 clamp(1.6rem,4vw,2.5rem)/1.1 var(--font-display);margin:0;color:var(--ink)}
   .db{margin:-4px 0 0;font-size:19px;color:var(--muted)}
   .db b{font:700 1.6rem/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
   body.full .db{font-size:clamp(1.1rem,3vh,2rem)}
@@ -92,7 +96,7 @@
   .marks{position:relative;height:calc(1.3em + 6px);font-size:19px;font-weight:700;line-height:1.3;color:var(--muted)}
   .marks.two{height:calc(2.6em + 10px)}
   .marks span{position:absolute;top:0;white-space:nowrap}
-  .bar{position:relative;width:100%;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .bar{position:relative;width:100%;height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
   .bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);transition:background .25s}
   .bar .line{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);opacity:.55}
   .meter .row{justify-content:center}
@@ -103,8 +107,8 @@
   .msg p{margin:0}
 
   /* ── settings ── */
-  .set{margin:0 0 16px}
-  .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:19px;margin:0 0 4px}
+  .set{margin:0 0 4px}
+  .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:19px;margin:0}
   .set label output{font-weight:400;color:var(--muted)}
   input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
   .ends{display:flex;justify-content:space-between;font-size:19px;color:var(--muted)}
@@ -266,8 +270,7 @@
         <input type="range" id="sRed" min="15" max="95" step="5">
       </div>
       <p class="hint">Yellow when the room sounds fine? Turn the sensitivity down.</p>
-      <div class="row"><button type="button" id="bReset">Reset settings</button></div>
-      <p class="hint" style="margin-top:14px">Your settings stay in this browser.</p>
+      <div class="row"><button type="button" id="bReset">Reset settings</button><span class="hint">Your settings stay in this browser.</span></div>
     </section>
   </div>
 </div>
