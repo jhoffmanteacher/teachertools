@@ -189,7 +189,10 @@
     .preset{min-width:0;flex:1 1 60px;padding:10px 6px}
     .controls button{flex:1 1 40%}
     .timer.big .digits{font-size:min(30vw,52vh)}
-    .board.allbig{grid-template-columns:1fr !important}
+    /* A phone can't fit several timers: each card takes the room it needs and the board
+       scrolls, with space at the bottom so the Leave button never covers a timer's buttons. */
+    .board.allbig{grid-template-columns:1fr !important;grid-auto-rows:minmax(min-content,1fr);overflow-y:auto;padding-bottom:84px}
+    .board.allbig .timer{overflow:visible}
   }
 </style>
 

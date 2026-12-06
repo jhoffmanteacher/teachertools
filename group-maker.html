@@ -123,6 +123,8 @@
   .group li:first-child{border-top:0}
   /* Drag a name to another group (mouse: just drag; touch: press and hold, then drag). */
   #groups li[data-key]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #groups li[data-key]:focus-visible{outline:3px solid var(--accent);outline-offset:1px;border-radius:3px}
+  .sronly{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #groups li.dragging{opacity:.3}
   #groups li.marker{height:0;padding:0;margin:-2px 0;border:0;border-top:4px solid var(--accent);border-radius:2px}
   #groups .group.drop{outline:3px dashed var(--accent);outline-offset:2px}
@@ -350,6 +352,8 @@
         </div>
       </div>
       <div id="groups"></div>
+      <p class="sronly" id="moveHelp">Press the left or right arrow key to move this name to another group, or up or down to move it within its group.</p>
+      <p class="sronly" id="moveSay" role="status"></p>
       <p class="hint stamp hidewhenshow" id="stamp"></p>
     </section>
   </div>
@@ -1135,7 +1139,7 @@
       var ol = node("ol");
       g.forEach(function(s){
         var li = node("li", "", shown(s));
-        if(live) li.setAttribute("data-key", s.key);
+        if(live){ li.setAttribute("data-key", s.key); li.tabIndex = 0; li.setAttribute("aria-describedby", "moveHelp"); }
         ol.appendChild(li);
       });
       card.appendChild(ol);
@@ -1169,7 +1173,11 @@
         var i = p.absent.indexOf(s.key);
         if(i >= 0) p.absent.splice(i, 1); else p.absent.push(s.key);
         persist(); render();
+        // render() rebuilds the list: put the keyboard back on the same name.
+        var bs = $("here").querySelectorAll("button");
+        for(var k = 0; k < bs.length; k++) if(bs[k]._key === s.key){ bs[k].focus(); break; }
       });
+      b._key = s.key;
       li.appendChild(b);
       here.appendChild(li);
     });
@@ -1342,6 +1350,40 @@
     if(at >= 0) dest.splice(at, 0, key); else dest.push(key);
     persist();
   }
+  /* The same move by keyboard: Tab to a name, then Left/Right changes its group and
+     Up/Down its place in the group. Saved the same way as a drag. */
+  $("groups").addEventListener("keydown", function(e){
+    var li = e.target.closest ? e.target.closest("li[data-key]") : null;
+    var step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if(!li || !step || e.altKey || e.ctrlKey || e.metaKey) return;
+    var p = cur(), key = li.getAttribute("data-key");
+    if(!p.groups) return;
+    var gi = -1, at = -1;
+    p.groups.forEach(function(g, i){ var k = g.indexOf(key); if(k >= 0){ gi = i; at = k; } });
+    if(gi < 0) return;
+    e.preventDefault();
+    var say = "";
+    if(step[0]){
+      var to = gi + step[0];
+      if(to < 0 || to >= p.groups.length) return;
+      p.groups[gi].splice(at, 1);
+      p.groups[to].push(key);
+      say = li.textContent + " moved to Group " + (to + 1) + ".";
+    } else {
+      // Step over names that are absent today: they stay in the saved group but are not shown.
+      var shownKeys = Array.prototype.map.call(li.parentNode.querySelectorAll("li[data-key]"), function(x){ return x.getAttribute("data-key"); });
+      var si = shownKeys.indexOf(key) + step[1];
+      if(si < 0 || si >= shownKeys.length) return;
+      var g = p.groups[gi], other = g.indexOf(shownKeys[si]);
+      g.splice(at, 1);
+      g.splice(other, 0, key);
+      say = li.textContent + " is now number " + (si + 1) + " in Group " + (gi + 1) + ".";
+    }
+    persist(); render();
+    var again = document.querySelector('#groups li[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+    if(again) again.focus();
+    $("moveSay").textContent = say;
+  });
   $("groups").addEventListener("pointerdown", function(e){
     var li = e.target.closest ? e.target.closest("li[data-key]") : null;
     if(!li || (e.pointerType === "mouse" && e.button !== 0)) return;

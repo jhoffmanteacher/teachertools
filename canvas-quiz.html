@@ -725,7 +725,7 @@
       var d = el("div", "q" + (q.errs.length ? " has-err" : ""));
       var h = el("div", "qhead");
       h.appendChild(el("b", null, "Question " + q.num));
-      h.appendChild(el("span", "tag", q.kind ? TYPES[q.kind].label : q.bracket || "No type"));
+      h.appendChild(el("span", "tag", q.kind ? TYPES[q.kind].label : (q.bracket || "").replace(/,?\s*\d+(?:\.\d+)?\s*(?:points?|pts?\.?)/i, "").trim() || "No type"));
       h.appendChild(el("span", null, num(q.points) + " point" + (q.points === 1 ? "" : "s")));
       d.appendChild(h);
       var t = el("div", "qtext");

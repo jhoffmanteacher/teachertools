@@ -849,6 +849,7 @@
       b.textContent = s.display;
       b.setAttribute("aria-pressed", absentSet[s.key] ? "true" : "false");
       b.title = absentSet[s.key] ? "Absent today. Click to bring back." : "Click if absent today";
+      b._key = s.key;
       b.addEventListener("click", function(){ toggleAbsent(s.key); });
       li.appendChild(b); left.appendChild(li);
     });
@@ -892,6 +893,7 @@
     if(!pool.length){ p.picked = []; persist(); render(); return; }
     var chosen = pool[randomIndex(pool.length)];
     var finish = function(){
+      $("picked").setAttribute("aria-live", "polite");
       spinning = false;
       p.picked.push(chosen.key);
       persist(); render();
@@ -902,6 +904,8 @@
     spinning = true; render(true);
     var el = $("picked"), steps = 12, i = 0, last = -1;
     el.className = "spin";
+    // The shuffle is for the eye: a screen reader hears only the name it lands on.
+    el.setAttribute("aria-live", "off");
     (function tick(){
       if(i >= steps){ finish(); return; }
       var j; do{ j = randomIndex(pool.length); }while(j === last && pool.length > 1);
@@ -915,6 +919,9 @@
     var at = p.absent.indexOf(key);
     if(at >= 0) p.absent.splice(at, 1); else p.absent.push(key);
     persist(); render();
+    // render() rebuilds the list: put the keyboard back on the same name.
+    var bs = $("left").querySelectorAll("button");
+    for(var i = 0; i < bs.length; i++) if(bs[i]._key === key){ bs[i].focus(); break; }
   }
 
   $("bPick").addEventListener("click", pickName);

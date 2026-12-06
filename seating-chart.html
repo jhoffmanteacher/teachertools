@@ -257,6 +257,8 @@
     .seat,.shape{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .addseat,.delseat,.handle{display:none!important}
     .group.picked,.shape.picked{outline:0}
+    .overflow{font-size:13px;line-height:1.4;margin-top:8px}
+    .overflow b{font-size:12px;margin-bottom:1px}
   }
   /* Edit names: Last, First, Goes by, Remove (same rules on every roster page) */
   details.names{margin:14px 0 0;border:1px solid var(--line);border-radius:6px}
@@ -1749,7 +1751,12 @@
         c.addEventListener("click", function(){
           if(arrange) setArrange(false);
           selBench = (selBench === i ? null : i); selSeat = null; render();
+          // render() rebuilds the list: put the keyboard back on the same name.
+          var cs = bench.querySelectorAll(".chip");
+          for(var k = 0; k < cs.length; k++) if(cs[k]._i === i){ cs[k].focus(); break; }
         });
+        c._i = i;
+        c.setAttribute("aria-pressed", selBench === i ? "true" : "false");
         c.setAttribute("draggable","true");
         c.addEventListener("dragstart", function(e){ selBench = i; e.dataTransfer.setData("text/plain",""); });
         bench.appendChild(c);
@@ -1884,9 +1891,13 @@
     document.fonts.ready.then(function(){ autosize(); fit(); });
   }
   // Letter landscape less the margins is about 998 x 758 CSS px; the chart's
-  // heading takes about 60 of that.
+  // heading takes about 60 of that. The "Not seated" list prints under the room
+  // (13px there, about 140 characters a line), so its height comes off too, or
+  // the room spills onto a second page.
   window.addEventListener("beforeprint", function(){
-    fit(Math.min(990 / (W + 4), 690 / (H + 4)));
+    var ov = $("overflow"), room = 690;
+    if(ov.textContent) room -= 8 + 19 + Math.ceil((ov.textContent.length + 10) / 140) * 19 + 6;
+    fit(Math.min(990 / (W + 4), room / (H + 4)));
   });
   window.addEventListener("afterprint", function(){ fit(); });
 
