@@ -66,7 +66,7 @@ const TEACHER_TOOLS = [
   {
     file:  'phone-pocket-poster.html',
     category: 'organization',
-    name:  'Phone Pocket Poster Generator',
+    name:  'Phone Pocket Assignments and Poster Generator',
     blurb: 'Paste a roster and print a poster of big pocket numbers with first names, readable across the room.',
     note:  'Rosters you paste stay on your computer.',
     mark:  'PP'
