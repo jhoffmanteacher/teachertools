@@ -119,6 +119,10 @@
   .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;max-height:20em;overflow:auto}
   @media print{ .out{max-height:none;overflow:visible} }
   /* The prompt sits open beside its step on a wide screen (Jonathan, 2026-12-06: no empty right side, lines no longer). */
+  /* One text width for the whole page (Jonathan, 2026-12-06): the step 2 line wraps after "every".
+     The prompt column takes the rest. */
+  .intro,.step p,.step ol,.step ul,.more{max-width:33em}
+  @media (min-width:1001px){ .two{grid-template-columns:minmax(0,33em) minmax(0,1fr)} }
   /* Mini steps a, b, c inside step 1 (Jonathan, 2026-12-06), each with its own button. */
   ol.mini{list-style:lower-alpha;padding-left:1.4em;margin:0 0 8px}
   ol.mini li{margin:0 0 12px;padding-left:4px}
