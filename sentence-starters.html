@@ -55,7 +55,7 @@
 
   nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0}
   nav.jump .row{max-width:1600px;margin:0 auto;padding:10px 28px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-  nav.jump a{flex:none;display:inline-block;padding:5px 14px;border:1px solid var(--accent);border-radius:999px;font-size:19px;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
+  nav.jump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:5px 14px;border:1px solid var(--accent);border-radius:999px;font-size:19px;font-weight:700;text-decoration:none;color:var(--accent);background:var(--surface)}
   nav.jump a.bonus{border-color:var(--bonus);color:var(--bonus)}
   nav.jump a:hover{text-decoration:underline}
 
@@ -97,6 +97,9 @@
   .copy:hover,.plain:hover{border-color:var(--accent);text-decoration:none}
   .copy.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .copy:disabled,.plain:disabled{opacity:.5;cursor:not-allowed}
+  /* Shown under a line when the browser refuses to copy: the text is selected instead. */
+  .copyfail{margin:6px 0 0;font-size:19px;font-weight:700;color:var(--ink)}
+  .said .pre{font-weight:400}
 
   footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:1em}
   footer p{margin:0 0 8px}
@@ -110,6 +113,11 @@
     .row{gap:10px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  /* Paper: no sticky jump bar over the first lines, and no buttons. */
+  @media print{
+    nav.jump{position:static;display:none}
+    .copy,#clearBlanks,.copyfail{display:none}
+  }
   #project{font-size:1.2rem}
   #project .lead{font-weight:700;margin:0 0 8px}
   #project .note{font-size:1em}
@@ -337,6 +345,13 @@
     var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
   }
   function onSlotKey(e){ if(e.key === "Enter"){ e.preventDefault(); } }
+  // A blank holding only spaces would show as an empty box with no hint: empty it.
+  function onSlotBlur(e){
+    var key = e.target.getAttribute("data-key");
+    if(e.target.textContent === "" || e.target.textContent.trim() !== "") return;
+    document.querySelectorAll('.slot[data-key="' + key + '"]').forEach(function(o){ o.textContent = ""; });
+    delete state.blanks[key]; save();
+  }
   function onSlotPaste(e){
     e.preventDefault();
     var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/[\r\n]+/g, " ");
@@ -364,6 +379,7 @@
       s.addEventListener("input", onSlotInput);
       s.addEventListener("keydown", onSlotKey);
       s.addEventListener("paste", onSlotPaste);
+      s.addEventListener("blur", onSlotBlur);
       into.appendChild(s);
     });
   }
@@ -400,14 +416,32 @@
     clearTimeout(btn._t);
     btn._t = setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
   }
+  /* Copy refused: say so under the row, and select the line. A line copied with a
+     prefix shows the prefix first, so the selection holds the same words Copy gives. */
+  function copyFailed(btn, textNode, prefix){
+    var row = btn.closest(".row"), msg = row.nextElementSibling;
+    if(!msg || !msg.classList.contains("copyfail")){
+      msg = el("p", "copyfail", "Copy didn't work. Select it and copy it.");
+      msg.setAttribute("role", "status");
+      row.parentNode.insertBefore(msg, row.nextSibling);
+    }
+    if(prefix && !textNode.querySelector(".pre")) textNode.insertBefore(el("span", "pre", prefix), textNode.firstChild);
+    selectNode(textNode);
+    flash(btn, "Selected");
+  }
+  function copied(btn){
+    var msg = btn.closest(".row").nextElementSibling;
+    if(msg && msg.classList.contains("copyfail")) msg.remove();
+    flash(btn, "Copied");
+  }
   function doCopy(btn, textNode, prefix){
     var text = (prefix || "") + lineText(textNode);
     function fail(){
-      if(fallbackCopy(text)) flash(btn, "Copied");
-      else { selectNode(textNode); flash(btn, "Selected"); }
+      if(fallbackCopy(text)) copied(btn);
+      else copyFailed(btn, textNode, prefix);
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ flash(btn, "Copied"); }, fail);
+      navigator.clipboard.writeText(text).then(function(){ copied(btn); }, fail);
     } else fail();
   }
 
