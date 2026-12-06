@@ -97,6 +97,9 @@
   .chips button[aria-pressed=true]{text-decoration:line-through;color:var(--muted);border-style:dashed}
   .chips button[aria-pressed=true]:hover{text-decoration:line-through}
   ol.done{margin:0;padding-left:1.6em}
+  .herehead{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:12px 0 0}
+  .herehead .hint{margin:0;flex:1 1 14em}
+  .herehead button{padding:4px 10px;min-height:44px}
   ol.done li{padding:1px 0}
 
   /* Big screen: only the stage, filling the screen */
@@ -112,7 +115,7 @@
   body.big .stagebar{flex:none}
   body.big .controls{flex:none}
   body.big .lists{flex:0 1 auto;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-  body.big .chips li.absent,body.big .hint{display:none}
+  body.big .chips li.absent,body.big .hint,body.big #bAllHere{display:none}
   body.big ol.done{padding:0;list-style-position:inside;column-count:4;column-gap:20px}
   body.big ol.done li{padding:1px 0;break-inside:avoid}
 
@@ -282,7 +285,7 @@
       </section>
 
       <section class="card" aria-labelledby="hBackup">
-        <h2 id="hBackup">Backup</h2>
+        <h2 id="hBackup">Keep a backup</h2>
         <p class="hint">Saved in this browser. Save a file to keep a copy.</p>
         <div class="row">
           <button type="button" id="bSave">Save file</button>
@@ -313,7 +316,10 @@
         <div>
           <h3>Still to go</h3>
           <ul class="chips" id="left"></ul>
-          <p class="hint" id="leftHint">Absent today? Click a name to skip it. Click again to bring it back.</p>
+          <div class="herehead">
+            <p class="hint" id="leftHint">Absent today? Click a name to skip it. Click again to bring it back.</p>
+            <button type="button" class="quiet" id="bAllHere" hidden>Everyone's here</button>
+          </div>
         </div>
         <div>
           <h3>Picked</h3>
@@ -1078,6 +1084,7 @@
       li.appendChild(b); left.appendChild(li);
     });
     $("leftHint").hidden = !left.children.length;
+    $("bAllHere").hidden = !absent.length;
 
     var done = $("done");
     done.textContent = "";
@@ -1163,6 +1170,12 @@
   }
 
   $("bPick").addEventListener("click", pickName);
+  // Everyone's here: brings back every absent name (as the group maker's does).
+  $("bAllHere").addEventListener("click", function(){
+    if(spinning) return;
+    state.periods[state.cur].absent = []; persist(); render();
+    $("bPick").focus();
+  });
   $("bBack").addEventListener("click", function(){
     var p = state.periods[state.cur];
     if(spinning) return;
