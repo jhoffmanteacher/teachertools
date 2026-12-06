@@ -246,6 +246,9 @@
   }
   @media print{ .topbar,.botbar{display:none} }
   /* ── TOP BAR end ── */
+  /* The prompt sits open beside its step on a wide screen (Jonathan, 2026-12-06). */
+  .two > details.show > summary{padding-top:0}
+  .two > details.show textarea.req{max-width:none;min-height:14em;margin-top:0}
 </style>
 </head>
 <body>
@@ -285,6 +288,8 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="h2s">Your article, then copy the prompt.</h2>
+        <div class="two">
+        <div>
         <label class="field">Topic or source
           <small>A topic, a web address, or "the article I'm pasting below".</small>
           <input id="topic" type="text" autocomplete="off" placeholder="e.g., a city that pays people to plant trees">
@@ -295,10 +300,12 @@
         </label>
         <div class="btns"><button class="main" id="copyreq" data-act="article" type="button">Copy the prompt</button></div>
         <p class="status" id="st4" role="status"></p>
-        <details>
+        </div>
+        <details class="show">
           <summary>See the prompt</summary>
           <textarea class="req" id="req" readonly aria-label="Prompt to paste into Claude"></textarea>
         </details>
+        </div>
       </div>
     </section>
 
@@ -1004,6 +1011,15 @@
   preview();
   refreshRequest();
   StepFlow.refresh();
+})();
+</script>
+<script>
+/* Wide screen: each prompt is open beside its step. Narrow: closed, behind "See the prompt". */
+(function(){
+  var wide = window.matchMedia("(min-width:1001px)");
+  function set(){ var d = document.querySelectorAll("details.show"); for(var i=0;i<d.length;i++) d[i].open = wide.matches; }
+  set();
+  if(wide.addEventListener) wide.addEventListener("change", set); else if(wide.addListener) wide.addListener(set);
 })();
 </script>
 </body>

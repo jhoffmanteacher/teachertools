@@ -203,6 +203,9 @@
   }
   @media print{ .topbar,.botbar{display:none} }
   /* ── TOP BAR end ── */
+  /* The prompt sits open beside its step on a wide screen (Jonathan, 2026-12-06). */
+  .two > details.show > summary{padding-top:0}
+  .two > details.show textarea.req{max-width:none;min-height:14em;margin-top:0}
 </style>
 <script src="count.js" defer></script>
 <script src="topbar.js" defer></script>
@@ -224,8 +227,8 @@
       <div>
         <h2 id="hPick">What do you want to do?</h2>
         <div class="pick">
-          <button type="button" id="pickConvert" data-path="convert" aria-pressed="false"><b>Use a quiz I have</b>Claude copies your quiz exactly as written.</button>
-          <button type="button" id="pickWrite" data-path="write" aria-pressed="false"><b>Write a new quiz</b>Claude asks you a few questions, then writes it.</button>
+          <button type="button" id="pickConvert" data-path="convert" aria-pressed="false"><b>Use a quiz I have</b>The AI copies your quiz exactly as written.</button>
+          <button type="button" id="pickWrite" data-path="write" aria-pressed="false"><b>Write a new quiz</b>The AI asks you a few questions, then writes it.</button>
         </div>
       </div>
     </section>
@@ -234,12 +237,16 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hCopyC">Copy the prompt.</h2>
+        <div class="two">
+        <div>
         <div class="btns"><button class="main" id="copyConvert" data-act="copyC" type="button">Copy the prompt</button></div>
         <p class="status" id="stConvert" role="status"></p>
-        <details>
+        </div>
+        <details class="show">
           <summary>See the prompt</summary>
           <textarea class="req" id="reqConvert" readonly aria-label="Prompt for turning a quiz you have into a Canvas quiz"></textarea>
         </details>
+        </div>
       </div>
     </section>
 
@@ -247,12 +254,16 @@
       <div class="num" aria-hidden="true"></div>
       <div>
         <h2 id="hCopyW">Copy the prompt.</h2>
+        <div class="two">
+        <div>
         <div class="btns"><button class="main" id="copyWrite" data-act="copyW" type="button">Copy the prompt</button></div>
         <p class="status" id="stWrite" role="status"></p>
-        <details>
+        </div>
+        <details class="show">
           <summary>See the prompt</summary>
-          <textarea class="req" id="reqWrite" readonly aria-label="Prompt for writing a new quiz with Claude"></textarea>
+          <textarea class="req" id="reqWrite" readonly aria-label="Prompt for writing a new quiz"></textarea>
         </details>
+        </div>
       </div>
     </section>
 
@@ -277,10 +288,10 @@
     <section class="step" data-for="both" data-step="paste" hidden aria-labelledby="hPaste">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hPaste">Paste Claude's quiz here, then download the file.</h2>
+        <h2 id="hPaste">Paste the AI's quiz here, then download the file.</h2>
         <div class="two">
           <div>
-            <label class="big" for="paste">Claude's quiz</label>
+            <label class="big" for="paste">The AI's quiz</label>
             <textarea id="paste" spellcheck="false" placeholder="Title: ...&#10;&#10;1. [multiple choice, 1 point]&#10;Question...&#10;a) ...&#10;*b) ..."></textarea>
             <div class="btns" style="margin-top:10px;align-items:center;gap:18px">
               <button id="clear" type="button">Clear</button>
@@ -318,7 +329,7 @@
           <div>
             <h3>Classic Quizzes or New Quizzes?</h3>
             <p>See a box that says <b>Import existing quizzes as New Quizzes</b>? Check it for a New Quiz. Leave it for a Classic Quiz.</p>
-            <p class="muted">Pictures don't come through. Claude marks where each one goes, so you can add it in Canvas.</p>
+            <p class="muted">Pictures don't come through. The AI marks where each one goes, so you can add it in Canvas.</p>
           </div>
         </div>
       </div>
@@ -815,7 +826,7 @@
       sum.appendChild(ul);
     }
     $("download").disabled = !ok;
-    $("stDl").textContent = ok ? "" : "You can fix the text in the box, or ask Claude to fix it.";
+    $("stDl").textContent = ok ? "" : "You can fix the text in the box, or ask the AI to fix it.";
 
     box.appendChild(el("p", "qtitle", quiz.title));
     quiz.instructions.forEach(function(l){ box.appendChild(el("p", "qinstr", l)); });
@@ -972,6 +983,15 @@
   showPath(saved ? (saved.path || (saved.text ? "convert" : "")) : "");
 
   window.__canvasQuiz = { parse: parse, files: canvasFiles, zip: zipBytes, SAMPLE: SAMPLE };
+})();
+</script>
+<script>
+/* Wide screen: each prompt is open beside its step. Narrow: closed, behind "See the prompt". */
+(function(){
+  var wide = window.matchMedia("(min-width:1001px)");
+  function set(){ var d = document.querySelectorAll("details.show"); for(var i=0;i<d.length;i++) d[i].open = wide.matches; }
+  set();
+  if(wide.addEventListener) wide.addEventListener("change", set); else if(wide.addListener) wide.addListener(set);
 })();
 </script>
 </body>
