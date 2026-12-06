@@ -46,7 +46,8 @@ function toolFiles(sha) {
 // What to fetch: [{ url path ('' = site root), repo file to compare with | null = must not be served }]
 function planChecks(sha) {
   // Not on the shelf, but the Build an App prompts link them, so it must be live: the look picker.
-  const pages = ['index.html', 'tools.js', 'looks.html', ...toolFiles(sha)];
+  // topbar.js fills every page's quick links.
+  const pages = ['index.html', 'tools.js', 'topbar.js', 'looks.html', ...toolFiles(sha)];
   return [
     ...pages.map(f => ({ path: f, file: f })),
     { path: '', file: 'index.html', label: '/ (site root)' },
