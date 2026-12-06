@@ -106,17 +106,17 @@
   .set{margin:0 0 16px}
   .set label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:19px;margin:0 0 4px}
   .set label output{font-weight:400;color:var(--muted)}
-  input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
   .ends{display:flex;justify-content:space-between;font-size:19px;color:var(--muted)}
 
   /* ── full screen ── */
   body.full{overflow:hidden}
-  body.full .card.meter{position:fixed;inset:0;z-index:10;margin:0;border:0;border-radius:0;justify-content:center;gap:3vh;background:var(--surface)}
+  body.full .card.meter{position:fixed;inset:0;z-index:10;margin:0;border:0;border-radius:0;justify-content:safe center;overflow-y:auto;gap:3vh;background:var(--surface)}
   body.full .face{width:min(48vh,70vw)}
   body.full .word{font-size:clamp(2.4rem,8vh,6rem)}
   body.full .bar{height:7vh}
   body.full .barwrap{max-width:min(1400px,90vw)}
-  body.full .marks{font-size:clamp(15px,2.4vh,26px)}
+  body.full .marks{font-size:clamp(16px,2.4vh,26px)}
   .exitfull{display:none}
   body.full .exitfull{display:inline-block}
   body.full .enterfull{display:none}
