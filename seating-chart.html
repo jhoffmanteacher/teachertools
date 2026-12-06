@@ -86,7 +86,7 @@
   .idfields{max-width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   input.field,select,textarea,input[type=number]{
     background:var(--field);border:1px solid var(--edge);color:var(--ink);
-    font-family:var(--font-ui);font-size:19px;padding:8px 10px;border-radius:6px;
+    font-family:var(--font-ui);font-size:19px;padding:8px 10px;border-radius:6px;min-height:44px;
   }
   input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
   input.field:focus,select:focus,textarea:focus,input[type=number]:focus{border-color:var(--accent)}
@@ -117,7 +117,7 @@
   button:disabled:hover{border-color:var(--edge)}
   .toggles{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:14px;
     padding-top:14px;border-top:1px solid var(--line)}
-  label.ctl{display:flex;align-items:center;gap:7px;font-size:19px;color:var(--muted)}
+  label.ctl{display:flex;align-items:center;gap:7px;font-size:19px;color:var(--muted);min-height:44px}
   label.ctl select{font-size:19px;padding:6px 8px;min-width:0;max-width:100%}
   label.ctl{max-width:100%}
   input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
@@ -127,7 +127,7 @@
   /* ---------- roster bench ---------- */
   .bench{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:4px}
   .chip{font-family:var(--font-name);font-size:19px;font-weight:700;background:var(--field);
-    border:1px solid var(--edge);border-radius:6px;padding:5px 10px;min-height:36px}
+    border:1px solid var(--edge);border-radius:6px;padding:5px 10px;min-height:44px}
   .chip:hover{border-color:var(--accent)}
   .chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .empty-note{color:var(--muted);font-size:19px;font-style:italic}
@@ -246,7 +246,7 @@
   @page{size:letter landscape;margin:.3in}
   @media print{
     :root{--card:#fff;--ink:#000;--muted:#333;--floor:#fff;--chair:#fff;--chair-line:#333;--vacant:#fff;
-      --board:#2f3b48;--board-ink:#fff;--desk:#eee;--desk-line:#555;--door:#fff;--door-line:#555;--line-strong:#555}
+      --board:#2f3b48;--board-ink:#fff;--desk:#eee;--desk-line:#555;--door:#fff;--door-line:#555;--line-strong:#555;--warn:#a33b2b}
     body{background:#fff;color:#000}
     .wrap{max-width:none;padding:0}
     .layout{display:block}
@@ -1127,7 +1127,10 @@
   function parseLine(line){
     var s = line.trim();
     if(!s) return null;
-    s = s.replace(/^\d+\s*[\.\)\-:]\s*/, "");        // strip "1. " / "12) "
+    // strip "1. " / "12) " / "7, " / a number column ("992001<TAB>")
+    s = s.replace(/^\d+\s*[\.\)\-:,\t]\s*/, "");
+    // no name in it, or a title line ("Period 3", "Teacher: ...", "Total students: 3")
+    if(!/\p{L}/u.test(s) || Roster.isTitle(s)) return null;
     // Before the column and comma splitting below, both of which test with
     // nameish() and would choke on the brackets.
     var got = pullPreferred(s), pref = got[1];
@@ -2173,6 +2176,7 @@
   $("fClass").addEventListener("input", function(){ render(); });
   $("roster").addEventListener("input", function(){
     showClear();
+    persist();     // save as you type (persist waits 400 ms; pagehide writes at once)
     if(!$("picker").hidden && room.items.length === 0){
       var n = parseRoster($("roster").value).length;
       if(n && $("pickN")) $("pickN").value = n;
@@ -2300,7 +2304,10 @@
     var list = versions[current] = versions[current] || [];
     var snap = fullSnap(), s = sig(snap), now = Date.now(), top = list[0];
     if(top && top.sig === s) return;
-    if(top && (now - top.t) < VERSION_GAP) list[0] = { t: now, sig: s, snap: snap };
+    // Within VERSION_GAP of the newest version's first change, update it in
+    // place but keep its first time, so steady work still cuts a version at
+    // least every VERSION_GAP.
+    if(top && (now - top.t) < VERSION_GAP) list[0] = { t: top.t, sig: s, snap: snap };
     else list.unshift({ t: now, sig: s, snap: snap });
     if(list.length > MAX_VERSIONS) list.length = MAX_VERSIONS;
     if(!$("historyPanel").hidden) renderHistory();
