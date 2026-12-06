@@ -20,6 +20,9 @@
 //      the same Clear roster button and handler
 //  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
 //      (script) blocks, byte for byte, and one number circle per step
+//  12  the look pages (look-*.html, the samples Build an App offers) hold the same EVERY LOOK rules,
+//      SAMPLE markup and SAMPLE SCRIPT, byte for byte; each links its own raw code; looks.html links
+//      every one; and none says the site's name (Claude repeats it to teachers as their look's name)
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -67,8 +70,9 @@ check('2', `every listed file exists (${listed.length} of ${listed.length} check
 // 3 — no orphan pages
 const pages = readdirSync(ROOT).filter(f => f.endsWith('.html'));
 // Pages that are deliberately NOT on the shelf (Jonathan's own stats page; the layout page the Build an App
-// prompt points Claude to): exempt from check 3 only.
-const PRIVATE_PAGES = ['usage-stats.html', 'app-template.html'];
+// prompt points Claude to; the look gallery and its look pages): exempt from check 3 only.
+const LOOK_PAGES = pages.filter(f => /^look-[a-z0-9-]+\.html$/.test(f));
+const PRIVATE_PAGES = ['usage-stats.html', 'app-template.html', 'looks.html', ...LOOK_PAGES];
 const toolPages = pages.filter(f => f !== 'index.html');
 check('3', `every tool page is in tools.js (${toolPages.length} pages)`,
   toolPages.filter(f => !listed.includes(f) && !PRIVATE_PAGES.includes(f)).map(f => `${f} is not in tools.js`));
@@ -215,6 +219,40 @@ stepPages.forEach(f => {
 });
 if (stepPages.length < 5) p11.push(`only ${stepPages.length} step-by-step pages found; expected at least 5`);
 check('11', `step-by-step pages share one look and one step flow (${stepPages.length} pages)`, p11);
+
+// 12 — the look pages. Claude copies one look per app, so the rules every look shares and the sample it
+// shows must not drift between them; only each page's style and its "This look" list differ.
+const p12 = [];
+const LOOK_BLOCKS = [['EVERY LOOK', '<!-- EVERY LOOK start', '<!-- EVERY LOOK end -->'], ['SAMPLE', '<!-- SAMPLE start', '<!-- SAMPLE end -->'],
+  ['SAMPLE SCRIPT', '/* ── SAMPLE SCRIPT start', '/* ── SAMPLE SCRIPT end ── */']];
+LOOK_BLOCKS.forEach(([name, start, end]) => {
+  let first = null, firstPg = null;
+  LOOK_PAGES.forEach(f => {
+    const src = readFileSync(join(ROOT, f), 'utf8');
+    const a = src.indexOf(start), b = src.indexOf(end);
+    if (a < 0 || b < a) { p12.push(`${f}: has no ${name} block`); return; }
+    const block = src.slice(a, b + end.length);
+    if (first === null) { first = block; firstPg = f; return; }
+    if (block !== first) {
+      const x = block.split('\n'), y = first.split('\n');
+      let i = 0; while (i < x.length && x[i] === y[i]) i++;
+      p12.push(`${f}: ${name} differs from ${firstPg} at block line ${i + 1}: ${JSON.stringify((x[i] || '').trim().slice(0, 70))}`);
+    }
+  });
+});
+const gallery = existsSync(join(ROOT, 'looks.html')) ? readFileSync(join(ROOT, 'looks.html'), 'utf8') : '';
+if (!gallery) p12.push('looks.html is missing');
+LOOK_PAGES.forEach(f => {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  if (!src.includes(`raw.githubusercontent.com/jhoffmanteacher/teachertools/main/${f}`)) p12.push(`${f}: does not link its own raw code`);
+  if (gallery && !gallery.includes(`href="${f}"`)) p12.push(`looks.html does not link ${f}`);
+  if (!/href="looks\.html"/.test(src)) p12.push(`${f}: no link back to looks.html`);
+});
+['looks.html', ...LOOK_PAGES].forEach(f => {
+  if (existsSync(join(ROOT, f)) && /Teacher Tools/i.test(readFileSync(join(ROOT, f), 'utf8'))) p12.push(`${f}: says "Teacher Tools"; Claude would call the teacher's look by the site's name`);
+});
+if (LOOK_PAGES.length < 4) p12.push(`only ${LOOK_PAGES.length} look pages found; expected at least 4`);
+check('12', `look pages share one set of rules and one sample (${LOOK_PAGES.length} looks)`, p12);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));

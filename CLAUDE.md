@@ -19,7 +19,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 | Command | What it does | GitHub runs it |
 |---|---|---|
-| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look, shared look-page rules). Offline, 1 s. | every push and PR (`checks.yml`) |
 | `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
 | `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
 
@@ -138,6 +138,17 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   (`Roster.readFiles`, `Roster.drop`). Under it, **Clear names** (Jonathan's wording; same button and two-press handler on all four, check
   10) empties the class on screen; each page has its own `clearRoster()`. **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
   groups, tags or seats across by row. Test with the made-up sample rosters (project files `sample-roster/`).
+
+## Design looks for Build an App (Jonathan, 2026-12-06)
+
+- `looks.html` is the gallery; `look-clean.html`, `look-projector.html`, `look-playful.html` and `look-paper.html` are the
+  four looks he picked ("Core 4"). Not on the shelf (`PRIVATE_PAGES`); Build an App links the gallery and Claude asks
+  the teacher which look, then follows that look's page.
+- Each look page: the SAMPLE markup, SAMPLE SCRIPT and EVERY LOOK rules are identical (`tools/checks.mjs` check 12);
+  only the style and the "This look" list differ. System fonts only, no outside calls. Never write "Teacher Tools" on
+  them: Claude repeats a page's name to teachers as the name of their look.
+- A new look: copy a look page, change its style and "This look" list, and add its card and `.sw-<name>` preview colors
+  to `looks.html`.
 
 ## Saved data and storage keys
 

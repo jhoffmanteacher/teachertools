@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick a look for your app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  PICK A LOOK (2026-12-06, Jonathan picked "Core 4" and "Claude asks, plus a gallery link"). Not on the shelf:
+  Build an App links it, and Claude asks the teacher which look. Each look is its own page (look-*.html) with
+  its rules as visible text, so Claude can read one page and follow it. The small previews here are drawn
+  with CSS in each look's own colors and fonts: no pictures. A new look: add its page, its card here
+  (with an .sw-<name> line in light and dark), and check 12 in tools/checks.mjs picks it up.
+-->
+<style>
+  /* ── SITE LOOK start: the one look for the step-by-step pages. This block is identical on every one of
+     them (tools/checks.mjs check 11): change it on one page and copy the whole block to the others. ── */
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
+    --accent-hover:#164a97;--on-accent:#fff;--ctl-line:#7b8794;--accent-soft:#e6eefa;
+    --ok:#17633d;--bad:#b42318;--bad-soft:#fdecea;--ok-soft:#e7f4ec;--mark:#ffe37d;--mark-ink:#2e2500;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;--accent-soft:#1f2f48;
+    --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022;--mark:#5b4a0c;--mark-ink:#ffeaa6}}
+  *{box-sizing:border-box}
+  body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  /* Read by a screen reader, not shown. */
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  header{padding:14px 0 6px}
+  a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:2px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+  .intro{margin:0 0 18px;font-size:20px;color:var(--ink);max-width:70ch}
+
+  /* Steps read top to bottom: a circled number, then the step. One level of cards, never a card in a card.
+     Done = filled green, current = filled blue with a blue card edge, later = hollow grey with a grey
+     heading. A later step is never faded: it is still usable, so its text keeps full contrast. */
+  .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .step[hidden]{display:none}
+  .num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 19px/32px var(--font-display);text-align:center;margin-top:1px}
+  .step.done .num{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+  .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
+  .step.later h2{color:var(--muted)}
+  .step.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .step h2,.card h2{font:700 1.45rem/1.3 var(--font-display);margin:4px 0 8px}
+  .step h3{font:700 1.22rem/1.3 var(--font-display);margin:0 0 6px}
+  .step p,.step ul,.step ol,.card p,.card ul{margin:0 0 10px;max-width:70ch}
+  .step > div > :last-child,.card > :last-child{margin-bottom:0}
+  .step ul,.step ol,.card ul{padding-left:1.2em}
+  .step li,.card li{margin:0 0 4px}
+  /* A plain card, for things that are not a step. */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:18px 0 0}
+  .cards .card{margin:0}
+  .muted,.note{color:var(--muted)}
+
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  /* Buttons: primary (.main) = filled accent, one per step; secondary = card color with a visible border. */
+  button,a.btn{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  a.btn{display:inline-flex;align-items:center;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent)}
+  button.main,a.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button.main:hover,a.btn.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--ctl-line)}
+  button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
+  .status{color:var(--muted);font-size:1em;margin:0 0 8px}
+  .status:empty{margin:0}
+  details summary{cursor:pointer;color:var(--muted);padding:8px 0;margin:0;width:max-content;max-width:100%}
+  details summary:hover{color:var(--accent);text-decoration:underline}
+  details[open] summary{margin-bottom:4px}
+  textarea{display:block;width:100%;font:400 1em/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
+  textarea:focus{border-color:var(--accent)}
+  textarea::placeholder{color:var(--muted)}
+  textarea.req{min-height:20em;max-width:70ch}
+  label.big,.big{display:block;font-weight:700;margin:0 0 6px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:1em}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:1000px){ .two{grid-template-columns:1fr} }
+  @media (max-width:520px){
+    h1{font-size:34px}
+    .wrap{padding-left:14px;padding-right:14px}
+    .step{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px}
+    .card{padding:14px}
+    .num{width:32px;height:32px;line-height:28px}
+    .step h2{margin-top:1px}
+  }
+  /* ── SITE LOOK end ── */
+
+  /* ── This page only ── */
+  .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;margin:0 0 12px}
+  .looks .card{margin:0;display:flex;flex-direction:column}
+  .looks .card .btns{margin-top:auto}
+  .looks .card p{margin:0 0 10px}
+  /* The preview: a few lines drawn in the look's own colors and fonts. */
+  .sw{background:var(--s-bg);color:var(--s-ink);font:18px/1.3 var(--s-body);border:1px solid var(--line);border-radius:6px;padding:14px;margin:0 0 14px;display:grid;gap:8px;justify-items:start}
+  .sw-card{display:flex;align-items:center;gap:10px;width:100%;background:var(--s-surface);border:var(--s-b) solid var(--s-line);border-radius:var(--s-r);padding:8px 12px}
+  .sw-num{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--s-accent);color:var(--s-on);font:var(--s-w) 16px/1 var(--s-head)}
+  .sw-later{background:transparent;border:2px solid var(--s-ctl);color:var(--s-muted)}
+  .sw-h{font:var(--s-w) 21px/1.2 var(--s-head)}
+  .sw-p{color:var(--s-muted)}
+  .sw-btn{background:var(--s-accent);color:var(--s-on);font:700 17px/1 var(--s-body);padding:10px 16px;border-radius:var(--s-r)}
+  .sw-projector .sw-h{font-size:24px}
+  .sw-playful .sw-btn{border-radius:999px}
+  .sw-playful .sw-card{border-left-width:8px;border-left-color:#e8590c}
+  .sw-playful .sw-card + .sw-card{border-left-color:#0b8a84}
+  .sw-paper .sw-num{border-radius:2px}
+  .sw-clean{--s-bg:#f1f4f7;--s-surface:#ffffff;--s-ink:#17202b;--s-muted:#566373;--s-line:#d5dce4;--s-ctl:#7b8794;--s-accent:#1d57b3;--s-on:#ffffff;--s-ok:#17633d;--s-head:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--s-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--s-w:700;--s-r:6px;--s-b:1px}
+  .sw-projector{--s-bg:#ffffff;--s-surface:#ffffff;--s-ink:#000000;--s-muted:#2b2b2b;--s-line:#000000;--s-ctl:#000000;--s-accent:#003fb8;--s-on:#ffffff;--s-ok:#0a6630;--s-head:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--s-body:Inter,Roboto,"Helvetica Neue","Arial Nova","Nimbus Sans",Arial,sans-serif;--s-w:800;--s-r:4px;--s-b:3px}
+  .sw-playful{--s-bg:#fff7e8;--s-surface:#ffffff;--s-ink:#2a1f3d;--s-muted:#5e5270;--s-line:#eddcbc;--s-ctl:#8a7663;--s-accent:#6232c9;--s-on:#ffffff;--s-ok:#1d6b3a;--s-head:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--s-body:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,Manjari,"Arial Rounded MT","Arial Rounded MT Bold",Calibri,source-sans-pro,sans-serif;--s-w:800;--s-r:18px;--s-b:2px}
+  .sw-paper{--s-bg:#f7f5f0;--s-surface:#fffefb;--s-ink:#1a1a1a;--s-muted:#4d4a45;--s-line:#8d877b;--s-ctl:#6f6a60;--s-accent:#1f4e79;--s-on:#ffffff;--s-ok:#2b6a3a;--s-head:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif","Sitka Small",serif;--s-body:Charter,"Bitstream Charter","Sitka Text",Cambria,serif;--s-w:700;--s-r:2px;--s-b:1px}
+  @media (prefers-color-scheme:dark){
+    .sw-clean{--s-bg:#11161c;--s-surface:#19212a;--s-ink:#e7ecf2;--s-muted:#9ba8b7;--s-line:#2d3845;--s-ctl:#6b7a8b;--s-accent:#86b4ff;--s-on:#11161c;--s-ok:#7fd3a0}
+    .sw-projector{--s-bg:#000000;--s-surface:#0b0b0b;--s-ink:#ffffff;--s-muted:#dddddd;--s-line:#ffffff;--s-ctl:#ffffff;--s-accent:#ffd60a;--s-on:#000000;--s-ok:#5fe08c}
+    .sw-playful{--s-bg:#1a1428;--s-surface:#251d38;--s-ink:#f3eefc;--s-muted:#b9add0;--s-line:#3d3157;--s-ctl:#8c7fa8;--s-accent:#c3a9ff;--s-on:#1a1428;--s-ok:#7fd3a0}
+    .sw-paper{--s-bg:#15130f;--s-surface:#1d1a15;--s-ink:#eee8dc;--s-muted:#b5ad9e;--s-line:#5a5346;--s-ctl:#8a8274;--s-accent:#9cc4ec;--s-on:#15130f;--s-ok:#8fd1a0}
+    .sw-playful .sw-card{border-left-color:#ff9a5a}
+    .sw-playful .sw-card + .sw-card{border-left-color:#4fd1c5}
+  }
+</style>
+<script src="count.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Pick a look for your app</h1>
+    <p class="intro">Open a look to see it full size. Then tell Claude its name.</p>
+  </header>
+
+  <main>
+    <div class="looks">
+    <section class="card look" aria-labelledby="h-clean">
+      <div class="sw sw-clean" aria-hidden="true">
+        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
+        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
+        <span class="sw-btn">Copy the list</span>
+      </div>
+      <h2 id="h-clean">Clean</h2>
+      <p>Calm and tidy: white cards on a light grey page, one blue accent. Fits most tools on a laptop or a phone.</p>
+      <p class="muted">Best for most tools, on a laptop or a phone.</p>
+      <div class="btns"><a class="btn main" href="look-clean.html">Open the Clean look</a></div>
+    </section>
+    <section class="card look" aria-labelledby="h-projector">
+      <div class="sw sw-projector" aria-hidden="true">
+        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
+        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
+        <span class="sw-btn">Copy the list</span>
+      </div>
+      <h2 id="h-projector">Projector</h2>
+      <p>Big and bold for the front of the room: huge text, thick black lines, the strongest contrast.</p>
+      <p class="muted">Best for a projector or a smart board, read from the back of the room.</p>
+      <div class="btns"><a class="btn main" href="look-projector.html">Open the Projector look</a></div>
+    </section>
+    <section class="card look" aria-labelledby="h-playful">
+      <div class="sw sw-playful" aria-hidden="true">
+        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
+        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
+        <span class="sw-btn">Copy the list</span>
+      </div>
+      <h2 id="h-playful">Playful</h2>
+      <p>Friendly and bright: rounded letters, soft cream page, round buttons and a colored edge on each step.</p>
+      <p class="muted">Best for younger students, games and practice tools.</p>
+      <div class="btns"><a class="btn main" href="look-playful.html">Open the Playful look</a></div>
+    </section>
+    <section class="card look" aria-labelledby="h-paper">
+      <div class="sw sw-paper" aria-hidden="true">
+        <div class="sw-card"><span class="sw-num">1</span><span class="sw-h">Type your words.</span></div>
+        <div class="sw-card"><span class="sw-num sw-later">2</span><span class="sw-p">Pick how many to use.</span></div>
+        <span class="sw-btn">Copy the list</span>
+      </div>
+      <h2 id="h-paper">Paper</h2>
+      <p>Like a printed worksheet: book letters, off-white page, thin ink lines and square step boxes. Prints cleanly in black and white.</p>
+      <p class="muted">Best for anything a teacher will print, or a page that reads like a handout.</p>
+      <div class="btns"><a class="btn main" href="look-paper.html">Open the Paper look</a></div>
+    </section>
+    </div>
+    <section class="card" aria-labelledby="hClaude">
+      <h2 id="hClaude">For Claude</h2>
+      <p>Each look page lists its fonts, colors and rules, and links its full code. Follow the page for the look the teacher picked.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Every look works on a laptop and a phone, in light and dark mode.</p>
+  </footer>
+</div>
+</body>
+</html>

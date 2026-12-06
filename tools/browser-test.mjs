@@ -34,7 +34,7 @@
 // Test data is made up. Never point this at a real roster or saved chart file.
 
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -63,8 +63,10 @@ const TYPED = 'Room 12 test';
 const ctx = {};
 vm.runInNewContext(readFileSync(join(ROOT, 'tools.js'), 'utf8') + '\n;this.__t = TEACHER_TOOLS;', ctx);
 const TOOL_FILES = ctx.__t.map(t => t.file);
-// app-template.html is not on the shelf, but the Build an App prompts send Claude to it, so it must load clean too.
-let PAGES = ['index.html', ...TOOL_FILES, 'app-template.html'];
+// Not on the shelf, but the Build an App prompts send Claude (and teachers) to them, so they must load clean too:
+// app-template.html, the look gallery and every look page.
+const LOOK_FILES = readdirSync(ROOT).filter(f => /^look-[a-z0-9-]+\.html$/.test(f)).sort();
+let PAGES = ['index.html', ...TOOL_FILES, 'app-template.html', 'looks.html', ...LOOK_FILES];
 if (ONLY) PAGES = PAGES.filter(p => p === ONLY);
 if (!PAGES.length) { console.error(`No page named ${ONLY}.`); process.exit(2); }
 
