@@ -484,7 +484,11 @@
       "Text and color: " + SAY.text[pick("text")].name + "\n" +
       "Shapes: " + SAY.shape[pick("shape")].name + "\n" +
       "Layout: " + SAY.layout[pick("layout")].name + "\n" +
-      "Menu: " + SAY.menu[pick("menu")].name;
+      "Menu: " + SAY.menu[pick("menu")].name + "\n\nRules for these picks:";
+    ["text","shape","layout","menu"].forEach(function(row){
+      var li = document.getElementById("rule-" + row + "-" + pick(row));
+      if(li) t += "\n- " + li.textContent.replace(/\s+/g, " ").trim();
+    });
     if(!copyBtn.style.minWidth) copyBtn.style.minWidth = copyBtn.offsetWidth + "px";
     function said(w){ copyBtn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Select the text below and copy it."; clearTimeout(copyBtn._t); copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy my picks"; }, 1600); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ said("Copied"); }, function(){ said("Copy failed"); });
