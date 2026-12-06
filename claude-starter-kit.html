@@ -336,7 +336,9 @@
   /* The prompt. Blanks are written as [the hint], so Claude fills them for this job. */
   function starterListText(){
     var lines = [], n = 0;
+    /* Only the app-building habits go to Claude (Jonathan, 2026-12-06): no handout tips, no agents or threads. DATA itself is untouched. */
     DATA.starters.forEach(function(s){
+      if(s.group === "lessons" || s.id === "model-and-effort" || s.id === "hand-to-threads") return;
       lines.push((++n) + ". " + s.text);
       if(s.then) lines.push("   Then: " + s.then);
     });
