@@ -241,6 +241,8 @@ for (const [row, label] of Object.entries(ROWS)) {
   }
 }
 if (looks && !looks.includes('raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html')) p12.push('looks.html does not link its own raw code');
+// The Build an App prompts name the page and this heading, so neither may change without them.
+if (looks && !/<h2 id="hRules">Rules for Claude<\/h2>/.test(looks)) p12.push('looks.html: no "Rules for Claude" heading; the Build an App prompts send Claude to it by that name');
 if (/Teacher Tools/i.test(looks)) p12.push('looks.html says "Teacher Tools"; Claude would call the teacher\'s look by the site\'s name');
 check('12', `the look picker has a rule and a style for every option (${options} options)`, p12);
 

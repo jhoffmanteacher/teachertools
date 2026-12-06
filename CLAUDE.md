@@ -157,6 +157,8 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   the site's own tools. Never write "Teacher Tools" on it: Claude repeats it to teachers as the name of their look.
 - Each option is a radio button, a visible rule under "Rules for Claude" (`li#rule-<row>-<id>`) and one commented style
   block under `.app` (`/* SHAPES: Soft */`). `tools/checks.mjs` check 12 fails if one of the three is missing.
+- The Build an App prompts name `looks.html` and its "Rules for Claude" heading: keep both, or change the prompts in
+  the same commit (check 12 holds the heading).
 
 ## Saved data and storage keys
 
