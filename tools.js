@@ -97,7 +97,7 @@ const TEACHER_TOOLS = [
   {
     file:  'nonfiction-article-handouts.html',
     category: 'handouts',
-    name:  'Structured Reading Handouts',
+    name:  'Structured Reading Handouts for Articles and Informative Texts',
     blurb: 'Four ready reading formats. Download a blank Word template and the prompt that has Claude fill it.',
     mark:  'NA'
   },

@@ -27,7 +27,7 @@
 //      (the Paper look uses system fonts); no other page holds the block
 //  14  every page but the look picker, which Claude reads as a sample (NO_TOP_BAR), has the top bar: the same TOP BAR CSS
 //      block byte for byte, a .topbar holding the Home link, the site name ("Claude Prompts & Productivity Tools for Teachers") and the
-//      quick-links list, and (tool pages) topbar.js, which fills the list
+//      quick-links list, and topbar.js, which adds the date and clock and fills the list
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -301,7 +301,7 @@ for (const f of barPages) {
   if (/<h1[\s>]/.test(src.slice(0, tb)) || (wrapAt >= 0 && wrapAt < tb))
     p14.push(`${f}: the top bar is not the first thing on the page`);
   if ((src.match(/<a class="home"/g) || []).length !== 1) p14.push(`${f}: has more than one Home link; the top bar holds it`);
-  if (f !== 'index.html' && !/<script src="topbar\.js" defer><\/script>/.test(src)) p14.push(`${f}: does not load topbar.js (it fills the quick links)`);
+  if (!/<script src="topbar\.js" defer><\/script>/.test(src)) p14.push(`${f}: does not load topbar.js (date, clock and quick links)`);
 }
 if (!existsSync(join(ROOT, 'topbar.js'))) p14.push('topbar.js is missing');
 check('14', `every page has the same top bar with Home, the site name and quick links (${barPages.length} pages)`, p14);
