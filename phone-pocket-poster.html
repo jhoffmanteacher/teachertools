@@ -261,7 +261,7 @@
         <div class="row" id="clearRow" hidden>
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
-        <p class="status hint" id="upStatus" role="status"></p>
+        <p class="status hint" role="status"><span id="upStatus"></span> <button type="button" class="quiet" id="bUndoRoster" hidden>Undo</button></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
           <p class="hint">Fix a name, or add the name a student goes by.</p>
@@ -379,6 +379,7 @@
   }
   var saveTimer = null;
   function persist(){
+    dropUndo();      // the next change takes away the upload's or Clear names' Undo
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
       saveTimer = null;
@@ -1408,6 +1409,7 @@
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster instead."); return; }
+    var snap = snapPeriods();
     // Where each period goes: the saved period with the same name (an updated
     // roster); else this one, when it's empty or the file names no period;
     // else a new one. A file for another period never overwrites this one.
@@ -1422,14 +1424,47 @@
       used[at] = true;
       if(i === 0) first = at;
       var t = state.periods[at];
-      t.text = Roster.tidy(g.students);
+      t.text = keepPockets(t.text, g.students);
       if(g.label) t.label = g.label;
     });
     state.cur = first;
     persist(); showPeriod();
     $("names").open = true;
     status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one under Saved periods." : " Check the names under Edit names and nicknames."));
+    offerUndo(snap);
   }
+  /* An upload into a period that already has names (Q-P2): every student
+     already there keeps their pocket (matched by last and first name), a new
+     student takes an open pocket, and a student no longer in the file leaves
+     their pocket open. A pocket number in the file itself still wins. The
+     numbers are written into the lines only when someone would move without
+     them, as when a name is removed. */
+  function keepPockets(oldText, list){
+    var oldList = readRoster(oldText);
+    if(!oldList.length) return Roster.tidy(list);
+    var key = function(s){ return (s.last + "\n" + s.first).toLowerCase(); };
+    var had = pocketsOf(oldList), free = {};
+    oldList.forEach(function(s, i){ if(had[i]) (free[key(s)] = free[key(s)] || []).push(had[i]); });
+    var want = list.map(function(s){ var f = free[key(s)]; return f && f.length ? f.shift() : null; });
+    var now = pocketsOf(list);
+    var moved = list.some(function(s, j){ return !s.pocket && want[j] && want[j] !== now[j]; });
+    return moved ? pinnedTidy(list, want) : Roster.tidy(list);
+  }
+
+  /* ---------- Undo after an upload or Clear names (Q-P2) ----------
+     One step: puts every period back as it was (names and pocket numbers).
+     It goes away with the next change (persist). */
+  var undoRoster = null;
+  function snapPeriods(){ return JSON.parse(JSON.stringify({ periods: state.periods, cur: state.cur })); }
+  function offerUndo(snap){ undoRoster = snap; $("bUndoRoster").hidden = false; }
+  function dropUndo(){ undoRoster = null; $("bUndoRoster").hidden = true; }
+  $("bUndoRoster").addEventListener("click", function(){
+    if(!undoRoster) return;
+    state.periods = undoRoster.periods; state.cur = undoRoster.cur;
+    persist(); showPeriod();
+    status("Put back as it was.");
+    $("roster").focus();
+  });
 
   /* ---------- Edit names (the shared Roster.editor) ---------- */
   function renderNames(){
@@ -1496,8 +1531,10 @@
     $("roster").focus();
   });
   function clearRoster(){
+    var snap = snapPeriods();
     state.periods[state.cur].text = "";
     persist(); showPeriod();
+    offerUndo(snap);
   }
 
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
