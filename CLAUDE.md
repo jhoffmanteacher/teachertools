@@ -112,9 +112,11 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 ## Sentence Starters and the Claude Starter Kit: keep them in step
 
 - `sentence-starters.html` is the starters page (the starters, blanks, Copy and the three habits).
-  `claude-starter-kit.html` is the short interview page: set up a project, answer "What are you making?", copy one
-  interview prompt. The prompt lists every starter from its DATA block. Keep the kit that short: the interview covers
-  the rest (Jonathan, 2026-12-05). The interview prompt's wording is his approved text.
+  `claude-starter-kit.html` is the short interview page: copy the interview prompt, paste it into a new project,
+  answer Claude's questions, then copy the polish prompt (two short rounds, not one long one; Jonathan, 2026-12-06).
+  The prompt lists every starter from its DATA block. Keep the kit that short: the interview covers the rest
+  (Jonathan, 2026-12-05). Both prompts' wording is his approved text. They point Claude to `app-template.html`, the
+  sample layout page (not on the shelf; its layout rules are visible text because a link reader may see only text).
 - Their starter data (`var DATA = {...}`) is identical. Change both files in the same commit.
   `tools/checks.mjs` check 8 fails if the two blocks differ.
 - The starters and their "Why it works" lines are Jonathan's wording. Never reword, add or remove one without

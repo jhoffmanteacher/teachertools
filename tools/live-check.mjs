@@ -45,7 +45,8 @@ function toolFiles(sha) {
 
 // What to fetch: [{ url path ('' = site root), repo file to compare with | null = must not be served }]
 function planChecks(sha) {
-  const pages = ['index.html', 'tools.js', ...toolFiles(sha)];
+  // app-template.html: not on the shelf, but the Build an App prompts link it, so it must be live.
+  const pages = ['index.html', 'tools.js', 'app-template.html', ...toolFiles(sha)];
   return [
     ...pages.map(f => ({ path: f, file: f })),
     { path: '', file: 'index.html', label: '/ (site root)' },

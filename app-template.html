@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page layout for Claude - Teacher Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  PAGE LAYOUT FOR CLAUDE (2026-12-06). Not on the shelf: the Build an App interview prompt
+  (claude-starter-kit.html) points Claude here so a teacher's app starts with this site's look and
+  layout instead of one Claude invents. The rules are visible text on purpose: a link reader may
+  see only the text, not this code. Claude gets the code from the raw GitHub link on the page.
+
+  Keep it working and plain: it is a sample, not a tool. Its SITE LOOK and STEP FLOW blocks are the
+  same as every step-by-step page (tools/checks.mjs check 11), so a look change reaches it too.
+-->
+<style>
+  /* ── SITE LOOK start: the one look for the step-by-step pages. This block is identical on every one of
+     them (tools/checks.mjs check 11): change it on one page and copy the whole block to the others. ── */
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;
+    --accent-hover:#164a97;--on-accent:#fff;--ctl-line:#7b8794;--accent-soft:#e6eefa;
+    --ok:#17633d;--bad:#b42318;--bad-soft:#fdecea;--ok-soft:#e7f4ec;--mark:#ffe37d;--mark-ink:#2e2500;
+    --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
+    --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--accent-hover:#6ea2f2;--on-accent:#11161c;--ctl-line:#6b7a8b;--accent-soft:#1f2f48;
+    --ok:#7fd3a0;--bad:#ff9b8f;--bad-soft:#3a2120;--ok-soft:#173022;--mark:#5b4a0c;--mark-ink:#ffeaa6}}
+  *{box-sizing:border-box}
+  body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  /* Read by a screen reader, not shown. */
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  header{padding:14px 0 6px}
+  a.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:2px;font-size:19px;font-weight:700;color:var(--accent);text-decoration:none}
+  a.home:hover{text-decoration:underline}
+  h1{font:700 44px/1.1 var(--font-display);letter-spacing:-.02em;text-wrap:balance;margin:0 0 10px}
+  .intro{margin:0 0 18px;font-size:20px;color:var(--ink);max-width:70ch}
+
+  /* Steps read top to bottom: a circled number, then the step. One level of cards, never a card in a card.
+     Done = filled green, current = filled blue with a blue card edge, later = hollow grey with a grey
+     heading. A later step is never faded: it is still usable, so its text keeps full contrast. */
+  .step{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .step[hidden]{display:none}
+  .num{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 19px/32px var(--font-display);text-align:center;margin-top:1px}
+  .step.done .num{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+  .step.later .num{background:transparent;border-color:var(--ctl-line);color:var(--muted)}
+  .step.later h2{color:var(--muted)}
+  .step.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .step h2,.card h2{font:700 1.45rem/1.3 var(--font-display);margin:4px 0 8px}
+  .step h3{font:700 1.22rem/1.3 var(--font-display);margin:0 0 6px}
+  .step p,.step ul,.step ol,.card p,.card ul{margin:0 0 10px;max-width:70ch}
+  .step > div > :last-child,.card > :last-child{margin-bottom:0}
+  .step ul,.step ol,.card ul{padding-left:1.2em}
+  .step li,.card li{margin:0 0 4px}
+  /* A plain card, for things that are not a step. */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 22px;margin:0 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:18px 0 0}
+  .cards .card{margin:0}
+  .muted,.note{color:var(--muted)}
+
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  /* Buttons: primary (.main) = filled accent, one per step; secondary = card color with a visible border. */
+  button,a.btn{font:700 19px/1.2 var(--font-body);min-height:44px;padding:9px 18px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+  a.btn{display:inline-flex;align-items:center;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent)}
+  button.main,a.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button.main:hover,a.btn.main:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--ctl-line)}
+  button.main:disabled:hover{background:var(--accent);border-color:var(--accent)}
+  .status{color:var(--muted);font-size:1em;margin:0 0 8px}
+  .status:empty{margin:0}
+  details summary{cursor:pointer;color:var(--muted);padding:8px 0;margin:0;width:max-content;max-width:100%}
+  details summary:hover{color:var(--accent);text-decoration:underline}
+  details[open] summary{margin-bottom:4px}
+  textarea{display:block;width:100%;font:400 1em/1.45 var(--font-body);padding:10px 12px;border:1px solid var(--ctl-line);border-radius:6px;background:var(--surface);color:var(--ink);resize:vertical}
+  textarea:focus{border-color:var(--accent)}
+  textarea::placeholder{color:var(--muted)}
+  textarea.req{min-height:20em;max-width:70ch}
+  label.big,.big{display:block;font-weight:700;margin:0 0 6px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+
+  footer{margin:30px 0 40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:1em}
+  footer p{margin:0 0 8px}
+
+  @media (max-width:1000px){ .two{grid-template-columns:1fr} }
+  @media (max-width:520px){
+    h1{font-size:34px}
+    .wrap{padding-left:14px;padding-right:14px}
+    .step{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px}
+    .card{padding:14px}
+    .num{width:32px;height:32px;line-height:28px}
+    .step h2{margin-top:1px}
+  }
+  /* ── SITE LOOK end ── */
+
+  /* ── This page only ── */
+  h1{max-width:24ch}
+  .flabel{display:block;font-weight:700;margin:0 0 4px}
+  .pick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pick button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .out{white-space:pre-wrap;word-break:break-word;font:19px/1.5 var(--font-body);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin:12px 0 0;max-width:70ch;min-height:3em}
+  /* The workspace layout: controls on the left, the result on the right; stacked on a phone. */
+  h2.part{font:700 1.6rem/1.3 var(--font-display);margin:30px 0 10px}
+  .work{display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);gap:12px;align-items:start}
+  .work .card{margin:0}
+  .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+  .names li{border:1px solid var(--line);border-radius:6px;padding:14px;font:700 1.45rem/1.2 var(--font-display);text-align:center;background:var(--bg)}
+  .rules{max-width:none}
+  .rules ol{columns:2 32em;column-gap:40px;max-width:none}
+  .rules li{break-inside:avoid}
+  code{font-size:.9em;overflow-wrap:anywhere}
+  @media (max-width:800px){ .work{grid-template-columns:minmax(0,1fr)} }
+</style>
+<script src="count.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>Page layout for Claude</h1>
+    <p class="intro">A sample page. When Claude builds a page or an app for a teacher, it starts from this look and these rules.</p>
+  </header>
+
+  <section class="card rules" aria-labelledby="hRules">
+    <h2 id="hRules">Rules for Claude</h2>
+    <p>Copy this page's look: its colors, fonts, sizes, cards and buttons. The full code is at <a href="https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/app-template.html"><code>raw.githubusercontent.com/jhoffmanteacher/teachertools/main/app-template.html</code></a>.</p>
+    <ol>
+      <li><strong>Pick one of the two layouts below.</strong> Steps: the person follows steps top to bottom. Workspace: controls on the left, the result on the right.</li>
+      <li><strong>One file.</strong> Put the style and script inside the page. No libraries, no sign-in.</li>
+      <li><strong>Big enough.</strong> Body text 19px at every width. Buttons at least 44px tall. Headings bigger than the text.</li>
+      <li><strong>Every screen.</strong> Use the full width on a laptop (about 1440 wide). On a phone (390 wide), stack everything. Nothing ever scrolls sideways.</li>
+      <li><strong>Light and dark.</strong> Follow the computer's setting, with strong contrast in both.</li>
+      <li><strong>Not by color alone.</strong> Every color also has a word, a number or a shape. Never fade text a person still needs.</li>
+      <li><strong>Short directions.</strong> One short sentence per step, in plain words. No side explanations.</li>
+      <li><strong>Few steps.</strong> As few steps and buttons as you can. One filled button per step.</li>
+      <li><strong>Numbered steps.</strong> Done steps turn green, the current step is blue, later steps are grey but still usable.</li>
+      <li><strong>Saving.</strong> If it must remember something, keep it in the browser, and add Save file and Open file buttons as a backup.</li>
+      <li><strong>Student privacy.</strong> Never send student names or answers anywhere.</li>
+      <li><strong>Check before you show it.</strong> Look at it 1440 wide and 390 wide, in light and dark mode, in every state (empty, filled, finished). Fix what you find.</li>
+      <li><strong>Leave out</strong> this page's Home link and its <code>count.js</code> line. They belong to this site.</li>
+    </ol>
+  </section>
+
+  <h2 class="part">Layout 1: Steps</h2>
+  <main id="flow">
+    <section class="step" data-step="type" aria-labelledby="hType">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hType">Type your words.</h2>
+        <label class="flabel" for="words">One word per line</label>
+        <textarea id="words" rows="6" autocomplete="off" data-act="type"></textarea>
+      </div>
+    </section>
+
+    <section class="step" data-step="size" aria-labelledby="hSize">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hSize">Pick how many to use.</h2>
+        <div class="pick" role="group" aria-label="How many words">
+          <button type="button" data-n="3" data-act="size" aria-pressed="false">3 words</button>
+          <button type="button" data-n="5" data-act="size" aria-pressed="false">5 words</button>
+          <button type="button" data-n="0" data-act="size" aria-pressed="false">All of them</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" data-step="copy" aria-labelledby="hCopy">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hCopy">Copy the list.</h2>
+        <div class="btns"><button type="button" class="main" id="copyBtn" data-act="copy">Copy the list</button></div>
+        <p class="sr" id="copySt" role="status"></p>
+        <pre class="out" id="listOut" tabindex="0" aria-label="Your list"></pre>
+      </div>
+    </section>
+  </main>
+
+  <h2 class="part">Layout 2: Workspace</h2>
+  <div class="work">
+    <section class="card" aria-labelledby="hControls">
+      <h2 id="hControls">Names</h2>
+      <label class="flabel" for="nameBox">One name per line</label>
+      <textarea id="nameBox" rows="5" autocomplete="off" placeholder="Reyes, Maria"></textarea>
+      <p class="note" style="margin-top:8px">The result updates as you type. Names stay on this computer.</p>
+    </section>
+    <section class="card" aria-labelledby="hResult" aria-live="polite">
+      <h2 id="hResult">Result</h2>
+      <p class="note" id="emptyNote">Type names on the left to see them here.</p>
+      <ul class="names" id="nameList"></ul>
+    </section>
+  </div>
+
+  <footer>
+    <p>A sample page for Build an App. Nothing you type here is saved.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── STEP FLOW start: identical on every step-by-step page (tools/checks.mjs check 11).
+     Markup: <main id="flow"> holds <section class="step" data-step="name"> blocks, each with a
+     <div class="num" aria-hidden="true"> and an <h2>. Steps show in one sequence, numbered 1, 2, 3.
+     - A press on anything with data-act="name" marks that step done.
+     - Optional paths: buttons with data-path="x" pick a path; steps with data-for="x" (or "both")
+       show only once a path is picked, and the step holding the buttons is done when one is picked.
+     - StepFlow.check = function(name){ return true/false } lets a page decide a step itself;
+       return nothing to fall back to data-act.
+     A step is done when its own action happened or a later step is done; the first step that is not
+     done is .now, the rest are .later (grey number and heading, still usable). The state is also put
+     into the heading for screen readers ("Step 2 of 6, done: ..."), with aria-current on the current one. */
+  var StepFlow = (function(){
+    var flow = document.getElementById("flow"), path = "", acted = {};
+    var api = { check: null, onPath: null };
+    function isDone(st){
+      var name = st.getAttribute("data-step");
+      if(st.querySelector("[data-path]")) return !!path;
+      if(api.check){ var r = api.check(name); if(r === true || r === false) return r; }
+      return !!acted[name];
+    }
+    api.refresh = function(){
+      var shown = [], last = -1;
+      flow.querySelectorAll(".step").forEach(function(st){
+        var f = st.getAttribute("data-for");
+        var on = !f || (!!path && (f === "both" || f === path));
+        st.hidden = !on;
+        if(on) shown.push(st);
+      });
+      shown.forEach(function(st, i){ if(isDone(st)) last = i; });
+      shown.forEach(function(st, i){
+        var state = i <= last ? "done" : i === last + 1 ? "now" : "later";
+        st.classList.toggle("done", state === "done");
+        st.classList.toggle("now", state === "now");
+        st.classList.toggle("later", state === "later");
+        if(state === "now") st.setAttribute("aria-current", "step"); else st.removeAttribute("aria-current");
+        st.querySelector(".num").textContent = String(i + 1);
+        var h = st.querySelector("h2"), sr = h.querySelector(".sr");
+        if(!sr){ sr = document.createElement("span"); sr.className = "sr"; h.insertBefore(sr, h.firstChild); }
+        sr.textContent = "Step " + (i + 1) + " of " + shown.length + (state === "done" ? ", done: " : state === "now" ? ", current: " : ": ");
+      });
+      flow.querySelectorAll("[data-path]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-path") === path));
+      });
+    };
+    api.act = function(name){ acted[name] = true; api.refresh(); };
+    api.undo = function(name){ acted[name] = false; };
+    api.setPath = function(p){ path = p || ""; api.refresh(); };
+    api.path = function(){ return path; };
+    flow.addEventListener("click", function(e){
+      var p = e.target.closest("[data-path]");
+      if(p){ api.setPath(p.getAttribute("data-path")); if(api.onPath) api.onPath(path); }
+      var a = e.target.closest("[data-act]");
+      if(a && !a.disabled) api.act(a.getAttribute("data-act"));
+    });
+    flow.addEventListener("change", function(e){
+      var a = e.target.closest("[data-act]");
+      if(a && a.tagName !== "BUTTON" && a.tagName !== "A") api.act(a.getAttribute("data-act"));
+    });
+    return api;
+  })();
+  /* Keeps a Copy button the same width while it says "Copied", so nothing jumps. */
+  function holdWidth(btn){ if(!btn.style.minWidth) btn.style.minWidth = btn.offsetWidth + "px"; }
+  /* ── STEP FLOW end ── */
+
+  /* Layout 1: the sample steps. */
+  var words = document.getElementById("words"), out = document.getElementById("listOut");
+  var copyBtn = document.getElementById("copyBtn"), howMany = -1;
+  function list(){
+    var all = words.value.split("\n").map(function(w){ return w.trim(); }).filter(Boolean);
+    return (howMany > 0 ? all.slice(0, howMany) : all).join("\n");
+  }
+  function draw(){ out.textContent = list(); }
+  words.addEventListener("input", draw);
+  document.querySelectorAll("[data-n]").forEach(function(b){
+    b.addEventListener("click", function(){
+      howMany = Number(b.getAttribute("data-n"));
+      document.querySelectorAll("[data-n]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      draw();
+    });
+  });
+  copyBtn.addEventListener("click", function(){
+    draw();
+    holdWidth(copyBtn);
+    function said(word){
+      copyBtn.textContent = word;
+      var st = document.getElementById("copySt"); st.textContent = word + ".";
+      clearTimeout(copyBtn._t);
+      copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy the list"; }, 1600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(out.textContent).then(function(){ said("Copied"); }, function(){ said("Select the list and copy it"); });
+    } else said("Select the list and copy it");
+  });
+  StepFlow.refresh();
+
+  /* Layout 2: the sample workspace. */
+  var nameBox = document.getElementById("nameBox"), nameList = document.getElementById("nameList");
+  nameBox.addEventListener("input", function(){
+    nameList.textContent = "";
+    nameBox.value.split("\n").map(function(n){ return n.trim(); }).filter(Boolean).forEach(function(n){
+      var li = document.createElement("li"); li.textContent = n; nameList.appendChild(li);
+    });
+    document.getElementById("emptyNote").hidden = nameList.children.length > 0;
+  });
+})();
+</script>
+</body>
+</html>

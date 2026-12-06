@@ -64,8 +64,9 @@ check('2', `every listed file exists (${listed.length} of ${listed.length} check
 
 // 3 — no orphan pages
 const pages = readdirSync(ROOT).filter(f => f.endsWith('.html'));
-// Pages that are deliberately NOT on the shelf (Jonathan's own): exempt from check 3 only.
-const PRIVATE_PAGES = ['usage-stats.html'];
+// Pages that are deliberately NOT on the shelf (Jonathan's own stats page; the layout page the Build an App
+// prompt points Claude to): exempt from check 3 only.
+const PRIVATE_PAGES = ['usage-stats.html', 'app-template.html'];
 const toolPages = pages.filter(f => f !== 'index.html');
 check('3', `every tool page is in tools.js (${toolPages.length} pages)`,
   toolPages.filter(f => !listed.includes(f) && !PRIVATE_PAGES.includes(f)).map(f => `${f} is not in tools.js`));

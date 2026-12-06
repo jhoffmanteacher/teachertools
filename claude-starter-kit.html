@@ -9,8 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   BUILD AN APP - CLAUDE STARTER KIT — the short version (2026-12-05).
-  Two steps, top to bottom: set up a Claude project, then copy one interview prompt into it.
-  Claude asks the rest one question at a time. The starters themselves, with
+  Four steps, top to bottom: copy the interview prompt, paste it into a new Claude project, answer
+  Claude's questions until it builds a first version, then copy the polish prompt (Jonathan,
+  2026-12-06: two short rounds, not one long one). Both prompts point Claude to app-template.html,
+  the sample layout page, so a teacher's app starts with this site's look. The starters themselves, with
   their blanks and Copy buttons, live on sentence-starters.html.
 
   One self-contained page: no library, no build step, no call to any outside
@@ -124,34 +126,53 @@
   <header>
     <a class="home" href="index.html">&larr; Home</a>
     <h1>Build an App - Claude Starter Kit</h1>
-    <p class="intro">Set up a project, then paste one prompt into it. Claude interviews you and gives back requests that fit your job.</p>
+    <p class="intro">Copy one prompt into a Claude project. Claude interviews you and builds a first version. A second prompt polishes it.</p>
   </header>
 
   <main id="flow">
-    <section class="step" data-step="project" aria-labelledby="hProject">
-      <div class="num" aria-hidden="true"></div>
-      <div>
-        <h2 id="hProject">Set up a project</h2>
-        <p>This uses the new Projects (beta). You tell Claude what you need, and it starts a thread for each job.</p>
-        <ol>
-          <li>Open <strong>Projects</strong> in the sidebar and choose <strong>New project</strong>. Name it. If you see a <strong>Project coordinator</strong> switch, leave it on.</li>
-          <li>If you decide something you want Claude to keep doing, just tell it “remember this” to put it into the project's memory.</li>
-        </ol>
-        <p class="note">It's still rolling out, so you may not have it yet. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener" data-act="project">More about projects</a>.</p>
-      </div>
-    </section>
-
     <section class="step" data-step="copy" aria-labelledby="hCopy">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hCopy">Copy your interview prompt</h2>
+        <h2 id="hCopy">Copy the prompt.</h2>
         <label class="flabel" for="making">What are you making? (optional)</label>
         <textarea id="making" rows="2" autocomplete="off"></textarea>
         <p class="note">Leave out student names. Leave it empty and Claude asks you first.</p>
-        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy">Copy the prompt</button></div>
-        <p class="note">Paste it in your project. Edit it first if you like.</p>
+        <div class="btns"><button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button></div>
         <p class="sr" id="reqSt" role="status"></p>
-        <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
+        <details><summary>See the prompt</summary>
+          <pre class="out" id="reqOut" tabindex="0" role="group" aria-label="Your interview prompt, ready to paste"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="step" data-step="claude" aria-labelledby="hClaude">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hClaude">In Claude, make a new project and paste the prompt.</h2>
+        <p>Open <strong>Projects</strong>, choose <strong>New project</strong> and name it. Paste the prompt in its chat and send it.</p>
+        <div class="btns"><a class="btn main" href="https://claude.ai/projects" target="_blank" rel="noopener" data-act="claude">Open Claude projects<span class="sr"> (opens in a new tab)</span></a></div>
+        <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
+      </div>
+    </section>
+
+    <section class="step" data-step="answer" aria-labelledby="hAnswer">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hAnswer">Answer Claude's questions. It builds a first version.</h2>
+        <p>Pick answers by number. Say “Skip” when you don't know.</p>
+      </div>
+    </section>
+
+    <section class="step" data-step="polish" aria-labelledby="hPolish">
+      <div class="num" aria-hidden="true"></div>
+      <div>
+        <h2 id="hPolish">Copy the polish prompt and paste it in the same chat.</h2>
+        <p>Claude checks it on every screen, fixes what it finds and shows you how to share it.</p>
+        <div class="btns"><button type="button" class="main" id="polCopy" data-act="polish" data-status="polSt">Copy the polish prompt</button></div>
+        <p class="sr" id="polSt" role="status"></p>
+        <details><summary>See the polish prompt</summary>
+          <pre class="out" id="polOut" tabindex="0" role="group" aria-label="The polish prompt, ready to paste"></pre>
+        </details>
       </div>
     </section>
   </main>
@@ -214,6 +235,10 @@
     }
   }catch(e){ /* storage blocked or a broken saved value: the page works without it */ }
 
+  /* The sample page the prompt points Claude to (app-template.html): the live page to look at and its raw code. */
+  var LAYOUT_URL = "https://jhoffmanteacher.github.io/teachertools/app-template.html";
+  var LAYOUT_RAW = "https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/app-template.html";
+
   /* The prompt. Blanks are written as [the hint], so Claude fills them for this job. */
   function starterListText(){
     var lines = [], n = 0;
@@ -225,16 +250,29 @@
     return lines.join("\n");
   }
   function makingText(){ return document.getElementById("making").value.replace(/\s+/g, " ").trim(); }
+  /* The second pass, once the teacher has a first version (Jonathan, 2026-12-06: split so no round is long). */
+  function polishText(){
+    return "I have a first version. Before I tweak anything, do a polish pass. Check it against the rules at " + LAYOUT_URL + ".\n\n" +
+      "1. Make it fit every screen I named: use the full width on a big screen, and never make a phone scroll sideways.\n" +
+      "2. Make the text big enough to read easily and the buttons big enough to tap. Keep strong contrast in light and dark mode. Never show something by color alone. Never fade text a person still needs.\n" +
+      "3. Keep directions short and plain: one short sentence per step, no side explanations. Use as few steps and buttons as you can. If there's an order, number the steps.\n" +
+      "4. Use it the way a student would, start to finish, on each screen I named. Fix what you find. Then tell me in one line what you checked and what you didn't.\n" +
+      "5. Once I like how it looks, save the look as a rule in the Project instructions, so later changes keep it.\n\n" +
+      "When it's ready, walk me through putting it where I said, with the exact clicks. Then tell me how to open it the way a student will see it, for example in a private window. If you're not sure what a button is called, say so and describe where it is.\n\n" +
+      "End every message with one question or one clear next step for me. Keep every message short.";
+  }
   function interviewText(){
     var m = makingText();
     return "I'm a teacher, and I'm working in a Claude project. " + (m ? "I want to make this: " + m : "First, ask me what I'm making.") + "\n\n" +
       "Interview me so you can fill in the sentence starters below for this job. Ask one question at a time and wait for my answer. Give each question 2 to 4 answers I can pick by number, plus \"Skip\". If I skip, move on and leave that blank as it is.\n\n" +
       "If I'm making a page or an app, one of your questions should be where it will live: a Claude artifact link I can share, GitHub Pages, a page on Google Sites, or Skip. Give each choice a short pro and con so I can decide. Say in plain words what each one is, whether I need a new account, and whether students have to sign in.\n\n" +
+      "Also ask who will use it (me, students, or both, and what age) and on what screens (laptop, Chromebook, phone, projector); I can pick more than one. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
+      "Before you build a page or an app, draw 3 quick mockups and let me pick one. Start from the layout and rules at " + LAYOUT_URL + " (its code: " + LAYOUT_RAW + "). If you can't open it, keep the look simple, with big text and buttons.\n\n" +
       "When you have enough, stop asking. Then:\n" +
       "1. Show me the 3 starters you'd use first for this job, filled in, in order.\n" +
-      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me whether to save each one to this project's memory or add it to the Project instructions.\n" +
+      "2. List any rule we settled along the way, like who will use it or which versions I want. Ask me whether to save each one to this project's memory or add it to the Project instructions. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows.\n" +
       "3. Once the rules are saved, ask me \"Want me to start on starter 1 now?\" If I say yes, do it as if I had sent it. Then offer starters 2 and 3 the same way, so I never have to copy one back to you.\n" +
-      "4. When it's built, walk me through putting it where I said, with the exact clicks.\n\n" +
+      "4. When the first version is built, tell me to paste the polish prompt from the Build an App page.\n\n" +
       "End every message with one question or one clear next step for me. When you give me a choice, number the options.\n\n" +
       "Keep every message short. Leave out technical details unless I ask.\n\n" +
       "Never ask me for student names or other student information.\n\n" +
@@ -318,15 +356,17 @@
   }
   function flash(btn, word){
     holdWidth(btn);
+    if(!btn._label) btn._label = btn.textContent;
     btn.textContent = word;
-    var st = document.getElementById("reqSt"); st.textContent = ""; st.textContent = word + ".";
+    var st = document.getElementById(btn.getAttribute("data-status")); st.textContent = ""; st.textContent = word + ".";
     clearTimeout(btn._t);
-    btn._t = setTimeout(function(){ btn.textContent = "Copy the prompt"; }, 1600);
+    btn._t = setTimeout(function(){ btn.textContent = btn._label; }, 1600);
   }
   function copyText(btn, text, target){
     function fail(){
       if(fallbackCopy(text)) flash(btn, "Copied");
       else {
+        if(target.closest("details")) target.closest("details").open = true;
         var r = document.createRange(); r.selectNodeContents(target);
         var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
         flash(btn, "Selected");
@@ -340,10 +380,14 @@
   var making = document.getElementById("making");
   var out = document.getElementById("reqOut");
   var cp = document.getElementById("reqCopy");
+  var polOut = document.getElementById("polOut");
+  var polCp = document.getElementById("polCopy");
   function draw(){ out.textContent = interviewText(); }
   making.addEventListener("input", draw);
   cp.addEventListener("click", function(){ draw(); copyText(cp, out.textContent, out); });
+  polCp.addEventListener("click", function(){ copyText(polCp, polOut.textContent, polOut); });
   draw();
+  polOut.textContent = polishText();
   StepFlow.refresh();
 })();
 </script>
