@@ -606,8 +606,10 @@
       return { first: first, last: w.slice(1).join(" "), lastFirst: false };
     }
 
-    // Title, header and footer lines of a printed roster, never students.
-    var JUNK = /^(page\s+\d|printed|report|total|roster|class roster|teacher|instructor|school|term|date|period\b|grade\b|students?\s*(:|$)|student\s+(name|id))/i;
+    // Title, header and footer lines of a printed roster, never students. A
+    // title word is a whole word ("Schooler" is a name), and one followed by a
+    // comma and a name is a surname ("Teacher, Amy").
+    var JUNK = /^(?:page\s+\d|class\s+roster|students?\s*(?::|$)|student\s+(?:name|id)|(?:printed|report|total|roster|teacher|instructor|school|term|date|period|grade)(?![\p{L}\p{M}'’-])(?!\s*,\s*\p{L}))/iu;
     // "Period 4", "Period: 2", "Per. 3" at the start of a line in a printed roster.
     var PERIOD_LINE = /^\s*(?:period|per\.?)\s*[:#]?\s*([0-9]{1,2}[A-Za-z]?|[A-Za-z])\b/i;
 
