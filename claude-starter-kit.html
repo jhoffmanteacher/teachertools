@@ -207,6 +207,7 @@
           <button type="button" class="main" id="reqCopy" data-act="copy" data-status="reqSt">Copy the prompt</button>
           <a class="btn" href="https://claude.ai/projects" target="_blank" rel="noopener">Open Claude projects<span class="sr"> (opens in a new tab)</span></a>
         </div>
+        <p class="note">Plan on about 45 minutes. If Claude says you have reached your limit, come back later and type: continue.</p>
         <p class="note">Optional: <a href="looks.html">Pick a look for your app</a> first. Claude asks for it.</p>
         <p class="sr" id="reqSt" role="status"></p>
         <p class="note">If you see a <strong>Project coordinator</strong> switch, leave it on. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">More about projects</a>.</p>
@@ -336,15 +337,16 @@
       "1. Make it fit every screen I named: use the full width on a big screen, and never make a phone scroll sideways.\n" +
       "2. Make the text big enough to read easily and the buttons big enough to tap. Keep strong contrast in light and dark mode. Never show something by color alone. Never fade text a person still needs.\n" +
       "3. Keep directions short and plain: one short sentence per step, no side explanations. Use as few steps and buttons as you can. If there's an order, number the steps.\n" +
-      "4. Use it the way the people who'll use it would, start to finish, on each screen I named. Fix what you find. Then tell me in one line what you checked and what you didn't.\n" +
-      "5. Once I like how it looks, save these rules in the Project instructions: the look; keep every button and feature I have unless I ask to drop it; check every screen after each change, before you show me.\n\n" +
+      "4. Use it the way the people who'll use it would, start to finish, on each screen I named. Fix what you find. Say whether you opened it or only read the code. Then tell me in one line what you checked and what you didn't.\n" +
+      "5. Once I like how it looks, save these rules in the Project instructions: the look; keep every button and feature I have unless I ask to drop it; check every screen after each change, before you show me. If you can't save them yourself, give me the text and the exact clicks. Never say saved unless you did.\n\n" +
       "Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + "\n\n" +
-      "When I say it looks right, use it once more start to finish, the way I will. Fix where you got stuck and tell me in one line what you fixed. Then tell me to paste the prompt from step 3 of the Build an App page, \"Choose how to host or share it\".\n\n" +
+      "When I say it looks right, use it once more start to finish, the way I will. Say whether you opened it or only read the code. Fix where you got stuck and tell me in one line what you fixed. Then give me 3 things to try myself, with made-up names, before I share it. Then tell me to paste the prompt from step 3 of the Build an App page, \"Choose how to host or share it\".\n\n" +
       "End every message with one question or one clear next step for me. Keep every message short.";
   }
   /* The third pass: how it will be used, then where to put it online (Jonathan, 2026-12-06). */
   function shareText(){
     return "I'm ready to share it. Help me decide where to put it online and how much effort to put into hosting it. First ask me how it will be used: just me, my students, or other teachers. Then offer me two ways. The first is a Claude artifact link: it's the best way to get started. The second is going beyond that and hosting it somewhere else, like GitHub Pages or Google Sites. For that one, tell me the advantages, how much work it is, and how much of it you can do for me. Recommend one: an app that I or other teachers run is usually fine as a Claude artifact, and an app my students use is usually better hosted somewhere else. For both, say whether I need a new account, whether students have to sign in, and what works differently there, like printing or saving files.\n\n" +
+      "First check that saving, printing and downloads will still work there for the people I named. If not, fix the app and tell me what changed.\n\n" +
       "Then walk me through putting it there, with the exact clicks, a few steps at a time. If you're not sure what a button is called, say so and describe where it is.\n\n" +
       "Then tell me how to open it the way a student will see it, for example in a private window.\n\n" +
       "Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + "\n\n" +
@@ -352,19 +354,19 @@
   }
   function interviewText(){
     return "I'm a teacher, and I'm working in a Claude project. " + "First, ask me what the app should do." + "\n\n" +
-      "Interview me, then build it. Ask one question at a time and wait for my answer. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + " If I skip, move on. Ask only what changes the build, and stop when you know enough.\n\n" +
+      "Interview me, then build it. Ask up to 3 questions in one message when they go together, like who, when and what screens. Ask follow-up questions often: any time a choice would change what you make, ask before you guess. Give each question 3 or 4 answers, plus \"Skip\". " + CHOICES + " If I skip, move on. Ask only what changes the build, and stop when you know enough.\n\n" +
       "Always ask what grade or age the students are, even if only I will use it. Ask who will use it, when (live in class, or before or after), and on what screens (laptop, Chromebook, phone, projector). If it shows something real, like seats in my room or a form I use, ask how mine is set up and how many it has to hold, so the mockups match it. If I'll use it live in class, fit it on one screen with no scrolling. Ask whether it needs to remember anything after the page closes: nothing, only on this computer, or on any computer (with a Save file and Open file button). If it might be printed, ask, and make the printout fit on one page.\n\n" +
       "Partway through, before the mockups, ask if I want you to look at similar projects for good ideas: a quick look or a deeper look. If I say yes, show me the 3 best ideas you found and let me pick which to use.\n\n" +
       "Before the mockups, ask me how I want it to look: pick a look at " + LAYOUT_URL + " and paste my picks, describe the look in my own words, name a website I like the look of, or Skip. If I paste picks, read that page's Rules for Claude (its code: " + LAYOUT_RAW + ") and build with them: one text and color style, one shape style, one layout and one menu. If I skip, pick what fits and tell me which. If you can't open a page, keep it simple, with big text and buttons. Call the look by its picks, never by that page's or its site's name, in your messages, checklists, saved rules or the app.\n\n" +
       "Then draw 3 quick mockups in that look and let me pick one.\n\n" +
       "When you have enough, stop asking. Then:\n" +
-      "1. List any rule we settled along the way, like who will use it and what grade. Ask me once, in its own message, where to save them: the Project instructions (recommended), this project's memory, or don't save. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows.\n" +
-      "2. Build the first version. Before you show me, use it once start to finish the way I will, and fix where you got stuck.\n" +
+      "1. List any rule we settled along the way, like who will use it and what grade. Ask me once, in its own message, where to save them: the Project instructions (recommended), this project's memory, or don't save. Say in one line the difference: memory is what Claude learns as we work; Project instructions are rules it always follows. If you can't save them yourself, give me the text and the exact clicks. Never say saved unless you did.\n" +
+      "2. Build the first version. Build it as one file that also works outside Claude. Before you show me, use it once start to finish the way I will, and fix where you got stuck. Say whether you opened it or only read the code.\n" +
       "3. Walk me through it one screen at a time. Tell me what to click and what I should see. At each stop ask me: looks right, change it, or skip. Fix what I say as we go.\n" +
       "4. Then tell me to paste the prompt from step 2 of the Build an App page, \"Polish the design\".\n\n" +
       "End every message with one question or one clear next step for me.\n\n" +
       "Keep every message short. Leave out technical details unless I ask.\n\n" +
-      "Never ask me for student names or other student information.\n\n" +
+      "Never ask me for student names or other student information. If the app holds student names, keep them only on my computer. Never save them where other people can see them. Warn me before any step that would put names online.\n\n" +
       "Habits to work by. Don't show them to me or call them by number. Where one says otherwise, follow this prompt.\n" + starterListText();
   }
 
