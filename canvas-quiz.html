@@ -196,8 +196,8 @@
     <section class="step" data-step="claudeC" data-for="convert" hidden aria-labelledby="hClaudeC">
       <div class="num" aria-hidden="true"></div>
       <div>
-        <h2 id="hClaudeC">In Claude, attach your quiz and paste the request.</h2>
-        <p class="muted">A document or a photo works. Include the answer key.</p>
+        <h2 id="hClaudeC">In Claude, paste the request, then send your quiz when Claude asks.</h2>
+        <p class="muted">Include the answer key.</p>
         <div class="btns"><a class="btn main" href="https://claude.ai/new" target="_blank" rel="noopener" data-act="claudeC">Open a new Claude chat<span class="sr"> (opens in a new tab)</span></a></div>
       </div>
     </section>
@@ -323,13 +323,15 @@
   ].join("\n");
 
   var CONVERT = [
-    "I've attached a quiz I already use. Turn it into a quiz I can import into Canvas.",
+    "I want to turn a quiz I already use into a quiz I can import into Canvas.",
+    "",
+    "First, ask me for my quiz as a file or photo, with the answer key if I have one. Wait until I send it.",
     "",
     "Copy it exactly as written:",
     "- Keep every question, choice and answer word for word, in the same order. Don't reword, fix, add or drop anything.",
     "- Keep the points from my quiz. If it shows none, give each question 1 point.",
     "- Pick the type that fits each question. Lettered choices with one right answer are multiple choice; with more than one, multiple answers. Short-answer and open-ended questions are essay.",
-    "- Use my answer key if I attached one or the answers are marked on the quiz. If there's no key, work out the answers yourself.",
+    "- Use my answer key if I sent one or the answers are marked on the quiz. If there's no key, work out the answers yourself.",
     "",
     FORMAT,
     "",
