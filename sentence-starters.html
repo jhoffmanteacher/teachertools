@@ -26,12 +26,12 @@
   with textContent only.
 -->
 <style>
-  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--field-line:#7b8794;--on-accent:#fff;--mark:#ffe37d;--mark-ink:#2e2500;--bonus:#1f7a4d;
+  :root{--bg:#f1f4f7;--surface:#fff;--ink:#17202b;--muted:#566373;--line:#d5dce4;--accent:#1d57b3;--field-line:#7b8794;--on-accent:#fff;--mark:#ffe37d;--mark-line:#7a6200;--mark-ink:#2e2500;--bonus:#1f7a4d;
     --font-display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;
     --font-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif}
-  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--field-line:#6b7a8b;--on-accent:#11161c;--mark:#5b4a0c;--mark-ink:#ffeaa6;--bonus:#6fd3a0}}
+  @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11161c;--surface:#19212a;--ink:#e7ecf2;--muted:#9ba8b7;--line:#2d3845;--accent:#86b4ff;--field-line:#6b7a8b;--on-accent:#11161c;--mark:#5b4a0c;--mark-line:#d9c069;--mark-ink:#ffeaa6;--bonus:#6fd3a0}}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:72px;scroll-padding-bottom:24px}
   body{margin:0;font:19px/1.55 var(--font-body);background:var(--bg);color:var(--ink);overflow-wrap:break-word}
   .wrap{max-width:1600px;margin:0 auto;padding:0 28px}
   a{color:var(--accent)}
@@ -89,7 +89,7 @@
   }
   .why .label{display:inline;margin-right:6px;color:var(--muted)}
 
-  .slot{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
+  .slot{background:var(--mark);color:var(--mark-ink);border-bottom:2px solid var(--mark-line);border-radius:3px 3px 0 0;padding:.05em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:text;outline:none;white-space:pre-wrap}
   .slot:empty::before{content:attr(data-hint);opacity:.72;font-style:italic;font-weight:400}
   .slot:focus{outline:3px solid var(--accent);outline-offset:1px}
 
@@ -416,6 +416,10 @@
   // Forget saved values for blanks that no longer exist (a starter lost a blank).
   var live = {};
   document.querySelectorAll(".slot").forEach(function(s){ live[s.getAttribute("data-key")] = true; });
+  // A blank reached by Tab can be off screen or under the sticky bar: bring it into view.
+  document.addEventListener("focusin", function(e){
+    if(e.target.classList && e.target.classList.contains("slot")) e.target.scrollIntoView({ block: "nearest" });
+  });
   var stale = Object.keys(state.blanks).filter(function(k){ return !live[k]; });
   if(stale.length){ stale.forEach(function(k){ delete state.blanks[k]; }); save(); }
 
