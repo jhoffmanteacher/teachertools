@@ -16,7 +16,7 @@
 
   The poster follows Jonathan's "phone-pocket-poster" skill (its locked design):
   landscape 6 x 6 grid by default, numbers left to right then top to bottom,
-  "Period N - Phone Pocket Assignments" centered in a navy band that grows to
+  "Phone Pocket Assignments - Period N" centered in a navy band that grows to
   fit the type, cream cells, number on top and first name under it, type sized
   from the cell height, long names shrink to fit, a last initial only when two
   first names collide. The geometry in drawPoster() mirrors the skill's
@@ -1076,7 +1076,7 @@
   }
   function titleFor(label){
     label = String(label || "").trim().replace(/^period\s*/i, "");
-    return label ? Roster.periodWord(label) + " - " + TITLE_BASE : TITLE_BASE;
+    return label ? TITLE_BASE + " - " + Roster.periodWord(label) : TITLE_BASE;
   }
 
   function drawPoster(slots, title, subtitle){
