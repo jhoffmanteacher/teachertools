@@ -107,9 +107,9 @@
   .status{font-family:var(--font-head);font-weight:700;font-size:22px;min-height:33px;color:var(--muted);margin:4px 0 0}
   .digits{
     font-family:var(--font-head);font-weight:700;font-variant-numeric:tabular-nums;
-    /* Sized to the window height too, so one timer fits a laptop screen without scrolling (Jonathan, 2026-12-06);
-       full screen has its own, bigger sizes below. */
-    font-size:clamp(56px,min(24cqi,24vh,calc(100vh - 645px)),280px);line-height:1;letter-spacing:-.02em;margin:0 0 8px;color:var(--ink);
+    /* Kept modest on the page (Jonathan, 2026-12-07: "smaller prior to going into full screen") and sized to the
+       window height, so the page never scrolls on a laptop; full screen has its own, bigger sizes below. */
+    font-size:clamp(56px,min(15cqi,15vh,calc(100vh - 645px)),150px);line-height:1;letter-spacing:-.02em;margin:0 0 8px;color:var(--ink);
   }
   .over{font-size:19px;color:var(--muted);min-height:28px;margin:-4px 0 6px}
   .bar{flex:none;width:min(100%,1100px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
