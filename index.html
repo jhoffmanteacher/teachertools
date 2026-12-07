@@ -91,33 +91,35 @@
   /* Each category is one row: its name on the left, its cards in a row
      to the right. Below 760px the name sits above and the cards stack. */
   section.cat{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start;
-    padding:12px 0;border-top:1px solid var(--line)}
+    padding:10px 0;border-top:1px solid var(--line)}
   section.cat:first-child{border-top:0;padding-top:0}
   section.cat h2{display:flex;align-items:flex-start;gap:7px;margin:6px 0 0;
     font:700 1.3rem/1.2 var(--font-display);color:var(--c)}
   section.cat h2::before{content:"";flex:none;width:16px;height:16px;margin-top:.3em;border-radius:4px;background:var(--c)}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(240px,calc((100% - 42px) / 4)),1fr));gap:14px}
+  /* Compact cards (Jonathan, 2026-12-07: "the cards are too large"): four to a row at laptop width,
+     five on a wide screen. Cards in one row share a height; each row sizes to its own content. */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(250px,calc((100% - 48px) / 5)),1fr));gap:12px}
   /* Icon beside the name, the rest under both, so a card stays short. */
-  a.tool{min-height:var(--card-h,0);display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:12px;align-items:center;padding:14px 12px;text-decoration:none;color:inherit;
-    background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px;
+  a.tool{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:10px;align-items:center;padding:10px 12px 12px;text-decoration:none;color:inherit;
+    background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:6px;
     transition:border-color .12s ease,box-shadow .12s ease}
   a.tool:hover .nm{text-decoration:underline;text-underline-offset:3px}
   a.tool:hover{border-color:var(--c);box-shadow:0 2px 10px rgba(16,32,56,.08)}
   a.tool:focus-visible{outline:3px solid var(--c);outline-offset:2px}
-  .mark{width:44px;height:44px;border-radius:6px;display:flex;
+  .mark{width:36px;height:36px;border-radius:6px;display:flex;
     align-items:center;justify-content:center;background:var(--c-soft);color:var(--c);
     font-family:var(--font-display);font-weight:700;font-size:19px}
-  .mark svg{width:26px;height:26px}
-  .nm{font:700 1.4rem/1.2 var(--font-display)}
-  .bl{grid-column:1/-1;margin:8px 0 0;color:var(--muted);font-size:19px;line-height:1.4}
+  .mark svg{width:22px;height:22px}
+  .nm{font:700 21px/1.2 var(--font-display)}
+  .bl{grid-column:1/-1;margin:6px 0 0;color:var(--muted);font-size:19px;line-height:1.35}
 
   .empty{background:var(--surface);border:1px dashed var(--line);border-radius:6px;
     padding:24px;color:var(--muted)}
 
   .nt{grid-column:1/-1;display:block;margin:6px 0 0;color:var(--muted);font-size:16px;line-height:1.4;letter-spacing:-.005em}
   .nt svg{width:16px;height:16px;margin-right:4px;vertical-align:-1px}
-  .st{grid-column:1/-1;justify-self:start;margin:10px 0 0;padding:2px 9px;border:1px dashed var(--c);border-radius:999px;
+  .st{grid-column:1/-1;justify-self:start;margin:8px 0 0;padding:2px 9px;border:1px dashed var(--c);border-radius:999px;
     color:var(--c);font-size:17px;font-weight:700}
 
   @media (max-width:760px){
@@ -447,20 +449,6 @@
     grids[known[t.category] ? t.category : ""].appendChild(a);
   });
 
-  /* Every card the same height, in every row: the tallest card's content sets it.
-     Phones (one card per line) keep their natural heights. */
-  var root = document.documentElement;
-  function sameSize(){
-    root.style.removeProperty("--card-h");
-    if(!window.matchMedia("(min-width:761px)").matches) return;
-    var h = 0;
-    document.querySelectorAll("a.tool").forEach(function(c){ h = Math.max(h, c.offsetHeight); });
-    if(h) root.style.setProperty("--card-h", h + "px");
-  }
-  sameSize();
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(sameSize);
-  var rt;
-  window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(sameSize, 100); });
 })();
 </script>
 </html>
