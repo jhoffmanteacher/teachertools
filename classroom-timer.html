@@ -144,6 +144,22 @@
   }
   @keyframes pulse{50%{opacity:.45}}
 
+  /* ---------- a link for Google Slides ---------- */
+  label.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+  label.check input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+  .linkmsg{flex:none;width:100%;margin:0;font-size:17px;color:var(--muted);max-width:70ch}
+  .linkmsg:empty{display:none}
+  .linkout{flex:none;width:100%;min-width:0;background:var(--field);border:1px solid var(--btn-line);color:var(--ink);
+    font-size:17px;min-height:44px;padding:5px 9px;border-radius:6px}
+  .linkout[hidden]{display:none}
+  .linknote{margin:0 0 12px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);max-width:70ch}
+  .linknote a{color:var(--accent);font-weight:700}
+  /* A timer opened from a link: the browser keeps sound and full screen off until the page is clicked. */
+  .taphint{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:12;margin:0;padding:10px 20px;
+    border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:clamp(19px,2.4vh,28px);
+    text-align:center;max-width:calc(100vw - 28px);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .taphint[hidden]{display:none}
+
   /* ---------- full screen (projector) ---------- */
   /* One timer: that card fills the screen. All timers: the board does. */
   .timer.big,.board.allbig{position:fixed;inset:0;z-index:10;border:0;border-radius:0;margin:0}
@@ -300,12 +316,15 @@
       <span class="sp"></span>
     </div>
 
+    <p class="linknote" id="linkNote" hidden>This timer opened from a link, so changes here are not saved. <a href="classroom-timer.html">Open your own timers</a></p>
     <div class="board" id="board" data-n="1"></div>
     <button type="button" id="leaveAll">Leave full screen</button>
 
     <p class="hint"><span class="keys">Keys: <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>F</kbd> full screen, <kbd>Esc</kbd> exit. </span>Your timers stay in this browser.</p>
   </main>
 </div>
+
+<p class="taphint" id="tapHint" hidden>Click anywhere to turn on sound and full screen.</p>
 
 <template id="timerTpl">
   <section class="card timer" aria-label="Timer">
@@ -352,6 +371,15 @@
           <button type="button" class="act-test">Test</button>
         </div>
       </div>
+      <div class="srow slides">
+        <span class="slabel">Google Slides</span>
+        <div class="row">
+          <button type="button" class="act-link">Copy link</button>
+          <label class="check"><input type="checkbox" class="in-go" checked> Start right away</label>
+        </div>
+        <p class="linkmsg" role="status"></p>
+        <input class="linkout" type="text" readonly aria-label="Link to this timer" hidden>
+      </div>
     </div>
   </section>
 </template>
@@ -371,6 +399,9 @@
   var board = $("board"), addTimerBtn = $("addTimer");
   var SOUNDS = ["chime", "voice", "both", "none"];
   var oldSoundOff = false;  // v1 had one chime switch for the whole page
+  /* A timer opened from a link (Copy link, for Google Slides): the timer it
+     names, alone and big. It never reads or writes the saved timers. */
+  var linked = fromLink();
 
   /* Each timer keeps an end time on the clock, not a tick count, so a busy or
      hidden tab never drifts.  mode: ready | running | paused | done */
@@ -407,6 +438,47 @@
     return t;
   }
 
+  // ---------- a link to one timer (for Google Slides) ----------
+  /* classroom-timer.html#time=5:00&note=Clean+up&sound=chime&start=1
+     The settings ride after the #, so they never reach a server. */
+  function fromLink(){
+    var h = location.hash.replace(/^#/, ""), p;
+    if(!h) return null;
+    try{ p = new URLSearchParams(h); }catch(e){ return null; }
+    var m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(p.get("time") || "");
+    if(!m) return null;
+    var sec = Math.min(MAX_SEC, (+m[1]) * 60 + Math.min(59, +(m[2] || 0)));
+    if(sec < 1) return null;
+    var snd = p.get("sound");
+    return { label:(p.get("note") || "").slice(0, 60), total:sec, set:sec, left:sec, mode:"ready",
+             sound: SOUNDS.indexOf(snd) >= 0 ? snd : "chime", go: p.get("start") === "1" };
+  }
+  function linkFor(t, go){
+    var p = new URLSearchParams();
+    p.set("time", Math.floor(t.set / 60) + ":" + ("0" + t.set % 60).slice(-2));
+    if(t.label.trim()) p.set("note", t.label.trim());
+    p.set("sound", t.sound);
+    if(go) p.set("start", "1");
+    return location.href.replace(/#.*$/, "").replace(/\?.*$/, "") + "#" + p.toString().replace(/%3A/g, ":");
+  }
+  function copyLink(t){
+    var url = linkFor(t, t.q(".in-go").checked), msg = t.q(".linkmsg"), out = t.q(".linkout");
+    var steps = "In Google Slides, select some text or a shape, press Ctrl+K (\u2318K on a Mac), paste, and press Apply.";
+    function shown(ok){
+      out.value = url;
+      out.hidden = ok;
+      msg.textContent = ok ? "Link copied. " + steps : "Copy this link. " + steps;
+      if(!ok){ out.focus(); out.select(); }
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){ shown(true); }, function(){ shown(false); });
+        return;
+      }
+    }catch(e){}
+    shown(false);
+  }
+
   // ---------- saved timers (this browser only) ----------
   function load(){
     var s = null;
@@ -418,6 +490,7 @@
     if(!timers.length) timers.push(makeTimer(null));
   }
   function save(){
+    if(linked) return;   // a timer from a link never changes the saved ones
     try{
       localStorage.setItem(KEY, JSON.stringify({
         v:1,
@@ -576,6 +649,7 @@
     t.q(".in-sound").addEventListener("change", function(e){ t.sound = e.target.value; t.q(".act-test").disabled = t.sound === "none"; save(); });
     t.q(".act-test").disabled = t.sound === "none";
     t.q(".act-test").addEventListener("click", function(){ unlockAudio(); lastChime = 0; announce(t); });
+    t.q(".act-link").addEventListener("click", function(e){ copyLink(t); blurAfterClick(e); });
     t.q("input.label").addEventListener("input", function(e){ t.label = e.target.value.slice(0, 60); save(); render(t); });
     t.q(".in-min").value = Math.floor(t.set / 60);
     t.q(".in-sec").value = t.set % 60;
@@ -806,10 +880,37 @@
     else if(t.sound === "voice"){ if(!speak(words)) chime(); }
   }
 
-  load();
+  if(linked) timers.push(makeTimer(linked)); else load();
   timers.forEach(function(t){ board.appendChild(t.el); });
   current = timers[0];
   layout();
+  if(linked){
+    /* Opened from a slide: the timer fills the window (and starts, if the link says so).
+       The browser allows sound and real full screen only after a click or key on this
+       page, so a note asks for one; that first click also turns on full screen. */
+    var lt = timers[0];
+    $("linkNote").hidden = false;
+    addTimerBtn.hidden = true;
+    lt.q(".in-go").checked = linked.go;
+    if(linked.go) start(lt);
+    bigOnly(lt);
+    var hasClicked = false;
+    try{ hasClicked = !!(navigator.userActivation && navigator.userActivation.hasBeenActive); }catch(e){}
+    if(!hasClicked){
+      var hint = $("tapHint");
+      hint.hidden = false;
+      var firstTouch = function(e){
+        document.removeEventListener("pointerdown", firstTouch, true);
+        document.removeEventListener("keydown", firstTouch, true);
+        hint.hidden = true;
+        unlockAudio();
+        var b = bigOne();
+        if(b && !document.fullscreenElement && !(e.target && e.target.closest && e.target.closest("button"))) enterFs(b.el);
+      };
+      document.addEventListener("pointerdown", firstTouch, true);
+      document.addEventListener("keydown", firstTouch, true);
+    }
+  }
   renderAll();
 })();
 </script>
