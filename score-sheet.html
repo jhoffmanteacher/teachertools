@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paste a roster and print it in the same order as Canvas, with a grid of blank columns for writing scores by hand.">
+<meta property="og:title" content="Score Sheet in Canvas Order">
+<meta property="og:description" content="Paste a roster and print it in the same order as Canvas, with a grid of blank columns for writing scores by hand.">
 <script src="count.js" defer></script>
 <script src="topbar.js" defer></script>
 <title>Score Sheet in Canvas Order</title>
@@ -167,6 +170,7 @@
   .drop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0;padding:12px 14px;border:2px dashed var(--edge,var(--field));border-radius:6px}
   .drop>span{color:var(--muted);font-size:19px}
   @media (hover:none) and (pointer:coarse){.drop{border:0;padding:0}.drop>span{display:none}}
+  #clearRow[hidden]{display:none}
   .drop.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft,transparent)}
   .drop.over>span{color:var(--ink);font-weight:700}
   details.names>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--accent)}
@@ -259,11 +263,11 @@
         <h2 id="hRoster">Roster</h2>
         <div class="periodbar">
           <div>
-            <label class="f" for="periodSel">Saved periods</label>
+            <label class="f" for="periodSel">Class</label>
             <select id="periodSel"></select>
           </div>
-          <button type="button" id="bNew">+ New</button>
-          <button type="button" id="bDelete">Delete</button>
+          <button type="button" id="bNew">+ Class</button>
+          <button type="button" id="bDelete">Delete class</button>
         </div>
         <div class="fields" style="margin-top:12px">
           <div class="wide">
@@ -282,6 +286,7 @@
         <div class="row" id="clearRow" hidden>
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
+        <p class="hint" id="twice" role="status" hidden></p>
         <p class="status hint" role="status"><span id="upStatus"></span> <button type="button" class="quiet" id="bUndoRoster" hidden>Undo</button></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
@@ -1137,7 +1142,7 @@
   /* ---------- controls ---------- */
   function periodName(p, i){
     var l = p.label.trim();
-    return l ? Roster.periodWord(l.replace(/^period\s*/i, "")) : "Untitled " + (i + 1);
+    return l ? Roster.periodWord(l.replace(/^period\s*/i, "")) : "Class " + (i + 1);
   }
   function fillPeriodSel(){
     var sel = $("periodSel");
@@ -1205,10 +1210,10 @@
     if(deleteArmed !== state.cur){
       deleteArmed = state.cur;
       btn.textContent = "Delete " + periodName(state.periods[state.cur], state.cur) + "?";
-      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete"; }, 4000);
+      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete class"; }, 4000);
       return;
     }
-    deleteArmed = null; btn.textContent = "Delete";
+    deleteArmed = null; btn.textContent = "Delete class";
     state.periods.splice(state.cur, 1);
     if(!state.periods.length) state.periods.push(blankPeriod());
     state.cur = Math.min(state.cur, state.periods.length - 1);
@@ -1299,7 +1304,7 @@
     state.cur = first;
     persist(); showPeriod();
     $("names").open = true;
-    status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one under Saved periods." : " Check the names under Edit names and nicknames."));
+    status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one under Class." : " Check the names under Edit names and nicknames."));
     offerUndo(snap);
   }
 
@@ -1354,6 +1359,16 @@
   function showClear(){
     if(clearTimer){ clearTimeout(clearTimer); clearTimer = null; $("bClearRoster").textContent = "Clear names"; }
     $("clearRow").hidden = !$("roster").value.trim();
+    // The same student on two lines: say so, and leave the choice to the teacher.
+    var seen = {}, twice = [];
+    Roster.read($("roster").value).forEach(function(s){
+      var k = (s.first + "|" + s.last).toLowerCase();
+      if(seen[k] === 1) twice.push(s.last ? s.first + " " + s.last : s.first);
+      seen[k] = (seen[k] || 0) + 1;
+    });
+    $("twice").hidden = !twice.length;
+    $("twice").textContent = !twice.length ? "" : twice.join(", ") + (twice.length === 1 ? " is" : " are") +
+      " on the list twice. Remove one line if it is the same student.";
   }
   $("bClearRoster").addEventListener("click", function(){
     var btn = this, n = Roster.read($("roster").value).length;
