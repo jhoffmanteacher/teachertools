@@ -143,6 +143,7 @@
   .drop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0;padding:12px 14px;border:2px dashed var(--edge,var(--field));border-radius:6px}
   .drop>span{color:var(--muted);font-size:19px}
   @media (hover:none) and (pointer:coarse){.drop{border:0;padding:0}.drop>span{display:none}}
+  #clearRow[hidden]{display:none}
   .drop.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft,transparent)}
   .drop.over>span{color:var(--ink);font-weight:700}
   details.names>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--accent)}
@@ -272,6 +273,7 @@
         <div class="row" id="clearRow" hidden>
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
+        <p class="hint" id="twice" role="status" hidden></p>
         <p class="status hint" id="upStatus" role="status"></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
@@ -1430,6 +1432,16 @@
   function showClear(){
     if(clearTimer){ clearTimeout(clearTimer); clearTimer = null; $("bClearRoster").textContent = "Clear names"; }
     $("clearRow").hidden = !$("roster").value.trim();
+    // The same student on two lines: say so, and leave the choice to the teacher.
+    var seen = {}, twice = [];
+    Roster.read($("roster").value).forEach(function(s){
+      var k = (s.first + "|" + s.last).toLowerCase();
+      if(seen[k] === 1) twice.push(s.last ? s.first + " " + s.last : s.first);
+      seen[k] = (seen[k] || 0) + 1;
+    });
+    $("twice").hidden = !twice.length;
+    $("twice").textContent = !twice.length ? "" : twice.join(", ") + (twice.length === 1 ? " is" : " are") +
+      " on the list twice. Remove one line if it is the same student.";
   }
   $("bClearRoster").addEventListener("click", function(){
     var btn = this, n = Roster.read($("roster").value).length;
