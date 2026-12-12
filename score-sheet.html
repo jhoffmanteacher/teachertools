@@ -28,7 +28,7 @@
   like Canvas), then the score columns sharing the rest equally. Thin grey grid
   lines, a heavier line under the header row, light shading on every other row
   so an eye can follow a row across. The header row repeats on every printed
-  page and a row never splits. Always portrait, margins 0.4 in, row height 0.3 in.
+  page and a row never splits. Always portrait, margins 0.4 in, row height 0.3 in. The score-column header cells are 1.25 in tall so a name can be handwritten there; typed headings print rotated, reading bottom to top.
   Print shows only the sheet (#printArea is filled on beforeprint, like the
   poster's).
 
@@ -133,6 +133,8 @@
   .sheet tr{break-inside:avoid;page-break-inside:avoid}
   .sheet th{font:700 9pt/1.1 var(--font-body);text-align:center;vertical-align:bottom;padding:2pt 1pt 3pt;background:#fff;border-bottom:3px solid #111;overflow-wrap:anywhere}
   .sheet th.nm{text-align:left;padding-left:4pt}
+  .sheet th.hd{height:1.25in;padding:3pt 1pt}
+  .sheet th.hd span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;line-height:1.1;max-height:100%}
   .sheet td.n,.sheet .foot{font-family:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
   .sheet td.n{text-align:center;font-size:9pt;color:#444;padding:0}
   .sheet td.nm{white-space:nowrap;text-overflow:clip}
@@ -355,7 +357,7 @@
 
   /* ---------- the sheet's measures ---------- */
   var PAPERS = { letter:[8.5, 11], legal:[8.5, 14], a4:[8.27, 11.69] };   // inches, always portrait
-  var MARGIN = 0.4, NUM_W = 0.36, NAME_PT = 11, NAME_MIN_PT = 8.5, NAME_PAD = 0.16, HEAD_PT = 9, HEAD_MIN_PT = 6.5;
+  var MARGIN = 0.4, NUM_W = 0.36, NAME_PT = 11, NAME_MIN_PT = 8.5, NAME_PAD = 0.16, HEAD_PT = 9.5, HEAD_MIN_PT = 7, HEAD_H = 1.25;
   var MAX_COLS = 20, MAX_BLANKS = 10;
 
   /* ---------- saved state ---------- */
@@ -1074,18 +1076,21 @@
     for(var k = 0; k < state.cols; k++) cg.appendChild(el("col"));
     table.appendChild(cg);
 
-    // Headings are 9 pt; one with a word too long for its column gets smaller (never under 6.5 pt; after that a word may break).
-    var colW = (cw - NUM_W - col.w) / state.cols;
+    // Headings print rotated (bottom to top) in a 1.25 in tall cell, 9.5 pt; one too long for the cell gets smaller (never under 7 pt, then it wraps).
     var thead = el("thead"), hr = el("tr");
     hr.appendChild(el("th", "", "#"));
     hr.appendChild(el("th", "nm", "Name"));
     for(var h = 0; h < state.cols; h++){
       var text = (state.heads[h] || "").trim(), hpt = HEAD_PT;
-      text.split(/\s+/).forEach(function(word){
-        if(word) hpt = Math.max(HEAD_MIN_PT, Math.min(hpt, HEAD_PT * (colW - 0.07) / textIn(word, HEAD_PT)));
-      });
-      var th = el("th", "", text);
-      th.style.fontSize = hpt + "pt";
+      var th = el("th", "hd");
+      if(text){
+        var room = HEAD_H - 0.12;
+        hpt = Math.max(HEAD_MIN_PT, Math.min(HEAD_PT, HEAD_PT * room / textIn(text, HEAD_PT)));
+        var sp = el("span", "", text);
+        sp.style.fontSize = hpt + "pt";
+        if(textIn(text, hpt) > room){ sp.style.whiteSpace = "normal"; sp.style.height = room + "in"; }   // still too long at the smallest size: wrap to a second line, never cut
+        th.appendChild(sp);
+      }
       hr.appendChild(th);
     }
     thead.appendChild(hr);
