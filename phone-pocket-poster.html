@@ -242,11 +242,11 @@
         <h2 id="hRoster">Roster</h2>
         <div class="periodbar">
           <div>
-            <label class="f" for="periodSel">Saved periods</label>
+            <label class="f" for="periodSel">Class</label>
             <select id="periodSel"></select>
           </div>
-          <button type="button" id="bNew">+ New</button>
-          <button type="button" id="bDelete">Delete</button>
+          <button type="button" id="bNew">+ Class</button>
+          <button type="button" id="bDelete">Delete class</button>
         </div>
         <div class="fields" style="margin-top:12px">
           <div class="wide">
@@ -1301,7 +1301,7 @@
   /* ---------- controls ---------- */
   function periodName(p, i){
     var l = p.label.trim();
-    return l ? Roster.periodWord(l.replace(/^period\s*/i, "")) : "Untitled " + (i + 1);
+    return l ? Roster.periodWord(l.replace(/^period\s*/i, "")) : "Class " + (i + 1);
   }
   function fillPeriodSel(){
     var sel = $("periodSel");
@@ -1339,10 +1339,10 @@
     if(deleteArmed !== state.cur){
       deleteArmed = state.cur;
       btn.textContent = "Delete " + periodName(state.periods[state.cur], state.cur) + "?";
-      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete"; }, 4000);
+      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete class"; }, 4000);
       return;
     }
-    deleteArmed = null; btn.textContent = "Delete";
+    deleteArmed = null; btn.textContent = "Delete class";
     state.periods.splice(state.cur, 1);
     if(!state.periods.length) state.periods.push(blankPeriod());
     state.cur = Math.min(state.cur, state.periods.length - 1);
@@ -1442,7 +1442,7 @@
     state.cur = first;
     persist(); showPeriod();
     $("names").open = true;
-    status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one under Saved periods." : " Check the names under Edit names and nicknames."));
+    status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one under Class." : " Check the names under Edit names and nicknames."));
     offerUndo(snap);
   }
   /* An upload into a period that already has names (Q-P2): every student

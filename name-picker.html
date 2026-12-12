@@ -262,8 +262,8 @@
             <label class="f" for="fPeriod">Class name</label>
             <input type="text" id="fPeriod" placeholder="Period 3" autocomplete="off">
           </div>
-          <button type="button" id="bNew">+ New</button>
-          <button type="button" class="quiet" id="bDelete">Delete</button>
+          <button type="button" id="bNew">+ Class</button>
+          <button type="button" class="quiet" id="bDelete">Delete class</button>
         </div>
         <label class="f" for="roster" style="margin-top:12px">Students, one per line</label>
         <textarea id="roster" spellcheck="false" placeholder="Reyes, Maria&#10;Nguyen, David&#10;Ortiz, Sam&#10;&#10;Or paste a spreadsheet with a header row: Name, First Name, Last Name"></textarea>
@@ -1030,7 +1030,7 @@
   var spinning = false;
   function periodName(p, i){
     var l = p.label.trim();
-    if(!l) return "Untitled " + (i + 1);
+    if(!l) return "Class " + (i + 1);
     return /^\d+$/.test(l) ? "Period " + l : l;
   }
   function fillPeriodSel(){
@@ -1260,10 +1260,10 @@
     if(deleteArmed !== state.cur){
       deleteArmed = state.cur;
       btn.textContent = "Delete " + periodName(state.periods[state.cur], state.cur) + "?";
-      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete"; }, 4000);
+      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete class"; }, 4000);
       return;
     }
-    deleteArmed = null; btn.textContent = "Delete";
+    deleteArmed = null; btn.textContent = "Delete class";
     state.periods.splice(state.cur, 1);
     if(!state.periods.length) state.periods.push(blankPeriod());
     state.cur = Math.min(state.cur, state.periods.length - 1);

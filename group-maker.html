@@ -365,8 +365,8 @@
             <label class="f" for="periodSel">Class</label>
             <select id="periodSel"></select>
           </div>
-          <button type="button" id="bNew">+ New</button>
-          <button type="button" class="quiet" id="bDelete">Delete</button>
+          <button type="button" id="bNew">+ Class</button>
+          <button type="button" class="quiet" id="bDelete">Delete class</button>
         </div>
         <div class="fields" style="margin-top:12px">
           <div class="wide">
@@ -1344,7 +1344,7 @@
   }
   function periodName(p, i){
     var l = p.label.trim();
-    if(!l) return "Untitled " + (i + 1);
+    if(!l) return "Class " + (i + 1);
     return /^\d+$/.test(l) ? "Period " + l : l;
   }
   function groupsTitle(){
@@ -1802,10 +1802,10 @@
     if(deleteArmed !== state.cur){
       deleteArmed = state.cur;
       btn.textContent = "Delete " + periodName(cur(), state.cur) + "?";
-      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete"; }, 4000);
+      setTimeout(function(){ deleteArmed = null; btn.textContent = "Delete class"; }, 4000);
       return;
     }
-    deleteArmed = null; btn.textContent = "Delete";
+    deleteArmed = null; btn.textContent = "Delete class";
     state.periods.splice(state.cur, 1);
     if(!state.periods.length) state.periods.push(blankPeriod());
     state.cur = Math.min(state.cur, state.periods.length - 1);
