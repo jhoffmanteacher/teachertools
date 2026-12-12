@@ -2100,9 +2100,10 @@
         if(kh < k) k = Math.max(0.4, kh);
         left = Math.max(0, Math.floor((box.clientWidth - (W + 4) * k) / 2));
       }
-      // On a phone the whole room would be too small to read or drag, so
-      // keep it at a usable size and let the room box scroll sideways.
-      if(k < 0.55 && !wide) k = 0.55;
+      // On a phone the room scales down to the box's width, so every seat,
+      // the board and the door show at once. (A floor of 0.55 used to keep it
+      // bigger and let the box scroll sideways, but phones hide that
+      // scrollbar, so most of the room looked cut off.)
     }
     scale = k;
     rm.style.left = left + "px";
