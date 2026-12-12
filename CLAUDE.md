@@ -19,7 +19,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 | Command | What it does | GitHub runs it |
 |---|---|---|
-| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look, shared look-page rules, shared Paper look on the classroom tools). Offline, 1 s. | every push and PR (`checks.yml`) |
+| `node tools/checks.mjs` | Repo rules (tools.js, doctype, Home link, storage keys, no data files, shared starter data, shared roster reader, shared step-page look, shared look-page rules, shared Paper look on the classroom tools, top and bottom bars, a meta description on every page that is the tool's blurb). Offline, 1 s. | every push and PR (`checks.yml`) |
 | `node tools/browser-test.mjs` | Opens index.html and every tools.js page in headless Chrome at 1440×900 and 390×844, presses every button, runs the walks, fails on a console error, an uncaught exception, a missing file, sideways scrolling or a missing Home link. | every push to main and PR (`browser.yml`) |
 | `node tools/live-check.mjs` | After GitHub Pages deploys: every live page answers 200 and matches the deployed commit byte for byte; README/CLAUDE/tools stay unpublished. Retries ~11 min for CDN lag. `--self-test` needs no network. | after each Pages deploy (`live.yml`) |
 

@@ -29,6 +29,8 @@
 //      same TOP BAR CSS block byte for byte, a .topbar holding the Home link (not on the shelf) and the site name ("Claude Prompts &
 //      Productivity Tools for Teachers"), a .botbar after the content holding the quick-links list, and topbar.js,
 //      which adds the date and clock and fills the list
+//  15  every page in the root has a non-empty <meta name="description"> (looks.html never names the site: check 12),
+//      and each tools.js page's description is its blurb, word for word
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -313,6 +315,24 @@ for (const f of barPages) {
 }
 if (!existsSync(join(ROOT, 'topbar.js'))) p14.push('topbar.js is missing');
 check('14', `every page has the same top bar (Home, site name, date, clock) and bottom bar (quick links) (${barPages.length} pages)`, p14);
+
+// 15 — every page has a meta description; a tool page's is its tools.js blurb
+const p15 = [];
+const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+let described = 0;
+for (const f of pages) {
+  const src = readFileSync(join(ROOT, f), 'utf8');
+  const head = src.slice(0, src.indexOf('</head>') > 0 ? src.indexOf('</head>') : 4000);
+  const found = head.match(/<meta\s+name="description"\s+content="([^"]*)"/g) || [];
+  if (found.length !== 1) { p15.push(`${f}: has ${found.length} <meta name="description"> tags (needs exactly one)`); continue; }
+  const text = unesc(found[0].match(/content="([^"]*)"/)[1]).trim();
+  if (!text) { p15.push(`${f}: the meta description is empty`); continue; }
+  described++;
+  const entry = Array.isArray(tools) ? tools.find(t => t && t.file === f) : null;
+  if (entry && text !== String(entry.blurb || '').trim())
+    p15.push(`${f}: the meta description is not its tools.js blurb (${JSON.stringify(text.slice(0, 50))} vs ${JSON.stringify(String(entry.blurb || '').slice(0, 50))})`);
+}
+check('15', `every page has a meta description, and each tool page's is its tools.js blurb (${described} of ${pages.length} pages)`, p15);
 
 if (fails.length) {
   console.log('\nFAILED:\n' + fails.map(l => '  ' + l).join('\n'));
