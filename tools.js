@@ -72,6 +72,14 @@ const TEACHER_TOOLS = [
     mark:  'PP'
   },
   {
+    file:  'score-sheet.html',
+    category: 'organization',
+    name:  'Score Sheet in Canvas Order',
+    blurb: 'Paste a roster and print it in the same order as Canvas, with a grid of blank columns for writing scores by hand.',
+    note:  'Rosters you paste stay on your computer.',
+    mark:  'SS'
+  },
+  {
     file:  'name-picker.html',
     category: 'classroom',
     name:  'Random Name Picker',

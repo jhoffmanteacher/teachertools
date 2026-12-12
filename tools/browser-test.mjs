@@ -53,6 +53,7 @@ const EXPECT = {
   'sentence-starters.html': ['blanks'],
   'seating-chart.html': ['roster'],
   'phone-pocket-poster.html': ['roster'],
+  'score-sheet.html': ['roster'],
   'name-picker.html': ['roster'],
   'group-maker.html': ['roster'],
 };
