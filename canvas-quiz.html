@@ -299,6 +299,7 @@
             <div class="btns" style="margin-top:10px;align-items:center;gap:18px">
               <button id="clear" type="button">Clear</button>
               <button id="sample" type="button" class="link">See an example quiz</button>
+              <button id="undoPaste" type="button" class="link" hidden>Undo</button>
             </div>
             <details>
               <summary>How the quiz text works</summary>
@@ -307,7 +308,7 @@
             </details>
           </div>
           <div>
-            <p class="big">Preview</p>
+            <p class="big" id="hPreview">Preview</p>
             <div id="summary" class="sum none" role="status">Paste a quiz to see it here.</div>
             <div class="btns"><button class="main" id="download" data-act="paste" type="button" disabled>Download the quiz file</button></div>
             <p class="status" id="stDl" role="status"></p>
@@ -807,6 +808,10 @@
   function render(){
     var raw = $("paste").value, box = $("preview"), sum = $("summary");
     box.textContent = "";
+    // The preview scrolls, so the keyboard has to reach it, but only once there is something in it.
+    ["tabindex", "role", "aria-labelledby"].forEach(function(a, i){
+      if(raw.trim()) box.setAttribute(a, ["0", "region", "hPreview"][i]); else box.removeAttribute(a);
+    });
     if(!raw.trim()){
       current = null;
       sum.className = "sum none"; sum.textContent = "Paste a quiz to see it here.";
@@ -906,9 +911,24 @@
 
   $("copyConvert").addEventListener("click", function(){ copyReq("copyConvert", "stConvert", "reqConvert", CONVERT); });
   $("copyWrite").addEventListener("click", function(){ copyReq("copyWrite", "stWrite", "reqWrite", WRITE); });
-  $("paste").addEventListener("input", changed);
-  $("sample").addEventListener("click", function(){ $("paste").value = SAMPLE; changed(); });
-  $("clear").addEventListener("click", function(){ $("paste").value = ""; changed(); $("paste").focus(); });
+  /* Clear and the example replace what is in the box, so Undo keeps the teacher's text
+     until they type again. The untouched example never takes the place of a kept quiz. */
+  var kept = null;
+  function swap(next){
+    var old = $("paste").value;
+    if(old.trim() && old !== next && (kept === null || old !== SAMPLE)) kept = old;
+    $("paste").value = next;
+    $("undoPaste").hidden = kept === null;
+    changed();
+  }
+  function dropKept(){ kept = null; $("undoPaste").hidden = true; }
+  $("paste").addEventListener("input", function(){ dropKept(); changed(); });
+  $("sample").addEventListener("click", function(){ swap(SAMPLE); });
+  $("clear").addEventListener("click", function(){ swap(""); $("paste").focus(); });
+  $("undoPaste").addEventListener("click", function(){
+    $("paste").value = kept;
+    dropKept(); changed(); $("paste").focus();
+  });
   $("download").addEventListener("click", download);
 
   /* ── STEP FLOW start: identical on every step-by-step page (tools/checks.mjs check 11).
