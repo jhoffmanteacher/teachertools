@@ -277,7 +277,7 @@
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
         <p class="hint" id="twice" role="status" hidden></p>
-        <p class="status hint" id="upStatus" role="status"></p>
+        <p class="status hint" role="status"><span id="upStatus"></span> <button type="button" class="quiet" id="bUndoRoster" hidden>Undo</button></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
           <p class="hint">Fix a name, or add the name a student goes by.</p>
@@ -371,6 +371,7 @@
   }
   var saveTimer = null;
   function persist(){
+    dropUndo();      // the next change takes away the Undo after an upload, Clear names or bringing in a class
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){ saveTimer = null; try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }, 200);
   }
@@ -1391,11 +1392,13 @@
   /* ---------- a class from another roster page (the shared Roster.bringIn) ---------- */
   function takeClass(src){
     if(spinning) return;
+    var snap = snapPeriods();
     // Into this class if its roster is empty; otherwise into a new one, so nothing is overwritten.
     if(state.periods[state.cur].text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
     var p = state.periods[state.cur];
     p.label = src.label || p.label; p.text = src.text; p.picked = []; p.absent = []; p.day = today();
     persist(); showPeriod();
+    offerUndo(snap);
     return students().length;
   }
   var readOthers = Roster.bringIn({ key: STORE_KEY, take: takeClass,
@@ -1436,6 +1439,7 @@
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster instead."); return; }
+    var snap = snapPeriods();
     // Where each class goes (the pocket poster's rule): the saved class with
     // the same name (an updated roster); else the one on screen, when it's
     // empty or the file names no period; else a new class. A file for another
@@ -1459,7 +1463,22 @@
     persist(); showPeriod(); readOthers();
     $("names").open = true;
     status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
+    offerUndo(snap);
   }
+
+  /* ---------- Undo after an upload, Clear names or bringing in a class ----------
+     One step: puts every class back as it was (names, picks and absences). It goes away with the next change (persist). */
+  var undoRoster = null;
+  function snapPeriods(){ return JSON.parse(JSON.stringify({ periods: state.periods, cur: state.cur })); }
+  function offerUndo(snap){ undoRoster = snap; $("bUndoRoster").hidden = false; }
+  function dropUndo(){ undoRoster = null; $("bUndoRoster").hidden = true; }
+  $("bUndoRoster").addEventListener("click", function(){
+    if(spinning || !undoRoster) return;
+    state.periods = undoRoster.periods; state.cur = undoRoster.cur;
+    persist(); showPeriod(); readOthers();
+    status("Put back as it was.");
+    $("roster").focus();
+  });
 
   /* ---------- Edit names (the shared Roster.editor) ----------
      A pick or an absence follows its student through an edit (by row). */
@@ -1525,9 +1544,10 @@
     $("roster").focus();
   });
   function clearRoster(){
-    var p = state.periods[state.cur];
+    var snap = snapPeriods(), p = state.periods[state.cur];
     p.text = ""; p.picked = []; p.absent = [];
     persist(); showPeriod(); readOthers();
+    offerUndo(snap);
   }
 
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });

@@ -386,7 +386,7 @@
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
         <p class="hint" id="twice" role="status" hidden></p>
-        <p class="status hint" id="upStatus" role="status"></p>
+        <p class="status hint" role="status"><span id="upStatus"></span> <button type="button" class="quiet" id="bUndoRoster" hidden>Undo</button></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
           <p class="hint">Fix a name, or add the name a student goes by.</p>
@@ -441,6 +441,7 @@
         <h2 id="hGroups">Groups</h2>
         <div class="row">
           <button type="button" class="primary" id="bShuffle">Reshuffle</button>
+          <button type="button" class="quiet hidewhenshow" id="bUndoShuffle" hidden>Undo</button>
           <button type="button" id="bShow">Show on projector</button>
           <button type="button" id="bExit">Exit projector view</button>
           <button type="button" class="hidewhenshow" id="bPrint">Print</button>
@@ -1247,6 +1248,8 @@
   }
   var saveTimer = null;
   function persist(){
+    dropUndo();      // the next change takes away both Undos: the roster's and the groups'
+    dropUndoShuffle();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
       saveTimer = null;
@@ -1423,12 +1426,14 @@
   function makeGroups(){
     newDay();
     var p = cur(), absent = {};
+    // The groups this press replaces, hand moves included, for Undo.
+    var was = p.groups && p.groups.some(function(g){ return g.length; }) ? { groups: p.groups, made: p.made } : null;
     p.absent.forEach(function(k){ absent[k] = 1; });
     var all = studentsOf(p);
     var keys = all.filter(function(s){ return !absent[s.key]; }).map(function(s){ return s.key; });
     if(!keys.length){
       p.groups = null; p.made = "";
-      persist(); render();
+      persist(); render(); offerUndoShuffle(was);
       if(all.length){ $("upStatus").textContent = "Everyone is marked out today."; return; }
       $("upStatus").textContent = "Paste a roster first. Then press Make groups.";
       $("roster").focus();
@@ -1443,8 +1448,22 @@
     }
     p.groups = next;
     p.made = new Date().toISOString();
-    persist(); render();
+    persist(); render(); offerUndoShuffle(was);
   }
+
+  /* ---------- Undo after Reshuffle or Make groups ----------
+     One step: the groups and their time as before the press. It goes away with the next change (persist). */
+  var undoShuffle = null;
+  function offerUndoShuffle(was){ undoShuffle = was; $("bUndoShuffle").hidden = !was; }
+  function dropUndoShuffle(){ offerUndoShuffle(null); }
+  $("bUndoShuffle").addEventListener("click", function(){
+    if(!undoShuffle) return;
+    var p = cur();
+    p.groups = undoShuffle.groups; p.made = undoShuffle.made;
+    persist(); render();
+    $("moveSay").textContent = "Put back as it was.";
+    $("bShuffle").focus();
+  });
 
   /* ---------- drawing ---------- */
   function node(tag, cls, text){
@@ -1949,11 +1968,13 @@
 
   /* ---------- a class from another roster page (the shared Roster.bringIn) ---------- */
   function takeClass(src){
+    var snap = snapPeriods();
     // Into this class if its roster is empty; otherwise into a new one, so nothing is overwritten.
     if(cur().text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
     var p = cur();
     p.label = src.label || p.label; p.text = src.text; p.absent = []; p.day = today(); p.groups = null; p.made = "";
     persist(); showPeriod();
+    offerUndo(snap);
     return studentsOf(p).length;
   }
   var readOthers = Roster.bringIn({ key: STORE_KEY, take: takeClass,
@@ -1994,6 +2015,7 @@
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster instead."); return; }
+    var snap = snapPeriods();
     // Where each class goes (the pocket poster's rule): the saved class with
     // the same name (an updated roster); else the one on screen, when it's
     // empty or the file names no period; else a new class. A file for another
@@ -2016,7 +2038,22 @@
     state.cur = first;
     persist(); showPeriod();
     status(Roster.found(groups, fname, Roster.periodWord) + (multi ? " Pick one with the Class menu." : " Check the names under Edit names and nicknames."));
+    offerUndo(snap);
   }
+
+  /* ---------- Undo after an upload, Clear names or bringing in a class ----------
+     One step: puts every class back as it was (names, absences, groups, tags and never-together pairs). It goes away with the next change (persist). */
+  var undoRoster = null;
+  function snapPeriods(){ return JSON.parse(JSON.stringify({ periods: state.periods, cur: state.cur })); }
+  function offerUndo(snap){ undoRoster = snap; $("bUndoRoster").hidden = false; }
+  function dropUndo(){ undoRoster = null; $("bUndoRoster").hidden = true; }
+  $("bUndoRoster").addEventListener("click", function(){
+    if(!undoRoster) return;
+    state.periods = undoRoster.periods; state.cur = undoRoster.cur;
+    persist(); showPeriod(); readOthers();
+    status("Put back as it was.");
+    $("roster").focus();
+  });
 
   /* ---------- Edit names (the shared Roster.editor) ----------
      Absences, groups, tags and never-together pairs follow their student
@@ -2088,9 +2125,10 @@
   // Names, absences and groups only. Tags and never-together pairs stay saved
   // (as when a name is deleted from the box) and come back with the student.
   function clearRoster(){
-    var p = cur();
+    var snap = snapPeriods(), p = cur();
     p.text = ""; p.absent = []; p.groups = null; p.made = "";
     persist(); showPeriod();
+    offerUndo(snap);
   }
 
   $("bUpload").addEventListener("click", function(){ $("rosterFile").click(); });
