@@ -127,6 +127,10 @@
   .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
   .preset{min-width:76px;white-space:nowrap}
   .preset.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+  /* A preset or Set on a running timer asks first (sureToReplace). The button keeps its width. */
+  .custom button{min-width:76px}
+  button.asking{padding-left:0;padding-right:0;letter-spacing:-.03em;white-space:nowrap}
+  @media (max-width:374px){ button.asking{letter-spacing:-.07em} .custom input[type=number]{width:68px} }   /* the narrowest phones */
   label.num{display:flex;align-items:center;gap:6px;color:var(--muted)}
   select{background:var(--field);border:1px solid var(--btn-line);color:var(--ink);
     font-family:var(--font-ui);font-size:19px;min-height:44px;padding:8px 9px;border-radius:6px}
@@ -520,6 +524,7 @@
     }
     var r = remaining(t);
     if(t.mode === "running" && r <= 0){ finish(t); return; }
+    if(asked && asked.t === t && t.mode !== "running") unask();   // paused, reset or time's up
     var shown = t.mode === "done" ? 0 : r;
     t.q(".digits").textContent = fmt(shown);
     t.q(".bar > i").style.width = (t.total > 0 ? Math.max(0, Math.min(1, shown / t.total)) * 100 : 0) + "%";
@@ -623,6 +628,43 @@
   }
   function toggleRun(t){ t.mode === "running" ? pause(t) : start(t); }
 
+  /* A preset or Set on a running timer would throw its time away at once, so the first press
+     only asks: the button reads "Replace?" for 4 seconds, and a second press does it (the same
+     two presses as Clear names). Any other button takes the question away. */
+  var asked = null;
+  function unask(){
+    if(!asked) return;
+    clearTimeout(asked.timer);
+    var b = asked.btn;
+    b.textContent = asked.text;
+    b.style.width = "";
+    b.classList.remove("asking");
+    b.removeAttribute("aria-label");
+    asked = null;
+  }
+  function spoken(sec){
+    var m = Math.floor(sec / 60), s = sec % 60, out = [];
+    if(m) out.push(m + (m === 1 ? " minute" : " minutes"));
+    if(s) out.push(s + (s === 1 ? " second" : " seconds"));
+    return out.join(" ");
+  }
+  // True when the press should go ahead.
+  function sureToReplace(t, b, sec){
+    var again = !!asked && asked.btn === b;
+    unask();
+    if(again || t.mode !== "running") return true;
+    b.style.width = b.getBoundingClientRect().width + "px";
+    asked = { t:t, btn:b, text:b.textContent, timer:setTimeout(unask, 4000) };
+    b.textContent = "Replace?";
+    b.classList.add("asking");
+    b.setAttribute("aria-label", "Replace the time left with " + spoken(sec) + "? Press again");
+    return false;
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("button");
+    if(asked && b && b !== asked.btn) unask();
+  }, true);
+
   function act(t, fn){ return function(e){ current = t; fn(e); save(); renderAll(); }; }
   function wire(t){
     t.el.addEventListener("pointerdown", function(){ current = t; });
@@ -636,8 +678,8 @@
     t.q(".presets").addEventListener("click", act(t, function(e){
       var b = e.target.closest(".preset");
       if(!b) return;
-      setTime(t, +b.getAttribute("data-sec"));
-      start(t);
+      var sec = +b.getAttribute("data-sec");
+      if(sureToReplace(t, b, sec)){ setTime(t, sec); start(t); }
       blurAfterClick(e);
     }));
     t.q("form.custom").addEventListener("submit", function(e){
@@ -646,9 +688,10 @@
         var m = Math.max(0, Math.min(99, parseInt(t.q(".in-min").value, 10) || 0));
         var s = Math.max(0, Math.min(59, parseInt(t.q(".in-sec").value, 10) || 0));
         if(m * 60 + s < 1){ t.q(".in-sec").focus(); return; }
-        setTime(t, m * 60 + s);
+        if(sureToReplace(t, t.q("form.custom button"), m * 60 + s)) setTime(t, m * 60 + s);
       })();
     });
+    t.q("form.custom").addEventListener("input", unask);   // a new time: the old question is off
     t.q(".in-sound").addEventListener("change", function(e){ t.sound = e.target.value; t.q(".act-test").disabled = t.sound === "none"; save(); });
     t.q(".act-test").disabled = t.sound === "none";
     t.q(".act-test").addEventListener("click", function(){ unlockAudio(); lastChime = 0; announce(t); });
