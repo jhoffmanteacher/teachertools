@@ -28,7 +28,7 @@
   like Canvas), then the score columns sharing the rest equally. Thin grey grid
   lines, a heavier line under the header row, light shading on every other row
   so an eye can follow a row across. The header row repeats on every printed
-  page and a row never splits. Always portrait, margins 0.4 in, row height 0.3 in. The score-column header cells are 1.25 in tall so a name can be handwritten there; typed headings print rotated, reading bottom to top.
+  page and a row never splits. Always portrait, margins 0.4 in, row height 0.3 in (a little shorter, never under 0.22 in, when that fits the sheet on one page; see fitRows). The score-column header cells are 1.25 in tall so a name can be handwritten there; typed headings print rotated, reading bottom to top.
   Print shows only the sheet (#printArea is filled on beforeprint, like the
   poster's).
 
@@ -129,6 +129,7 @@
   .sheet .per{font:700 13pt/1.2 var(--font-body);margin-left:auto;white-space:nowrap}
   .sheet table{width:100%;table-layout:fixed;border-collapse:collapse}
   .sheet th,.sheet td{border:1px solid #555;padding:0 4pt;height:.3in;overflow:hidden;color:#111}
+  .sheet td{height:var(--rowh,.3in)}   /* fitRows() sets --rowh */
   .sheet thead{display:table-header-group}
   .sheet tr{break-inside:avoid;page-break-inside:avoid}
   .sheet th{font:700 9pt/1.1 var(--font-body);text-align:center;vertical-align:bottom;padding:2pt 1pt 3pt;background:#fff;border-bottom:3px solid #111;overflow-wrap:anywhere}
@@ -363,7 +364,7 @@
   /* ---------- the sheet's measures ---------- */
   var PAPERS = { letter:[8.5, 11], legal:[8.5, 14], a4:[8.27, 11.69] };   // inches, always portrait
   var MARGIN = 0.4, NUM_W = 0.36, NAME_PT = 11, NAME_MIN_PT = 8.5, NAME_PAD = 0.16, HEAD_PT = 9.5, HEAD_MIN_PT = 7, HEAD_H = 1.25;
-  var MAX_COLS = 20, MAX_BLANKS = 10;
+  var MAX_COLS = 20, MAX_BLANKS = 10, ROW_H = 0.3, ROW_MIN_H = 0.22;
 
   /* ---------- saved state ---------- */
   function blankPeriod(){ return { label:"", text:"" }; }
@@ -1228,6 +1229,38 @@
     return { sheet: sheet, count: names.length, students: list };
   }
 
+  /* ---------- fitting the page ---------- */
+  // Measured on the preview sheet, which is laid out at the paper's real width, so its rows are the printed rows.
+  function pagesOf(sheet, pageH){
+    var t = sheet.querySelector("table"), box = sheet.getBoundingClientRect(), tb = t.getBoundingClientRect();
+    var lead = tb.top - box.top, foot = box.bottom - tb.bottom;
+    if(lead + tb.height + foot <= pageH) return 1;
+    // More pages: a row never splits and the heading row repeats on each.
+    var head = t.tHead.getBoundingClientRect().height, y = lead + head, pages = 1;
+    Array.prototype.forEach.call(t.tBodies[0].rows, function(tr){
+      var h = tr.getBoundingClientRect().height;
+      if(y + h > pageH){ pages++; y = head; }
+      y += h;
+    });
+    return y + foot > pageH ? pages + 1 : pages;
+  }
+  // A sheet that spills past one page gets rows just short enough to fit, never under ROW_MIN_H.
+  // If even those spill, the rows stay ROW_H and the sheet runs to more pages.
+  function fitRows(sheet){
+    var pageH = (PAPERS[state.paper][1] - 2 * MARGIN) * 96 - 2;   // CSS px, 2 px to spare
+    function at(h){ sheet.style.setProperty("--rowh", h + "in"); return pagesOf(sheet, pageH); }
+    var pages = at(ROW_H), lo = ROW_MIN_H, hi = ROW_H;
+    if(pages === 1) return { h: ROW_H, pages: 1 };
+    if(at(ROW_MIN_H) > 1){ at(ROW_H); return { h: ROW_H, pages: pages }; }
+    for(var i = 0; i < 8; i++){
+      var mid = (lo + hi) / 2;
+      if(at(mid) === 1) lo = mid; else hi = mid;
+    }
+    at(lo);
+    return { h: lo, pages: 1 };
+  }
+  var rowH = ROW_H;   // what the preview settled on; the printout uses the same
+
   function render(){
     var p = state.periods[state.cur];
     var ps = PAPERS[state.paper];
@@ -1240,7 +1273,10 @@
     if(b.count) paper.appendChild(b.sheet);
     else paper.appendChild(el("p", "empty", "Paste or upload a roster to see the sheet."));
     $("bPrint").disabled = !b.count;
-    $("sum").textContent = b.count ? b.count + (b.count === 1 ? " student" : " students") + ", " + state.cols + (state.cols === 1 ? " column" : " columns") : "";
+    var fit = b.count ? fitRows(b.sheet) : { h: ROW_H, pages: 0 };
+    rowH = fit.h;
+    $("sum").textContent = b.count ? b.count + (b.count === 1 ? " student" : " students") + ", " + state.cols + (state.cols === 1 ? " column" : " columns") +
+      ", " + fit.pages + (fit.pages === 1 ? " page" : " pages") : "";
 
     // Warnings stay in view: two periods in one roster.
     var warns = $("warns");
@@ -1363,7 +1399,9 @@
   function fillPrintArea(){
     var area = $("printArea");
     area.textContent = "";
-    area.appendChild(buildSheet().sheet);
+    var sheet = buildSheet().sheet;
+    sheet.style.setProperty("--rowh", rowH + "in");
+    area.appendChild(sheet);
   }
   window.addEventListener("beforeprint", fillPrintArea);
   $("bPrint").addEventListener("click", function(){ fillPrintArea(); window.print(); });
@@ -1541,6 +1579,8 @@
   // Re-measure the names once the page font has loaded (the name column is sized in it).
   if(document.fonts && document.fonts.load){
     document.fonts.load('700 11pt "Atkinson Hyperlegible"').then(function(){ render(); }, function(){});
+    // The title's font arrives only once a title shows, and can change how many lines it takes.
+    document.fonts.addEventListener("loadingdone", function(){ render(); });
   }
 
   // For the browser test: the order, without touching saved data.
