@@ -1689,6 +1689,7 @@
     d.addEventListener("dragleave", function(){ d.classList.remove("dragover"); });
     d.addEventListener("drop", function(e){
       e.preventDefault(); d.classList.remove("dragover");
+      flush();
       var from = parseInt(e.dataTransfer.getData("text/plain"), 10);
       if(!isNaN(from)) swap(from, id); else if(selBench !== null) place(selBench, id);
     });
@@ -1697,6 +1698,7 @@
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tapSeat(id); refocusSeat(id); }
       if(e.key === "Backspace" || e.key === "Delete"){
         e.preventDefault();
+        flush();
         if(studentAt(id) === null) return;
         mark("emptying that chair");
         delete state.assign[id];
@@ -2051,6 +2053,7 @@
   /* ---------- seating ---------- */
   function tapSeat(id){
     if(arrange) return;
+    flush();
     if(selBench !== null){ place(selBench, id); selBench = null; return; }
     if(selSeat === null){ if(studentAt(id) !== null) selSeat = id; render(); return; }
     if(selSeat === id){ selSeat = null; render(); return; }
@@ -2089,11 +2092,13 @@
         c.textContent = label(i);
         c.title = whoLong(i);
         c.addEventListener("click", function(){
+          var moved = flush(), j = moved ? moved[i] : i;   // the row may have just moved
+          if(j === undefined) return;
           if(arrange) setArrange(false);
-          selBench = (selBench === i ? null : i); selSeat = null; render();
+          selBench = (selBench === j ? null : j); selSeat = null; render();
           // render() rebuilds the list: put the keyboard back on the same name.
           var cs = bench.querySelectorAll(".chip");
-          for(var k = 0; k < cs.length; k++) if(cs[k]._i === i){ cs[k].focus(); break; }
+          for(var k = 0; k < cs.length; k++) if(cs[k]._i === j){ cs[k].focus(); break; }
         });
         c._i = i;
         c.setAttribute("aria-pressed", selBench === i ? "true" : "false");
@@ -2266,6 +2271,7 @@
   // (13px there, about 140 characters a line), so its height comes off too, or
   // the room spills onto a second page.
   window.addEventListener("beforeprint", function(){
+    flush();
     var ov = $("overflow"), room = 690;
     if(ov.textContent) room -= 8 + 19 + Math.ceil((ov.textContent.length + 10) / 140) * 19 + 6;
     fit(Math.min(990 / (W + 4), room / (H + 4)));
@@ -2284,12 +2290,18 @@
      is rewritten as tidy lines to match. One Undo step per field edited. */
   var nameEditMarked = false;
   function renderNames(){
+    boxText = $("roster").value;   // the list and the box agree from here
+    spell = null;
     showClear();
-    var list = state.students.map(function(s){
+    showNames(state.students);
+  }
+  function showNames(students){
+    var list = students.map(function(s){
       return { first: s.given || s.first, last: s.last, goesBy: s.given ? s.first : "", name: s.first };
     });
     $("namesN").textContent = list.length ? "(" + list.length + ")" : "";
     Roster.editor($("namesList"), list, function(text, removedAt, rows){
+      flush();             // the rows already show the box; now the list does too
       if(!nameEditMarked){ mark(removedAt >= 0 ? "removing a name" : "that name edit", true); nameEditMarked = true; }
       if(removedAt >= 0){
         state.students.splice(removedAt, 1);
@@ -2304,7 +2316,7 @@
         var first = r.first.trim(), goes = r.goesBy.trim();
         state.students[i] = mk(first || goes, r.last.trim(), first ? goes : "");
       });
-      $("roster").value = text;
+      $("roster").value = boxText = text;
       showClear();          // the "on the list twice" note follows the box
       $("namesN").textContent = "(" + state.students.length + ")";
       selSeat = selBench = null;
@@ -2312,6 +2324,97 @@
     });
   }
   $("namesList").addEventListener("focusout", function(){ nameEditMarked = false; });
+  $("names").querySelector("summary").addEventListener("click", function(){ flush(); });
+
+  /* ---------- the list follows the roster box ----------
+     Typing changes the box at once and the student list after a short pause,
+     or right away when something is about to use the list (flush). Everyone
+     with a chair keeps it, a new student waits, a student no longer in the
+     box leaves their chair. The box is never rewritten here, so the caret
+     stays put. One Undo step for each spell of typing (until the box loses
+     focus or something else makes a step), worked out from how things stood
+     when the spell began, so a line emptied and retyped keeps its chair. */
+  var boxText = "",     // the box as the list last read it
+      spell = null,     // this spell of typing's Undo step
+      syncT = null,
+      held = false, dragging = false;   // a button or finger is down: don't redraw under it
+
+  function sameList(a, b){
+    return a.length === b.length && a.every(function(s, i){
+      return s.first === b[i].first && s.last === b[i].last && s.given === b[i].given;
+    });
+  }
+  // Carries the seating from one list to another: {assign, to}, where
+  // to[old row] is the new row. Matched by name as in reseat(); and when the
+  // count is the same, a line edited in place keeps its chair (the box only,
+  // never an upload).
+  function carried(old, assign, next){
+    var live = {}, byName = {}, to = [], taken = {}, out = {};
+    allIds().forEach(function(id){ if(assign.hasOwnProperty(id)) live[assign[id]] = true; });
+    // Two students with the same name: the ones with chairs are matched first.
+    old.map(function(_, i){ return i; })
+      .sort(function(a, b){ return (live[b] ? 1 : 0) - (live[a] ? 1 : 0) || a - b; })
+      .forEach(function(i){ var k = nameKey(old[i]); (byName[k] = byName[k] || []).push(i); });
+    next.forEach(function(s, j){
+      var c = byName[nameKey(s)];
+      if(c && c.length){ to[c.shift()] = j; taken[j] = true; }
+    });
+    if(old.length === next.length) next.forEach(function(_, j){ if(!taken[j] && to[j] === undefined) to[j] = j; });
+    Object.keys(assign).forEach(function(id){ if(to[assign[id]] !== undefined) out[id] = to[assign[id]]; });
+    return { assign: out, to: to };
+  }
+  // Brings the list up to date with the box. Returns old row -> new row when
+  // the list changed, else null.
+  function flush(){
+    clearTimeout(syncT); syncT = null;
+    var box = $("roster"), typing = document.activeElement === box, moved = null;
+    if(box.value !== boxText){
+      var next = parseRoster(box.value), before = boxText;
+      boxText = box.value;
+      if(!sameList(next, state.students)){
+        if(!spell || spell !== undoStack[undoStack.length - 1]){
+          mark("that roster change", true);
+          spell = undoStack[undoStack.length - 1];
+          spell.snap.roster = before;
+        }
+        redoStack = [];
+        var base = spell.snap;
+        moved = carried(state.students, state.assign, next).to;
+        state.assign = carried(base.students, base.assign, next).assign;
+        state.students = next;
+        // typed and then taken back: nothing to undo
+        if(sameList(next, base.students)){ undoStack.pop(); spell = null; }
+        if(selBench !== null) selBench = moved[selBench] === undefined ? null : moved[selBench];
+        if(selSeat !== null && studentAt(selSeat) === null) selSeat = null;
+        render();
+      }
+    }
+    if(!typing) spell = null;
+    return moved;
+  }
+  function later(){
+    clearTimeout(syncT);
+    syncT = setTimeout(function(){ if(held || dragging) later(); else flush(); }, 400);
+  }
+  // A saved period or version whose box ran ahead of its list (typed, then
+  // the page closed): the list catches up, with no Undo step.
+  function catchUp(){
+    if(!$("roster").value.trim()) return;
+    var next = parseRoster($("roster").value);
+    if(sameList(next, state.students)) return;
+    state.assign = carried(state.students, state.assign, next).assign;
+    state.students = next;
+    renderNames();
+  }
+  function on(types, fn){
+    types.forEach(function(t){ document.addEventListener(t, fn, true); });
+  }
+  on(["pointerdown"], function(){ held = true; dragging = false; });
+  on(["pointerup", "pointercancel", "contextmenu"], function(){ held = false; });
+  on(["dragstart"], function(){ dragging = true; });
+  on(["dragend", "drop"], function(){ dragging = false; });
+  $("roster").addEventListener("blur", function(){ if(this.value === boxText) spell = null; });
+
   function fill(order){
     var idx = state.students.map(function(_,i){ return i; });
     if(order === "shuffle"){
@@ -2353,35 +2456,39 @@
     selSeat = selBench = null;
     render();
   }
-  $("bFill").addEventListener("click", function(){ mark("filling the seats"); reseat(); });
+  $("bFill").addEventListener("click", function(){ flush(); mark("filling the seats"); reseat(); });
   $("bShuffle").addEventListener("click", function(){
+    flush();
     mark("the shuffle");
     if(!state.students.length) readRoster();
     fill("shuffle");
   });
   $("bClear").addEventListener("click", function(){
+    flush();
     mark("clearing the seats");
     state.assign = {}; selSeat = selBench = null; render();
   });
   $("nameStyle").addEventListener("change", function(e){
-    mark("that name change"); state.nameStyle = e.target.value; render();
+    flush(); mark("that name change"); state.nameStyle = e.target.value; render();
   });
   $("view").addEventListener("change", function(e){
-    mark("that view change"); state.view = e.target.value; render();
+    flush(); mark("that view change"); state.view = e.target.value; render();
   });
   $("sameSize").addEventListener("change", function(e){
-    mark("that type size change"); state.sameSize = e.target.checked; render();
+    flush(); mark("that type size change"); state.sameSize = e.target.checked; render();
   });
   $("fClass").addEventListener("input", function(){ render(); });
   $("roster").addEventListener("input", function(){
     showClear();
     persist();     // save as you type (persist waits 400 ms; pagehide writes at once)
+    var list = parseRoster($("roster").value);
+    showNames(list);   // the Edit names rows follow every key; the chart waits for a pause
+    later();
     if(!$("picker").hidden && room.items.length === 0){
-      var n = parseRoster($("roster").value).length;
-      if(n && $("pickN")) $("pickN").value = n;
+      if(list.length && $("pickN")) $("pickN").value = list.length;
     }
   });
-  $("bPrint").addEventListener("click", function(){ window.print(); });
+  $("bPrint").addEventListener("click", function(){ flush(); window.print(); });
 
   /* ---------- saved charts ----------
      Every site under jhoffmanteacher.github.io shares one localStorage, so a
@@ -2435,6 +2542,7 @@
     $("sameSize").checked = state.sameSize;
     selSeat = selBench = null;
     status("");
+    catchUp();
   }
   function applyFull(d){
     if(d.room) room = d.room;
@@ -2492,6 +2600,7 @@
   // A change made just before the tab closes would otherwise wait out the
   // 400 ms above and be lost; write it now.
   window.addEventListener("pagehide", function(){
+    if(!booting) flush();
     if(!saveTimer || !LS_OK || booting) return;
     clearTimeout(saveTimer); saveTimer = null;
     try{ localStorage.setItem(STORE_KEY, payload()); }catch(err){}
@@ -2559,6 +2668,7 @@
   function restoreVersion(i){
     var list = versions[current] || [], v = list[i];
     if(!v) return;
+    flush();
     mark("going back to an earlier version", true);
     charts[current] = periodSnap();
     noteVersion();
@@ -2571,6 +2681,7 @@
     renderHistory();
   }
   $("bExport").addEventListener("click", function(){
+    flush();
     charts[current] = periodSnap();
     noteVersion();
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -2593,6 +2704,7 @@
       try{
         var d = upgrade(JSON.parse(r.result));
         if(!d) throw new Error("shape");
+        flush();
         mark("opening that file", true, true);
         room = d.room; charts = d.charts; versions = d.versions; current = d.current;
         fillPeriodSel();
@@ -2617,6 +2729,7 @@
   });
 
   function switchPeriod(n){
+    flush();
     charts[current] = periodSnap();
     current = n;
     if(!charts.hasOwnProperty(n)) charts[n] = null;
@@ -2648,6 +2761,7 @@
   $("bDelPeriod").addEventListener("click", function(){
     var names = Object.keys(charts);
     if(names.length < 2) return;
+    flush();
     if(!delPeriodTimer){
       this.textContent = "Delete " + current + "? Press again";
       delPeriodTimer = setTimeout(resetDelPeriod, 4000);
@@ -2859,7 +2973,7 @@
     var cls = $("fClass").value, roster = $("roster").value;
     room = d.room;
     applyPeriod(d);
-    if(!withText){ $("fClass").value = cls; $("roster").value = roster; }
+    if(!withText){ $("fClass").value = cls; $("roster").value = boxText = roster; }
     render();
   }
   // Call this BEFORE changing anything, with a plain-English name for what's
@@ -2885,8 +2999,9 @@
     to.push({ what: e.what, text: e.text, period: current, snap: undoSnap() });
     applyUndoSnap(e.snap, e.text);
   }
-  function undo(){ step(undoStack, redoStack); }
-  function redo(){ step(redoStack, undoStack); }
+  // flush() first: typing not yet taken in is the newest thing to undo.
+  function undo(){ flush(); step(undoStack, redoStack); }
+  function redo(){ flush(); step(redoStack, undoStack); }
   function updateUndoUI(){
     var ub = $("bUndo"), rb = $("bRedo");
     if(!ub || !rb) return;
@@ -2947,6 +3062,7 @@
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
     if(!n){ status("No names found in " + fname + ". Try pasting the roster text instead."); return; }
+    flush();
     if(groups.length === 1){
       var to = periodFor(groups[0].label);
       // Going to (or renaming) another period changes more than the one on
@@ -3018,6 +3134,7 @@
     $("roster").focus();
   });
   function clearRoster(){
+    flush();
     mark("clearing the roster", true);
     $("roster").value = "";
     readRoster(); selSeat = selBench = null; render();
