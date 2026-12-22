@@ -134,6 +134,9 @@
   .chip:hover{border-color:var(--accent)}
   .chip.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .empty-note{color:var(--muted);font-size:19px;font-style:italic}
+  /* The whole waiting box takes a name dragged off a chair. */
+  .bench.allin{min-height:72px;align-content:center;align-items:center}
+  .waiting.dragover{background:var(--accent-soft);border-radius:6px;box-shadow:0 0 0 6px var(--accent-soft),0 0 0 7.5px var(--accent)}
 
   /* ---------- arrange toolbar ---------- */
   .arrange h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -406,7 +409,7 @@
       <div class="waiting">
         <h2>Waiting to be seated <span class="count" id="cnt"></span></h2>
         <div class="bench" id="bench"></div>
-        <p class="hint" id="howto">Click a name, then a seat. Click two seats to swap.</p>
+        <p class="hint" id="howto">Click a name, then a seat. Click two seats to swap. Drag a name back here to empty its seat.</p>
       </div>
     </div>
 
@@ -1703,9 +1706,7 @@
         e.preventDefault();
         flush();
         if(studentAt(id) === null) return;
-        mark("emptying that chair");
-        delete state.assign[id];
-        render();
+        emptyChair(id);
         refocusSeat(id);
       }
     });
@@ -1716,8 +1717,16 @@
      not left picked up, or the next click would swap two students. */
   var landed = false;
   function dragEnded(){
+    waitBox.classList.remove("dragover");
     if(landed) return;
     selSeat = selBench = null;
+    render();
+  }
+
+  function emptyChair(id){
+    mark("emptying that chair");
+    delete state.assign[id];
+    if(selSeat === id) selSeat = null;
     render();
   }
 
@@ -2118,6 +2127,32 @@
     selSeat = null; render();
   }
 
+  /* The waiting box empties a chair: drag a seated name onto it, or pick the
+     name by click or tap and then click the box. */
+  var waitBox = document.querySelector(".waiting");
+  function seatDrag(e){ return Array.prototype.indexOf.call(e.dataTransfer.types, "text/x-seat") > -1; }
+  waitBox.addEventListener("dragover", function(e){
+    if(!seatDrag(e)) return;
+    e.preventDefault(); waitBox.classList.add("dragover");
+  });
+  waitBox.addEventListener("dragleave", function(e){
+    if(!waitBox.contains(e.relatedTarget)) waitBox.classList.remove("dragover");
+  });
+  waitBox.addEventListener("drop", function(e){
+    if(!seatDrag(e)) return;
+    e.preventDefault(); waitBox.classList.remove("dragover");
+    landed = true;
+    var from = parseInt(e.dataTransfer.getData("text/x-seat"), 10);
+    flush();
+    if(studentAt(from) !== null) emptyChair(from);
+  });
+  waitBox.addEventListener("click", function(e){
+    if(selSeat === null || arrange || e.target.closest("button")) return;
+    var from = selSeat;
+    flush();
+    if(studentAt(from) !== null) emptyChair(from);
+  });
+
   function renderBench(){
     var bench = $("bench"); bench.innerHTML = "";
     var live = liveAssign();
@@ -2125,6 +2160,7 @@
     Object.keys(live).forEach(function(k){ seatedSet[live[k]] = true; });
     state.students.forEach(function(s,i){ if(!seatedSet[i]) unseated.push(i); });
 
+    bench.classList.toggle("allin", !!state.students.length && !unseated.length);
     if(!state.students.length){
       bench.innerHTML = '<span class="empty-note">Paste a roster, then choose Fill seats.</span>';
     } else if(!unseated.length){
