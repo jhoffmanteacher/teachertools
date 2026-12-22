@@ -471,8 +471,8 @@
 
   /* ===== ROSTER READER: start =====
      The same block, byte for byte, in phone-pocket-poster.html, name-picker.html,
-     group-maker.html and seating-chart.html (tools/checks.mjs check 10). Fix it
-     in one, copy it to all four.
+     group-maker.html, seating-chart.html and score-sheet.html (tools/checks.mjs
+     check 10). Fix it in one, copy it to all five.
 
      Roster.read(text)    students from pasted or uploaded text (Last, First /
                           First Last lines, or columns under a header row)
@@ -954,6 +954,39 @@
         fr[how](f);
       });
     }
+    /* A text file. A plain "CSV" saved by Excel is not UTF-8 (Windows writes
+       windows-1252, a Mac writes Mac Roman), so "Muñoz" would come in broken.
+       Read the bytes and work out which it is. */
+    function decode(buf){
+      var b = new Uint8Array(buf);
+      var as = function(enc, opts){ return new TextDecoder(enc, opts).decode(b); };   // drops a byte order mark
+      if(b[0] === 0xFF && b[1] === 0xFE) return as("utf-16le");
+      if(b[0] === 0xFE && b[1] === 0xFF) return as("utf-16be");
+      try{ return as("utf-8", { fatal: true }); }catch(e){}
+      return as(isMac(b) ? "macintosh" : "windows-1252");
+    }
+    // Look at the bytes next to letters: Windows puts accented letters at C0-FF,
+    // a Mac mostly at 80-9F. Mac only when it clearly wins.
+    function isMac(b){
+      var letter = function(c){ return (c >= 65 && c <= 90) || (c >= 97 && c <= 122); };
+      var small = function(c){ return c >= 97 && c <= 122; };
+      var mac = 0, win = 0;
+      for(var i = 0; i < b.length; i++){
+        var c = b[i], before = letter(b[i - 1]), after = letter(b[i + 1]);
+        if(c < 0x80 || (!before && !after)) continue;
+        // A Mac's í and ñ; in Windows a curly apostrophe (O’Brien) and a dash, before a capital.
+        if(c === 0x92 || c === 0x96){ if(small(b[i + 1])) mac++; }
+        // A Mac's ë ì î; in Windows curly quotes, at the edge of a word.
+        else if(c === 0x91){ if(before) mac++; }
+        else if(c === 0x93 || c === 0x94){ if(before && after) mac++; }
+        else if(c <= 0x9F) mac++;
+        else if(c === 0xD5){ if(before && after) mac++; }   // a Mac's curly apostrophe
+        // A Mac's Á Í Ó Ú starting a name; Windows would mean a small ç ê î ò there.
+        else if((c === 0xE7 || c === 0xEA || c === 0xEE || c === 0xF2) && !before && small(b[i + 1])) mac++;
+        else if(c >= 0xC0) win++;
+      }
+      return mac > 2 * win;
+    }
     // Rejects with "no-pdfjs" (offline), "pdf" (a scan, or not a PDF) or "xlsx".
     function readFile(f){
       if(/\.xlsx$/i.test(f.name)){
@@ -966,7 +999,8 @@
           .then(function(lines){ return lines.join("\n"); })
           .catch(function(err){ throw new Error(err && err.message === "no-pdfjs" ? "no-pdfjs" : "pdf"); });
       }
-      return readAs(f, "readAsText").then(function(t){ return String(t).replace(/^﻿/, ""); });
+      // A Mac can end its lines with a return alone.
+      return readAs(f, "readAsArrayBuffer").then(function(buf){ return decode(buf).replace(/\r\n?/g, "\n"); });
     }
     function fileError(err){
       var m = err && err.message;
