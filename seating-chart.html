@@ -2004,6 +2004,7 @@
   });
 
   function setArrange(on){
+    flush();              // so a room change's Undo step has the list in step
     arrange = on;
     picked = null; selSeat = selBench = null;
     render();
