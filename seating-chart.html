@@ -176,17 +176,14 @@
   .seat.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .seat.dragover{border-color:var(--accent);background:var(--accent-soft)}
   .seat.vacant{border-style:dashed;background:var(--vacant)}
-  /* One line, always — autosize() below shrinks the type (and squeezes it a
-     little) until the name fits across the chair. Wrapping is the last
-     resort for a name too long to fit even at the floor size, and even then
-     it breaks between words only: a chart that reads "Christoph / er R." is
-     worse than one that reads small. */
+  /* autosize() below picks the type size and the line breaks, and writes
+     each line as its own span. The box is as wide as the name itself, not the
+     chair, so the chair centres it even when it is squeezed to fit. */
   .seat .nm{
     font-family:var(--font-name);font-weight:700;line-height:1.05;text-align:center;
-    font-size:26px;width:100%;
-    white-space:nowrap;overflow-wrap:normal;hyphens:none;transform-origin:50% 50%;
+    font-size:26px;flex:none;width:max-content;white-space:nowrap;transform-origin:50% 50%;
   }
-  .seat .nm.wrapped{white-space:normal}
+  .seat .nm span{display:block}
 
   .shape{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px;
     font-weight:700;font-size:15px;text-align:center;line-height:1.1;padding:2px 6px;user-select:none}
@@ -1661,6 +1658,7 @@
       var nm = document.createElement("div");
       nm.className = "nm";
       nm.textContent = label(sIdx);
+      nm.setAttribute("data-name", nm.textContent);   // autosize() re-lays it
       d.appendChild(nm);
       d.setAttribute("aria-label", whoLong(sIdx));
       d.setAttribute("title", whoLong(sIdx));
@@ -2120,85 +2118,113 @@
   }
 
   /* ---------- fitting a name to its chair ----------
-     Every name gets the largest type that still fits on ONE line. Three
-     steps, in order of how much they cost the reader:
-       1. shrink the type                (down to NAME_MIN)
-       2. squeeze it horizontally        (down to SQUEEZE: even type is
-                                          easier to read across a room than
-                                          tiny type)
-       3. wrap between words             (last resort, never mid-word)      */
-  var NAME_MAX = 30,     // biggest type any name gets
-      NAME_MIN = 11,     // floor before we start squeezing / wrapping
-      WRAP_MIN = 9,      // floor once a name has been allowed to wrap
-      SQUEEZE  = 0.84,   // narrowest horizontal squeeze before wrapping
-      LINE     = 1.05,   // must match line-height on .seat .nm
-      UNIFORM_SPREAD = 0.7;  // how far one long name may drag the whole chart
+     Every name gets the largest type that fits its chair, centred. It may be
+     one line, squeezed a little (down to SQUEEZE: even type is easier to read
+     across a room than tiny type), or two lines broken between words, when
+     that gives bigger type than one squeezed line. A word is never broken and
+     a name is never cut.
+
+     Only a name that can't reach SAME_MIN that way gets more help: it may
+     also break after a hyphen it already has, use three lines, and squeeze
+     down to SQUEEZE_LONG ("Hernandez-" / "Villalobos").
+
+     "Same size for every name" is really one size: the smallest name's best
+     size, never under SAME_MIN. Only a name that can't reach SAME_MIN is
+     smaller. Unticked, each name gets its own best size. */
+  var NAME_MAX = 30,        // biggest type any name gets
+      SAME_MIN = 12,        // the shared size never goes below this
+      SQUEEZE = 0.84,       // narrowest horizontal squeeze
+      SQUEEZE_LONG = 0.7,   // the same, for a name still under SAME_MIN
+      NAME_GAP = 2.5,       // space kept between a name and its chair's edge
+      LINE = 1.05;          // must match line-height on .seat .nm
+  var widths = Object.create(null);   // text -> its width in px at 100px type
 
   function autosize(){
     var names = document.querySelectorAll(".seat .nm");
     if(!names.length) return;
-    // Every chair is the same size, so read the padding once rather than
-    // forcing a style recalc per name.
-    var cs = getComputedStyle(names[0].parentNode);
-    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    var box = function(nm){
-      return [nm.parentNode.clientWidth - padX, nm.parentNode.clientHeight - padY];
-    };
+    // Every chair is the same size, so measure one.
+    var chair = names[0].parentNode;
+    var maxW = chair.clientWidth - NAME_GAP * 2, maxH = chair.clientHeight - NAME_GAP * 2;
+    if(!(maxW > 0)) return;          // the room is hidden behind the layout picker
 
-    // Pass 1: the biggest each name can be on its own.
-    var smallest = NAME_MAX, largest = 0;
-    Array.prototype.forEach.call(names, function(nm){
-      var b = box(nm), got = fitName(nm, b[0], b[1]);
-      if(got < smallest) smallest = got;
-      if(got > largest) largest = got;
+    var common = NAME_MAX;
+    var list = Array.prototype.map.call(names, function(nm){
+      var text = nm.getAttribute("data-name");
+      var best = fitName(nm, text, maxW, maxH, NAME_MAX);
+      if(best.size < common) common = best.size;
+      return { nm: nm, text: text, best: best };
     });
-    if(!state.sameSize) return;
-
-    // Pass 2: put everyone on one size. The exception is the name that's far
-    // longer than anyone else's: shrinking twenty-three names to suit one
-    // costs more than it buys, so the common size never falls below
-    // UNIFORM_SPREAD of the largest.
-    var common = Math.max(smallest, Math.floor(largest * UNIFORM_SPREAD));
-    Array.prototype.forEach.call(names, function(nm){
-      var b = box(nm);
-      fitName(nm, b[0], b[1], common);
+    common = Math.max(SAME_MIN, common);
+    list.forEach(function(o){
+      var got = state.sameSize ? fitName(o.nm, o.text, maxW, maxH, common) : o.best;
+      drawName(o.nm, got, maxW);
     });
   }
 
-  // Sizes one name and returns the font size it settled on. `cap` holds it to
-  // a size everyone else can match; without one it takes the largest it can.
-  function fitName(nm, maxW, maxH, cap){
-    nm.className = "nm";
+  function widthOf(nm, text){
+    if(widths[text]) return widths[text];
+    nm.style.fontSize = "100px";
+    nm.textContent = text;
+    return (widths[text] = nm.offsetWidth);
+  }
+  // A name as the pieces a line may break between.
+  function pieces(text, atHyphens){
+    var out = [];
+    text.split(" ").forEach(function(word){
+      var bits = (atHyphens && word.match(/[^-]*-+|[^-]+/g)) || [word];
+      bits.forEach(function(bit, i){ out.push({ t: bit, gap: i || !out.length ? "" : " " }); });
+    });
+    return out;
+  }
+  // Every way to set those pieces on exactly n lines.
+  function breaks(ps, n){
+    var out = [], k, line = "";
+    if(n === 1){
+      for(k = 0; k < ps.length; k++) line += (k ? ps[k].gap : "") + ps[k].t;
+      return [[{ t: line, gap: ps[0].gap }]];
+    }
+    for(k = 1; k <= ps.length - n + 1; k++){
+      var head = breaks(ps.slice(0, k), 1)[0];
+      breaks(ps.slice(k), n - 1).forEach(function(rest){ out.push(head.concat(rest)); });
+    }
+    return out;
+  }
+  // The biggest of `best` and what these pieces give on n lines.
+  function better(nm, ps, n, squeeze, maxW, maxH, cap, best){
+    if(n > ps.length) return best;
+    breaks(ps, n).forEach(function(lines){
+      var w = 0;
+      lines.forEach(function(l){ w = Math.max(w, widthOf(nm, l.t)); });
+      var size = Math.min(cap, Math.floor(maxH / (n * LINE)), Math.floor(maxW * 100 / (w * squeeze)));
+      // At the same size, fewer lines win, then the narrower pair.
+      if(!best || size > best.size || (size === best.size && n === best.lines.length && w < best.width))
+        best = { size: size, lines: lines, width: w };
+    });
+    return best;
+  }
+  function fitName(nm, text, maxW, maxH, cap){
+    var words = pieces(text, false), best = null, n;
+    for(n = 1; n <= 2; n++) best = better(nm, words, n, SQUEEZE, maxW, maxH, cap, best);
+    var parts = pieces(text, true);
+    [SQUEEZE, SQUEEZE_LONG].forEach(function(squeeze){
+      if(best.size >= SAME_MIN) return;
+      for(n = 1; n <= 3; n++) best = better(nm, parts, n, squeeze, maxW, maxH, cap, best);
+    });
+    return best;
+  }
+  function drawName(nm, got, maxW){
+    nm.textContent = "";
     nm.style.transform = "";
-    var size = Math.min(cap || NAME_MAX, Math.floor(maxH / LINE));
-    nm.style.fontSize = size + "px";
-    if(nm.scrollWidth <= maxW) return size;            // fits outright
-
-    // Text width is very close to linear in font size, so one ratio jump
-    // lands on the right size without a loop.
-    var perPx = nm.scrollWidth / size;
-    size = Math.max(NAME_MIN, Math.min(size, Math.floor(maxW / perPx / SQUEEZE)));
-    nm.style.fontSize = size + "px";
-    if(nm.scrollWidth <= maxW) return size;
-
-    var sx = maxW / nm.scrollWidth;
-    if(sx >= SQUEEZE - 0.02){                          // a squeeze is enough
-      nm.style.transform = "scaleX(" + Math.round(sx * 100) / 100 + ")";
-      return size;
-    }
-
-    // Too long for one line even squeezed: let it wrap between words and
-    // shrink until both lines fit.
-    nm.className = "nm wrapped";
-    while(size > WRAP_MIN && (nm.scrollWidth > maxW || nm.scrollHeight > maxH)){
-      size -= 1;
-      nm.style.fontSize = size + "px";
-    }
-    if(nm.scrollWidth > maxW){
-      nm.style.transform = "scaleX(" + Math.max(0.7, Math.round(maxW / nm.scrollWidth * 100) / 100) + ")";
-    }
-    return size;
+    nm.style.fontSize = got.size + "px";
+    got.lines.forEach(function(l){
+      // The space stays in the text for anything that reads it; it never shows.
+      if(l.gap) nm.appendChild(document.createTextNode(l.gap));
+      var span = document.createElement("span");
+      span.textContent = l.t;
+      nm.appendChild(span);
+    });
+    var w = nm.offsetWidth;
+    if(w > maxW) nm.style.transform = "scaleX(" + Math.floor(maxW / w * 1000) / 1000 + ")";
   }
 
   var SIDE_BY_SIDE = window.matchMedia ? window.matchMedia("(min-width:1200px)") : null;
@@ -2231,7 +2257,9 @@
   // The first paint can happen before the name font arrives, in which case
   // every name was measured in the fallback face. Re-fit once it's in.
   if(document.fonts && document.fonts.ready){
-    document.fonts.ready.then(function(){ autosize(); fit(); });
+    var refit = function(){ widths = Object.create(null); autosize(); fit(); };
+    document.fonts.ready.then(refit);
+    if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refit);
   }
   // Letter landscape less the margins is about 998 x 758 CSS px; the chart's
   // heading takes about 60 of that. The "Not seated" list prints under the room
