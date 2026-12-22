@@ -117,6 +117,7 @@
   .chip input:checked + span::before{content:"\2713\00a0"}
   .chip input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
   .say{margin:8px 0 0;color:var(--muted);max-width:40ch}
+  #copyText[hidden]{display:none}   /* shown only when both ways of copying fail */
   .previewcard{position:sticky;top:12px}
   .rules h3{font:700 1.22rem/1.3 var(--font-display);margin:16px 0 6px}
   .rules ul,.rules ol{padding-left:1.3em;margin:0 0 10px}
@@ -293,6 +294,7 @@
         </div><p class="say" id="say-menu"></p></fieldset>
       <div class="btns"><button type="button" class="main" id="copyPicks">Copy my picks</button></div>
       <p class="status" id="copySt" role="status"></p>
+      <textarea id="copyText" rows="8" readonly aria-label="Your picks" hidden></textarea>
     </section>
 
     <section class="card previewcard" aria-labelledby="hPreview">
@@ -480,6 +482,11 @@
     else if(b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
   });
   var copyBtn = document.getElementById("copyPicks"), st = document.getElementById("copySt");
+  var copyText = document.getElementById("copyText");
+  // New picks make the text in the box out of date.
+  document.querySelectorAll('.chips input').forEach(function(r){
+    r.addEventListener("change", function(){ if(!copyText.hidden){ copyText.hidden = true; st.textContent = ""; } });
+  });
   copyBtn.addEventListener("click", function(){
     var t = "Use these picks from https://jhoffmanteacher.github.io/teachertools/looks.html for my app's look:\n" +
       "Text and color: " + SAY.text[pick("text")].name + "\n" +
@@ -491,9 +498,16 @@
       if(li) t += "\n- " + li.textContent.replace(/\s+/g, " ").trim();
     });
     if(!copyBtn.style.minWidth) copyBtn.style.minWidth = copyBtn.offsetWidth + "px";
-    function said(w){ copyBtn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Select the text below and copy it."; clearTimeout(copyBtn._t); copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy my picks"; }, 1600); }
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ said("Copied"); }, function(){ said("Copy failed"); });
-    else said("Copy failed");
+    function said(w){ copyBtn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Copy didn't work. Select the text below and copy it."; clearTimeout(copyBtn._t); copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy my picks"; }, 1600); }
+    function done(){ copyText.hidden = true; said("Copied"); }
+    // The older way to copy needs the text selected in a box; if it fails too, the box stays.
+    function fallback(){
+      copyText.value = t; copyText.hidden = false; copyText.focus(); copyText.select(); copyText.scrollTop = 0;
+      var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+      if(ok){ done(); copyBtn.focus(); } else said("Copy failed");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
   });
   show();
 })();
