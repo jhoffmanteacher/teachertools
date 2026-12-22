@@ -2038,16 +2038,48 @@
       b.addEventListener("click", function(){
         var n = Math.max(1, Math.min(60, parseInt($("pickN").value, 10) || 24));
         pickN = n;
-        mark("picking a layout");
+        flush();
+        // Seating the other periods too means Undo has to keep them all.
+        var others = pk[0] !== "blank" && Object.keys(charts).some(function(p){
+          return p !== current && periodList(charts[p]).length;
+        });
+        mark("picking a layout", others, others);
         buildLayout(pk[0], n);
         picking = false;
         picked = null;
         if(pk[0] === "blank") arrange = true;
+        seatWaiting();
         render();
       });
       list.appendChild(b);
     });
     if(!first) $("pickCancel").addEventListener("click", function(){ picking = false; render(); });
+  }
+
+  /* A new layout's chairs are all empty, so every period with a roster is
+     seated in order (Fill seats said "Pick a layout first" if pressed before).
+     An empty room has no chairs: only that message goes. */
+  var NO_CHAIRS = "Pick a layout first: the room has no chairs yet.";
+  function periodList(c){
+    if(!c) return [];
+    return c.roster && c.roster.trim() ? parseRoster(c.roster) : c.students || [];
+  }
+  function inOrder(count){
+    var out = {};
+    orderIds().slice(0, count).forEach(function(id, k){ out[id] = k; });
+    return out;
+  }
+  function seatWaiting(){
+    status($("upStatus").textContent.replace(NO_CHAIRS, "").trim());
+    if(!seatCount()) return;
+    state.assign = inOrder(state.students.length);
+    Object.keys(charts).forEach(function(p){
+      var list = p === current ? [] : periodList(charts[p]);
+      if(!list.length) return;
+      charts[p].students = list;
+      charts[p].assign = inOrder(list.length);
+    });
+    selSeat = selBench = null;
   }
 
   /* ---------- seating ---------- */
@@ -2427,7 +2459,7 @@
     var ids = orderIds();
     for(var k = 0; k < Math.min(idx.length, ids.length); k++) state.assign[ids[k]] = idx[k];
     selSeat = selBench = null;
-    if(!ids.length && idx.length) status("Pick a layout first: the room has no chairs yet.");
+    if(!ids.length && idx.length) status(NO_CHAIRS);
     render();
   }
 
