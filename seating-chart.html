@@ -2305,6 +2305,7 @@
         state.students[i] = mk(first || goes, r.last.trim(), first ? goes : "");
       });
       $("roster").value = text;
+      showClear();          // the "on the list twice" note follows the box
       $("namesN").textContent = "(" + state.students.length + ")";
       selSeat = selBench = null;
       render();
