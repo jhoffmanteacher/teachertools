@@ -1682,15 +1682,18 @@
     if(sIdx !== null){
       d.setAttribute("draggable","true");
       d.addEventListener("dragstart", function(e){
-        selSeat = id; e.dataTransfer.setData("text/plain", String(id));
+        // its own type, so the roster box can't take the chair number as text
+        selSeat = id; landed = false; e.dataTransfer.setData("text/x-seat", String(id));
       });
+      d.addEventListener("dragend", dragEnded);
     }
     d.addEventListener("dragover", function(e){ e.preventDefault(); d.classList.add("dragover"); });
     d.addEventListener("dragleave", function(){ d.classList.remove("dragover"); });
     d.addEventListener("drop", function(e){
       e.preventDefault(); d.classList.remove("dragover");
+      landed = true;
       flush();
-      var from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      var from = parseInt(e.dataTransfer.getData("text/x-seat"), 10);
       if(!isNaN(from)) swap(from, id); else if(selBench !== null) place(selBench, id);
     });
     d.addEventListener("click", function(){ tapSeat(id); });
@@ -1707,6 +1710,15 @@
       }
     });
     return d;
+  }
+
+  /* A name dragged and let go anywhere but a chair or the waiting list is
+     not left picked up, or the next click would swap two students. */
+  var landed = false;
+  function dragEnded(){
+    if(landed) return;
+    selSeat = selBench = null;
+    render();
   }
 
   // render() redraws every chair; keep the keyboard on the one just used.
@@ -2135,7 +2147,8 @@
         c._i = i;
         c.setAttribute("aria-pressed", selBench === i ? "true" : "false");
         c.setAttribute("draggable","true");
-        c.addEventListener("dragstart", function(e){ selBench = i; e.dataTransfer.setData("text/plain",""); });
+        c.addEventListener("dragstart", function(e){ selBench = i; landed = false; e.dataTransfer.setData("text/plain",""); });
+        c.addEventListener("dragend", dragEnded);
         bench.appendChild(c);
       });
     }
