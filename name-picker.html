@@ -106,13 +106,14 @@
   ol.done li{padding:1px 0}
 
   /* Big screen: only the stage, filling the screen */
-  body.big header,body.big .setup{display:none}
+  body.big header,body.big .setup,body.big .topbar,body.big .botbar{display:none}   /* nothing but the stage on the projector */
   body.big .wrap{max-width:none;padding:16px 24px}
   body.big .layout{grid-template-columns:minmax(0,1fr);margin:0}
   /* Fit the screen height, never scroll: the name box takes what the lists leave. */
   body.big .stage{height:calc(100vh - 32px);height:calc(100dvh - 32px);margin:0;gap:12px;overflow:hidden}
-  body.big .namebox{flex:1 1 0;min-height:120px}
-  body.big #picked{font-size:clamp(3rem,min(11vw,24vh),13rem)}
+  body.big .namebox{flex:1 1 0;min-height:120px;container-type:size;padding:4px 20px}
+  /* 90cqh: never taller than its box, or a short screen cuts the name's tails off. */
+  body.big #picked{font-size:clamp(3rem,min(11vw,24vh),13rem);font-size:clamp(3rem,min(11vw,24vh,90cqh),13rem)}
   body.big #picked.msg{font-size:clamp(1.4rem,3vw,2.2rem)}
   body.big .count{font-size:1.9rem;line-height:1.1;color:var(--ink)}
   body.big .stagebar{flex:none}
