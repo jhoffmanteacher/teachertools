@@ -2,7 +2,7 @@
    Each page carries the bars themselves (<nav class="topbar"> with Home and the
    site name; <nav class="botbar"> with an empty quick-links list) and their CSS
    (the TOP BAR block). This file adds:
-   - today's date and a small analog clock at the right of the top bar, kept current;
+   - today's date and a small analog clock at the right of the top bar, kept current (a short date on phones);
    - on tool pages, the teacher's quick links in the bottom bar, read from the key
      the shelf saves them in. The shelf (its list is #ql-list) draws its own
      editable copy, so there this file leaves the list alone. With no links saved,
@@ -40,6 +40,8 @@
   now.appendChild(day);
   now.appendChild(svg);
   bar.appendChild(now);
+  /* The long date pushed a phone's page sideways, so phones get the short one. */
+  var narrow = window.matchMedia("(max-width: 520px)");
 
   function tick() {
     var d = new Date(), m = d.getMinutes(), h = d.getHours() % 12 + m / 60;
@@ -47,12 +49,14 @@
     mh.setAttribute("transform", "rotate(" + (m * 6) + " 20 20)");
     var t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     now.setAttribute("role", "img");
-    day.textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-    now.setAttribute("aria-label", day.textContent + ", " + t);
+    var full = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    day.textContent = narrow.matches ? d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : full;
+    now.setAttribute("aria-label", full + ", " + t);
     now.title = t;
   }
   tick();
   setInterval(tick, 15000);
+  if (narrow.addEventListener) narrow.addEventListener("change", tick);
 
   /* Quick links (tool pages only) */
   if (!list || list.id === "ql-list") return;
