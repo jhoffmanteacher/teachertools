@@ -136,15 +136,24 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 
 ## Roster pages: one roster reader
 
-- The seating chart, phone pocket poster, name picker and group maker hold the same `ROSTER READER` block
+- The seating chart, phone pocket poster, name picker, group maker and score sheet hold the same `ROSTER READER` block
   (parser, period splitter, Edit names list, Excel and PDF reading). `tools/checks.mjs` check 10 fails if the
-  copies differ: fix it in one page and copy the whole block to the other three in the same commit.
+  copies differ: fix it in one page and copy the whole block to the other four in the same commit.
 - An upload writes tidy `Last, First (Goes by)` lines into the roster box; a two-period file becomes two saved
-  periods. The upload sits in one drop area (`#rosterDrop`, the same markup and ROSTER DROP CSS on all four,
+  periods. The upload sits in one drop area (`#rosterDrop`, the same markup and ROSTER DROP CSS on all five,
   also check 10): pick or drop several files at once, one per class, and each period becomes its own saved period
-  (`Roster.readFiles`, `Roster.drop`). Under it, **Clear names** (Jonathan's wording; same button and two-press handler on all four, check
+  (`Roster.readFiles`, `Roster.drop`). Under it, **Clear names** (Jonathan's wording; same button and two-press handler on all five, check
   10) empties the class on screen; each page has its own `clearRoster()`. **Edit names and nicknames** rewrites those lines, and each page carries its saved picks, absences,
   groups, tags or seats across by row. Test with the made-up sample rosters (project files `sample-roster/`).
+- A text file is read as bytes and `decode()` works out the encoding: a plain "CSV" from Excel is windows-1252 or Mac
+  Roman, not UTF-8, so never go back to `readAsText`.
+- **Bring in a class from another tool** (`#otherBox`, the same markup on all five, check 10; `Roster.bringIn`) lists
+  the classes saved by the other four pages whose students aren't here yet. It only reads their keys. Each page has
+  its own `takeClass()`: into the class on screen when its roster is empty, else a new one. A new roster page needs
+  a line in `TOOLS` inside the block.
+- An upload, Clear names and Bring in a class each get one **Undo**. It goes away with the next change.
+- On the seating chart the student list follows the roster box after a short pause. Anything there that reads or
+  changes `state.students` or `state.assign` calls `flush()` first.
 
 ## Design looks for Build an App (Jonathan, 2026-12-06)
 
