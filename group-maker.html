@@ -2006,6 +2006,7 @@
       p.tags = tags;
       p.apart = p.apart.map(function(pr){ return Roster.renamed(pr, map); }).filter(function(pr){ return pr.length === 2; });
       $("namesN").textContent = "(" + readRoster(text).length + ")";
+      showClear();     // the "on the list twice" line follows the box
       persist(); render();
     });
   }

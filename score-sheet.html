@@ -1370,6 +1370,7 @@
       state.periods[state.cur].text = text;
       $("roster").value = text;
       $("namesN").textContent = "(" + readRoster(text).length + ")";
+      showClear();     // the "on the list twice" line follows the box
       persist(); render();
       if(removedAt >= 0){
         // The removed row took the focus with it; put it on the ✕ now in that place.

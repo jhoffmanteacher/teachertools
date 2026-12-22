@@ -1446,6 +1446,7 @@
       p.picked = Roster.renamed(p.picked, map);
       p.absent = Roster.renamed(p.absent, map);
       $("namesN").textContent = "(" + readRoster(text).length + ")";
+      showClear();     // the "on the list twice" line follows the box
       persist(); render(); readOthers();
     });
   }
