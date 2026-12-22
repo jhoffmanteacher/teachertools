@@ -409,7 +409,7 @@
       <div class="waiting">
         <h2>Waiting to be seated <span class="count" id="cnt"></span></h2>
         <div class="bench" id="bench"></div>
-        <p class="hint" id="howto">Click a name, then a seat. Click two seats to swap. Drag a name back here to empty its seat.</p>
+        <p class="hint" id="howto">Click a name, then a seat. Click two seats to swap. To empty a seat, click its name, then click here.</p>
       </div>
     </div>
 
@@ -3232,6 +3232,7 @@
      Into the period on screen when it is empty (renamed for the class), else a
      new period, then seated the way an upload is. */
   function takeClass(src){
+    flush();   // the box may hold typing not yet read in
     var empty = !$("roster").value.trim() && !state.students.length;
     var taken = Object.keys(charts).filter(function(n){ return !(empty && n === current); }).map(periodKey);
     var base = src.label || (empty ? current : "Class " + (Object.keys(charts).length + 1)), name = base;
