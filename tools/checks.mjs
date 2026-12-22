@@ -17,7 +17,8 @@
 //  10  every page that takes a roster file (id="rosterFile") holds the same ROSTER READER block,
 //      byte for byte, so a parser fix reaches every roster tool, and the same drop area (markup
 //      and ROSTER DROP CSS), so every roster upload takes several files by picking or dropping, and
-//      the same Clear roster button and handler
+//      the same Clear roster button and handler, and the same "Bring in a class" box (#otherBox),
+//      each page calling Roster.bringIn
 //  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
 //      (script) blocks, byte for byte, and one number circle per step
 //  12  looks.html (the mix-and-match look picker Build an App offers): every option in its four rows has a
@@ -190,12 +191,16 @@ rosterPages.forEach(f => {
   const ca = src.indexOf('  /* ---------- Clear roster (the same on every roster page)');
   if (!cm || ca < 0) { p10.push(`${f}: has no Clear roster button (#clearRow) or its shared handler`); return; }
   const ch = src.slice(ca, src.indexOf('\n  });\n', ca));
-  const both = m[0] + '\n' + css + '\n' + cm[0] + '\n' + ch;
+  // Bring in a class from another tool: the same box on every roster page, filled by Roster.bringIn.
+  const om = src.match(/<div id="otherBox" hidden>[\s\S]*?<\/div>\s*<\/div>/);
+  if (!om) { p10.push(`${f}: has no "Bring in a class from another tool" box (#otherBox)`); return; }
+  if (!/Roster\.bringIn\(\{/.test(src)) p10.push(`${f}: never calls Roster.bringIn`);
+  const both = m[0] + '\n' + css + '\n' + cm[0] + '\n' + ch + '\n' + om[0];
   if (firstDrop === null) firstDrop = { both, f };
-  else if (both !== firstDrop.both) p10.push(`${f}: drop area, ROSTER DROP CSS or Clear roster differs from ${firstDrop.f}`);
+  else if (both !== firstDrop.both) p10.push(`${f}: drop area, ROSTER DROP CSS, Clear roster or the other-tool box differs from ${firstDrop.f}`);
 });
 if (rosterPages.length < 4) p10.push(`only ${rosterPages.length} roster pages found; expected at least 4`);
-check('10', `roster reader, drop area and Clear roster are the same on every roster page (${rosterPages.length} pages)`, p10);
+check('10', `roster reader, drop area, Clear roster and the other-tool box are the same on every roster page (${rosterPages.length} pages)`, p10);
 
 // 11 — the step-by-step pages (the ones with <main id="flow">) share one look and one step flow:
 // the SITE LOOK block of CSS and the STEP FLOW block of script. Pages drifted apart when each kept

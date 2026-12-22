@@ -28,8 +28,8 @@
 
   Saved state lives in this browser under STORE_KEY ("teachertools:" prefix,
   because every jhoffmanteacher.github.io site shares one storage space), with
-  Save file / Open file as the backup. "Bring in a class" reads the classes
-  saved by the other roster pages (OTHER_TOOLS) and offers the ones not here
+  Save file / Open file as the backup. "Bring in a class" (Roster.bringIn)
+  reads the classes saved by the other roster pages and offers the ones not here
   yet; it never writes to their keys.
 
   Per period: label, roster text, picked (keys in pick order) and absent
@@ -284,9 +284,9 @@
           <div class="nmlist" id="namesList"></div>
         </details>
         <div id="otherBox" hidden>
-          <label class="f" for="otherSel" style="margin-top:14px">Bring in a class from another tool</label>
-          <select id="otherSel"></select>
-          <div class="row"><button type="button" id="bFromOther">Bring it in</button></div>
+          <label class="f" for="otherSel" style="display:block;font-weight:700;margin:14px 0 4px">Bring in a class from another tool</label>
+          <select id="otherSel" style="width:100%"></select>
+          <div class="row" style="margin-top:10px"><button type="button" id="bFromOther">Bring it in</button></div>
         </div>
       </section>
 
@@ -408,7 +408,8 @@
      Roster.drop(zone, f) files dropped anywhere on the page go to f(files);
                           the zone lights up while files are dragged over
      Roster.isTitle(line) true for a title or footer line of a printed roster
-                          ("Period 3", "Teacher: ...", "Total students: 28") */
+                          ("Period 3", "Teacher: ...", "Total students: 28")
+     Roster.bringIn(...)  "Bring in a class from another tool" (#otherBox) */
   var Roster = (function(){
     var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","preferred_name","preferred"];
     var PREF_KEYS   = ["preferred_name","preferred","nickname","goes_by"];
@@ -941,13 +942,11 @@
     }
     // Same last, first and Goes by (a Goes by that repeats the first name, as
     // a two-word First Name column gives, counts as none).
-    function sameStudent(a, b){
-      var id = function(s){
-        var first = String(s.first || "").toLowerCase(), goes = String(s.goesBy || "").toLowerCase();
-        return [String(s.last || "").toLowerCase(), first, goes === first ? "" : goes].join("\n");
-      };
-      return id(a) === id(b);
+    function studentId(s){
+      var first = String(s.first || "").toLowerCase(), goes = String(s.goesBy || "").toLowerCase();
+      return [String(s.last || "").toLowerCase(), first, goes === first ? "" : goes].join("\n");
     }
+    function sameStudent(a, b){ return studentId(a) === studentId(b); }
     // Every file is read; periods with the same name (two pages of one class,
     // or one class as a CSV and a PDF) join up, without a student twice, and a
     // file that fails is listed in errors without stopping the rest.
@@ -1013,7 +1012,85 @@
       });
     }
 
-    return { read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
+    /* ---- classes saved by the other roster pages (read only) ----
+       Offers each saved class whose students aren't here yet. Another tool's
+       key is read, never written.
+         o.key      this page's own key, left out of the list
+         o.classes  () -> the roster text of each class on this page
+         o.take     (src) puts the class on this page and returns how many
+                    students came in. src: text; label ("Period 3") and short
+                    ("3"), "" when the class has no name; tool
+       Returns the function that reads the list again. */
+    var TOOLS = [
+      { key: "teachertools:seating-chart:v2", name: "Seating Chart" },
+      { key: "teachertools:phone-pocket-poster:v1", name: "Phone Pocket Poster" },
+      { key: "teachertools:score-sheet:v1", name: "Score Sheet" },
+      { key: "teachertools:name-picker:v1", name: "Name Picker" },
+      { key: "teachertools:group-maker:v1", name: "Group Maker" }
+    ];
+    function savedClasses(key){
+      var out = [];
+      try{
+        var d = JSON.parse(localStorage.getItem(key) || "null");
+        if(d && Array.isArray(d.periods)) d.periods.forEach(function(p){
+          if(p && typeof p.text === "string") out.push({ label: String(p.label || ""), text: p.text });
+        });
+        // The seating chart keeps { charts: { "Period 1": { roster } } }.
+        else if(d && d.charts && typeof d.charts === "object") Object.keys(d.charts).forEach(function(n){
+          var c = d.charts[n];
+          if(c && typeof c.roster === "string") out.push({ label: n, text: c.roster });
+        });
+      }catch(e){}
+      return out;
+    }
+    // The students of a class as one string: order, capitals and pocket numbers don't count.
+    function whoIn(text){ return read(text).map(studentId).sort().join("\n\n"); }
+    function bringIn(o){
+      var $ = function(id){ return document.getElementById(id); };
+      var sel = $("otherSel"), others = [];
+      function refresh(){
+        var have = {}, was = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
+        o.classes().forEach(function(t){ have[whoIn(t)] = 1; });
+        others = [];
+        TOOLS.forEach(function(t){
+          if(t.key === o.key) return;
+          savedClasses(t.key).forEach(function(c, i){
+            var who = whoIn(c.text);
+            if(!who || have[who]) return;
+            have[who] = 1;
+            var bare = c.label.trim().replace(/^period\s*(?=\d{1,2}[a-z]?$)/i, ""), label = periodWord(bare);
+            others.push({ label: label, short: bare, text: c.text, tool: t.name,
+                          shown: (label || "Class " + (i + 1)) + " (" + t.name + ")" });
+          });
+        });
+        sel.textContent = "";
+        others.forEach(function(c, i){
+          var opt = document.createElement("option");
+          opt.value = i; opt.textContent = c.shown;
+          sel.appendChild(opt);
+          if(c.shown === was) sel.value = i;
+        });
+        $("otherBox").hidden = !others.length;
+      }
+      $("bFromOther").addEventListener("click", function(){
+        var src = others[sel.selectedIndex];
+        if(!src) return;
+        var n = o.take(src);
+        if(n === undefined) return;     // the page is busy
+        refresh();
+        $("upStatus").textContent = "Brought in " + n + " student" + (n === 1 ? "" : "s") + " from the " + src.tool + ".";
+      });
+      window.addEventListener("storage", refresh);
+      document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") refresh(); });
+      // This page's own classes change when the box is typed in, or when the name
+      // list is redrawn (an upload, another class, Clear names, Undo).
+      $("roster").addEventListener("input", refresh);
+      new MutationObserver(refresh).observe($("namesN"), { childList: true });
+      setTimeout(refresh, 0);           // once the page has loaded its own classes
+      return refresh;
+    }
+
+    return { bringIn: bringIn, read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
              fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER,
@@ -1311,65 +1388,18 @@
     state.periods[state.cur].text = this.value; persist(); render(); readOthers(); renderNames();
   });
 
-  /* ---------- classes saved by the other roster pages (read only) ----------
-     Offers each saved class whose roster isn't here yet. Never writes their keys. */
-  var OTHER_TOOLS = [
-    { key: "teachertools:phone-pocket-poster:v1", name: "Phone Pocket Poster" },
-    { key: "teachertools:group-maker:v1", name: "Group Maker" },
-    { key: "teachertools:seating-chart:v2", name: "Seating Chart" }
-  ];
-  function savedClasses(t){
-    var out = [];
-    try{
-      var d = JSON.parse(localStorage.getItem(t.key) || "null");
-      if(d && Array.isArray(d.periods)) d.periods.forEach(function(p){
-        if(p && typeof p.text === "string") out.push({ label: String(p.label || ""), text: p.text });
-      });
-      // The seating chart keeps { charts: { "Period 1": { roster } } }.
-      else if(d && d.charts && typeof d.charts === "object") Object.keys(d.charts).forEach(function(n){
-        var c = d.charts[n];
-        if(c && typeof c.roster === "string") out.push({ label: n, text: c.roster });
-      });
-    }catch(e){}
-    return out;
-  }
-  var others = [];
-  function readOthers(){
-    var have = {}, sel = $("otherSel"), was = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : "";
-    state.periods.forEach(function(p){ have[p.text.trim()] = 1; });
-    others = [];
-    OTHER_TOOLS.forEach(function(t){
-      savedClasses(t).forEach(function(c, i){
-        var k = c.text.trim();
-        if(!k || have[k]) return;
-        have[k] = 1;
-        others.push({ label: c.label, text: c.text, tool: t.name, shown: periodName(c, i) + " (" + t.name + ")" });
-      });
-    });
-    sel.textContent = "";
-    others.forEach(function(c, i){
-      var o = document.createElement("option");
-      o.value = i; o.textContent = c.shown;
-      sel.appendChild(o);
-      if(c.shown === was) sel.value = i;
-    });
-    $("otherBox").hidden = !others.length;
-  }
-  window.addEventListener("storage", readOthers);
-  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") readOthers(); });
-  $("bFromOther").addEventListener("click", function(){
+  /* ---------- a class from another roster page (the shared Roster.bringIn) ---------- */
+  function takeClass(src){
     if(spinning) return;
-    var src = others[clampInt($("otherSel").value, 0, others.length - 1, 0)];
-    if(!src) return;
     // Into this class if its roster is empty; otherwise into a new one, so nothing is overwritten.
     if(state.periods[state.cur].text.trim()){ state.periods.push(blankPeriod()); state.cur = state.periods.length - 1; }
     var p = state.periods[state.cur];
     p.label = src.label || p.label; p.text = src.text; p.picked = []; p.absent = []; p.day = today();
     persist(); showPeriod();
-    readOthers();
-    var n = students().length;
-    $("upStatus").textContent = "Brought in " + n + " student" + (n === 1 ? "" : "s") + " from the " + src.tool + ".";
-  });
+    return students().length;
+  }
+  var readOthers = Roster.bringIn({ key: STORE_KEY, take: takeClass,
+    classes: function(){ return state.periods.map(function(p){ return p.text; }); } });
 
   /* ---------- save / open file ---------- */
   $("bSave").addEventListener("click", function(){
