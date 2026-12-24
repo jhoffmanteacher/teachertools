@@ -21,8 +21,8 @@
 //      each page calling Roster.bringIn
 //  11  every step-by-step page (<main id="flow">) holds the same SITE LOOK (CSS) and STEP FLOW
 //      (script) blocks, byte for byte, and one number circle per step
-//  12  looks.html (the mix-and-match look picker Build an App offers): every option in its four rows has a
-//      radio button, a visible rule for Claude and a commented style block, it links its own raw code,
+//  12  looks.html (the mix-and-match look picker Build an App offers): every option in its four rows, and every
+//      whole app look, has a radio button, a visible rule for Claude and a commented style block, it links its own raw code,
 //      and it never says the site's name (Claude repeats it to teachers as the name of their look)
 //  13  the classroom tools (PAPER_PAGES) hold the same PAPER LOOK block, byte for byte, and load no web fonts
 //      (the Paper look uses system fonts); no other page holds the block
@@ -237,7 +237,8 @@ check('11', `step-by-step pages share one look and one step flow (${stepPages.le
 const p12 = [];
 const looks = existsSync(join(ROOT, 'looks.html')) ? readFileSync(join(ROOT, 'looks.html'), 'utf8') : '';
 if (!looks) p12.push('looks.html is missing');
-const ROWS = { text: 'TEXT AND COLOR', shape: 'SHAPES', layout: 'LAYOUT', menu: 'MENU' };
+// The four mix-and-match rows, and "whole": the whole app looks (one radio, one rule, one style block each).
+const ROWS = { text: 'TEXT AND COLOR', shape: 'SHAPES', layout: 'LAYOUT', menu: 'MENU', whole: 'WHOLE APP' };
 let options = 0;
 for (const [row, label] of Object.entries(ROWS)) {
   const opts = [...looks.matchAll(new RegExp(`<input type="radio" name="${row}" value="([a-z-]+)"[^>]*><span>([^<]+)</span>`, 'g'))];

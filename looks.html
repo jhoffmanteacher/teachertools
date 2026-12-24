@@ -10,7 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <!--
   PICK A LOOK (Jonathan, 2026-12-06): mix and match. A teacher picks one option from each of four rows (text and
-  color, shapes, layout, menu), sees the mix in the preview, and copies the picks for Claude. Not on the shelf:
+  color, shapes, layout, menu), sees the mix in the preview, and copies the picks for Claude. Or picks a whole app
+  look instead (Jonathan, 2026-12-24): each is its own style block ("WHOLE APP: Bento Board"), sample
+  (#look-bento) and script, all scoped to that sample. Not on the shelf:
   Build an App links it. Content is everyday topics (fruits, planets, cities), nothing from the site's own
   tools, and the sample app's styles are deliberately unlike the site's look.
 
@@ -123,7 +125,13 @@
   .shp-pill{border-radius:999px;border-width:1px!important;box-shadow:0 2px 5px rgb(0 0 0 / .25)} .shp-outline{border-radius:4px;border-width:3px!important}
   .chip-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
   .say{margin:8px 0 0;color:var(--muted);max-width:40ch}
-  #copyText[hidden]{display:none}   /* shown only when both ways of copying fail */
+  #copyText[hidden],#wholeText[hidden]{display:none}   /* shown only when both ways of copying fail */
+  /* Whole app looks: one sample shows at a time, at the width they were drawn for. */
+  .wholecard{margin:18px 0 0}
+  .wholecard .say{max-width:70ch;margin-bottom:0}
+  .wholepane{max-width:1000px;margin:0 auto}
+  .wholepane[hidden]{display:none}
+  .wholebtns{margin-top:16px}
   .previewcard{position:sticky;top:12px}
   .rules h3{font:700 1.22rem/1.3 var(--font-display);margin:16px 0 6px}
   .rules ul,.rules ol{padding-left:1.3em;margin:0 0 10px}
@@ -512,6 +520,1933 @@
     </section>
   </div>
 
+  <section class="card wholecard" aria-labelledby="hWhole">
+    <h2 id="hWhole">Or pick a whole app look</h2>
+    <p>Each one is a complete app style. Pick one instead of the four rows above.</p>
+    <fieldset><legend class="sr">Whole app look</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="whole" value="bento" checked><span>Bento Board</span></label>
+          <label class="chip"><input type="radio" name="whole" value="material"><span>Tonal Material</span></label>
+          <label class="chip"><input type="radio" name="whole" value="glass"><span>Night Glass</span></label>
+          <label class="chip"><input type="radio" name="whole" value="bauhaus"><span>Bauhaus Blocks</span></label>
+          <label class="chip"><input type="radio" name="whole" value="sketch"><span>Sketchbook</span></label>
+          <label class="chip"><input type="radio" name="whole" value="wood"><span>Game Table</span></label>
+        </div><p class="say" id="say-whole"></p></fieldset>
+
+<div class="wholepane" data-look="bento">
+<!-- ── Bento Board: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Bento Board */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-bento{overflow-wrap:normal;box-sizing:content-box}
+#look-bento :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-bento{container-type:inline-size;--page:#f5f5f7;--tile:#ffffff;--ink:#1d1d1f;--muted:#55565c;--line:#dedfe3;--ctl:#7b7e86;--accent:#1d7441;--on:#ffffff;--soft:#e4f3e9;--sun:#b96d00;--ring:#1d7441;--shadow:0 4px 6px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.04);--shadow-up:0 10px 22px rgba(0,0,0,.09);
+  display:block;background:var(--page);color:var(--ink);border-radius:28px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;line-height:1.35;text-align:left}
+@media (prefers-color-scheme:dark){#look-bento{--page:#0e100f;--tile:#1c1f1d;--ink:#f2f4f2;--muted:#b6bcb7;--line:#343a36;--ctl:#868e88;--accent:#63d68e;--on:#07210f;--soft:#1f3a2a;--sun:#ffc24d;--ring:#63d68e;--shadow:0 4px 6px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.05);--shadow-up:0 10px 22px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}}
+#look-bento *,#look-bento *::before,#look-bento *::after{box-sizing:border-box}
+#look-bento [hidden]{display:none !important}
+#look-bento h2,#look-bento h3,#look-bento p,#look-bento ul{margin:0;padding:0}
+#look-bento ul{list-style:none}
+#look-bento svg{display:block;flex:none}
+#look-bento button{font:inherit;color:inherit;margin:0;cursor:pointer;touch-action:manipulation;background:none;border:0;min-height:48px}
+#look-bento button:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+#look-bento .wrap{padding:20px}
+#look-bento .head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-bottom:16px}
+#look-bento .mark{width:48px;height:48px;border-radius:14px;background:var(--accent);color:var(--on);display:grid;place-items:center}
+#look-bento .name{flex:1 1 180px}
+#look-bento h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+#look-bento .date{font-size:16px;color:var(--muted)}
+#look-bento .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--tile);border:1px solid var(--ctl)}
+#look-bento .seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:108px;padding:0 18px;border-radius:999px;font-weight:600;transition:background-color .2s,color .2s}
+#look-bento .seg button .i{display:none}
+#look-bento .seg button[aria-current="page"]{background:var(--accent);color:var(--on)}
+#look-bento .seg button[aria-current="page"] .i{display:block}
+#look-bento .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(174px,auto);grid-template-areas:"wx wx water plant" "wx wx water plant" "next next harv harv";gap:16px}
+#look-bento .tile{background:var(--tile);border-radius:24px;box-shadow:var(--shadow);padding:18px;min-width:0;display:flex;flex-direction:column}
+#look-bento .pane{display:flex;flex-direction:column;gap:12px;flex:1}
+#look-bento .wx{grid-area:wx;background:linear-gradient(155deg,var(--soft) 0%,var(--tile) 62%)}
+#look-bento .water{grid-area:water}
+#look-bento .plant{grid-area:plant}
+#look-bento .next{grid-area:next}
+#look-bento .harv{grid-area:harv}
+#look-bento h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+#look-bento .small{font-size:16px;color:var(--muted)}
+/* weather */
+#look-bento .now{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1}
+#look-bento .temp{font-size:92px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+#look-bento .sky{font-size:21px;font-weight:600}
+#look-bento .sunart{color:var(--sun);width:128px;height:128px}
+#look-bento .hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px;text-align:center}
+#look-bento .hours span{display:block;font-size:16px;color:var(--muted)}
+#look-bento .hours b{font-size:22px;font-weight:700}
+/* checklist */
+#look-bento .meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+#look-bento .meter i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;transform-origin:left;transition:transform .25s ease}
+#look-bento .water ul{display:flex;flex-direction:column;gap:2px;margin:0 -8px}
+#look-bento .row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 8px;border-radius:14px;text-align:left;transition:background-color .2s}
+#look-bento .row:hover{background:var(--page)}
+#look-bento .row:active{background:var(--soft)}
+#look-bento .box{width:28px;height:28px;border-radius:50%;border:2px solid var(--ctl);display:grid;place-items:center;flex:none;color:transparent}
+#look-bento .row[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#look-bento .row .txt{min-width:0;overflow-wrap:anywhere}
+#look-bento .row[aria-pressed="true"] .txt{color:var(--muted);text-decoration:line-through}
+#look-bento .allgood{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--accent);min-height:22px;margin-top:auto}
+/* clickable tiles */
+#look-bento .tap{position:relative;padding:0;transition:transform .2s ease,box-shadow .2s ease}
+#look-bento .tap > button{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px;border-radius:24px;text-align:left;width:100%}
+#look-bento .tap:hover{transform:scale(1.02);box-shadow:var(--shadow-up)}
+#look-bento .tap:active{transform:scale(.99)}
+#look-bento .tap .t{display:block;font-size:19px;font-weight:700}
+#look-bento .tap .more{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;font-size:16px;font-weight:700;color:var(--accent)}
+#look-bento .art{display:flex;flex:1;align-items:center;justify-content:center;border-radius:16px;background:var(--soft);min-height:150px}
+#look-bento .pname{display:block;font-size:22px;font-weight:700;line-height:1.2}
+#look-bento .tip{display:flex;flex:1;flex-direction:column;justify-content:center;gap:10px;min-height:150px;border-radius:16px;background:var(--soft);padding:14px;font-size:19px}
+/* next job */
+#look-bento .jobrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;flex:1}
+#look-bento .jobtext{flex:1 1 200px}
+#look-bento .job{font-size:24px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+#look-bento .main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--accent);color:var(--on);font-weight:700;transition:transform .15s,filter .15s}
+#look-bento .main:hover{filter:brightness(1.08)}
+#look-bento .main:active{transform:scale(.96)}
+#look-bento .quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;border-radius:999px;border:1px solid var(--ctl);font-weight:600}
+#look-bento .quiet:hover{background:var(--soft)}
+#look-bento .pips{display:flex;gap:6px}
+#look-bento .pips i{height:8px;flex:1;border-radius:9px;border:1px solid var(--ctl)}
+#look-bento .pips i.on{background:var(--accent);border-color:var(--accent)}
+#look-bento .between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+/* charts */
+#look-bento .chart{width:100%;height:112px;overflow:visible}
+#look-bento .chart.flat{display:none}
+#look-bento .chart.flat text{text-anchor:start}
+#look-bento .chart text{font-family:inherit;font-size:16px;fill:var(--muted);text-anchor:middle}
+#look-bento .chart text.v{fill:var(--ink);font-weight:700}
+#look-bento .chart rect{fill:var(--accent)}
+#look-bento .chart line{stroke:var(--ctl);stroke-width:1}
+#look-bento .harv .more{margin:0}
+#look-bento .harv > button{gap:8px}
+/* week */
+#look-bento .days{display:grid;flex:1;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#look-bento .day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:128px;padding:8px 0;border-radius:999px;border:1px solid var(--line);background:var(--tile);font-size:16px;transition:background-color .2s}
+#look-bento .day:hover{border-color:var(--ctl)}
+#look-bento .day b{font-size:19px}
+#look-bento .day svg{color:var(--sun)}
+#look-bento .day .dot{width:18px;height:18px;visibility:hidden}
+#look-bento .day .dot svg{color:inherit}
+#look-bento .day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#look-bento .day[aria-pressed="true"] svg{color:var(--on)}
+#look-bento .day[aria-pressed="true"] .dot{visibility:visible}
+#look-bento .daybig{border-top:1px solid var(--line);padding-top:14px}
+#look-bento .daybig .sky{font-size:26px;letter-spacing:-.02em}
+#look-bento .plan{display:flex;flex-direction:column}
+#look-bento .plan li{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+#look-bento .plan li span{color:var(--muted);text-align:right}
+#look-bento .big{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--accent)}
+#look-bento .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#look-bento .status{margin-top:14px;display:flex;align-items:center;gap:10px;min-height:26px;font-size:16px;color:var(--muted)}
+@container (max-width:860px){
+  #look-bento .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"wx wx" "water plant" "next next" "harv harv"}
+}
+@container (max-width:560px){
+  #look-bento .wrap{padding:12px}
+  #look-bento .grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;grid-template-areas:"wx" "water" "next" "plant" "harv";gap:12px}
+  #look-bento .seg{width:100%}
+  #look-bento .seg button{flex:1;min-width:0}
+  #look-bento .temp{font-size:68px}
+  #look-bento .sunart{width:84px;height:84px}
+  #look-bento .sky{font-size:19px}
+  #look-bento .hours{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #look-bento .days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #look-bento .day{min-height:112px;border-radius:24px}
+  #look-bento .main,#look-bento .next .quiet{width:100%}
+  #look-bento .days .day{min-width:0}
+  #look-bento h2{font-size:24px}
+  #look-bento .chart.tall{display:none}
+  #look-bento .chart.flat{display:block}
+}
+@container (max-width:300px){
+  #look-bento .days{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  #look-bento *{transition:none !important;animation:none !important}
+  #look-bento .tap:hover,#look-bento .tap:active,#look-bento .main:active{transform:none}
+}
+</style>
+
+<div class="look-app" id="look-bento">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="bento-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C4 10 9 5 20 4c0 10-5 16-13 14"/><path d="M5 20c2-5 5-8 10-11"/></symbol>
+  <symbol id="bento-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="bento-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="bento-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+  <symbol id="bento-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.7 1.2A3.4 3.4 0 0 0 7 18z"/></symbol>
+  <symbol id="bento-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a3.7 3.7 0 0 0 .5-7.4 5.5 5.5 0 0 0-10.7 1.2A3.1 3.1 0 0 0 7 14z"/><path d="M8 17.5l-1 3M13 17.5l-1 3M18 17.5l-1 3"/></symbol>
+</svg>
+<div class="wrap">
+  <div class="head">
+    <div class="mark" aria-hidden="true"><svg width="28" height="28"><use href="#bento-leaf"/></svg></div>
+    <div class="name"><h2>Garden Helper</h2><p class="date">Saturday, June 14</p></div>
+    <nav class="seg" aria-label="Views">
+      <button type="button" data-go="today" aria-current="page"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg>Today</button>
+      <button type="button" data-go="week"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg>Week</button>
+    </nav>
+  </div>
+
+  <div class="grid">
+    <section class="tile wx" aria-label="Weather">
+      <div class="pane" data-view="today">
+        <h3>Weather now</h3>
+        <div class="now">
+          <div><p class="temp">72&deg;</p><p class="sky">Sunny, light wind</p><p class="small">Water early, before noon.</p></div>
+          <svg class="sunart" aria-hidden="true"><use href="#bento-sun"/></svg>
+        </div>
+        <div class="hours">
+          <p><span>9 AM</span><b>66&deg;</b></p><p><span>Noon</span><b>74&deg;</b></p><p><span>3 PM</span><b>78&deg;</b></p><p><span>6 PM</span><b>70&deg;</b></p>
+        </div>
+      </div>
+      <div class="pane" data-view="week" hidden>
+        <h3>Next 7 days</h3>
+        <div class="days" role="group" aria-label="Pick a day"></div>
+        <div class="daybig"><p class="sky" data-dname></p><p class="small" data-dnote></p></div>
+      </div>
+    </section>
+
+    <section class="tile water" aria-label="Watering">
+      <div class="pane" data-view="today">
+        <div><h3>Water these</h3><p class="small" data-count></p></div>
+        <div class="meter" aria-hidden="true"><i data-bar></i></div>
+        <ul>
+          <li><button type="button" class="row" aria-pressed="true"><span class="box"><svg width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg></span><span class="txt">Tomatoes</span></button></li>
+          <li><button type="button" class="row" aria-pressed="false"><span class="box"><svg width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg></span><span class="txt">Basil</span></button></li>
+          <li><button type="button" class="row" aria-pressed="false"><span class="box"><svg width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg></span><span class="txt">Mint</span></button></li>
+          <li><button type="button" class="row" aria-pressed="false"><span class="box"><svg width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg></span><span class="txt">Peppers</span></button></li>
+        </ul>
+        <p class="allgood" data-all></p>
+      </div>
+      <div class="pane" data-view="week" hidden>
+        <h3>Water days</h3>
+        <ul class="plan">
+          <li><b>Sat</b><span>All</span></li>
+          <li><b>Sun</b><span>Rest</span></li>
+          <li><b>Mon</b><span>Beds</span></li>
+          <li><b>Wed</b><span>Pots</span></li>
+          <li><b>Fri</b><span>Beds</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tile tap plant" aria-label="Plant of the day">
+      <button type="button" data-plant aria-pressed="false">
+        <span class="t">Plant of the day</span>
+        <span class="art" data-art>
+          <svg width="130" height="150" viewBox="0 0 130 150" aria-hidden="true">
+            <path d="M65 128V62" style="stroke:var(--accent);stroke-width:6;stroke-linecap:round;fill:none"/>
+            <path d="M64 104C44 106 32 96 30 82c18-1 30 7 34 22zM66 92c20 2 32-8 34-22-18-1-30 7-34 22z" style="fill:var(--accent)"/>
+            <g style="fill:#f2b21b">
+              <ellipse cx="65" cy="17" rx="8" ry="15"/><ellipse cx="65" cy="69" rx="8" ry="15"/>
+              <ellipse cx="39" cy="43" rx="15" ry="8"/><ellipse cx="91" cy="43" rx="15" ry="8"/>
+              <ellipse cx="47" cy="25" rx="8" ry="15" transform="rotate(-45 47 25)"/><ellipse cx="83" cy="25" rx="8" ry="15" transform="rotate(45 83 25)"/>
+              <ellipse cx="47" cy="61" rx="8" ry="15" transform="rotate(45 47 61)"/><ellipse cx="83" cy="61" rx="8" ry="15" transform="rotate(-45 83 61)"/>
+            </g>
+            <circle cx="65" cy="43" r="17" style="fill:#6b3f16"/>
+            <path d="M38 126h54l-7 22H45z" style="fill:#b4552d"/>
+            <rect x="34" y="120" width="62" height="10" rx="4" style="fill:#c96a3e"/>
+          </svg>
+        </span>
+        <span class="tip" data-tip hidden><span>Full sun, 6 hours a day.</span><span>Water at the roots, twice a week.</span><span>Tall ones need a stake.</span></span>
+        <span class="pname">Sunflower</span>
+        <span class="more"><span data-more>Care tips</span><svg width="22" height="22" aria-hidden="true"><use href="#bento-arrow"/></svg></span>
+      </button>
+    </section>
+
+    <section class="tile next" aria-label="Next job">
+      <div class="pane" data-view="today">
+        <div class="between"><h3>Next job</h3><p class="small" data-jobn></p></div>
+        <div class="pips" aria-hidden="true" data-pips><i></i><i></i><i></i><i></i></div>
+        <div class="jobrow">
+          <div class="jobtext"><p class="job" data-job></p><p class="small" data-jobtime></p></div>
+          <button type="button" class="main" data-done><svg width="22" height="22" aria-hidden="true"><use href="#bento-check"/></svg>Mark done</button>
+          <button type="button" class="quiet" data-again hidden>Start over</button>
+        </div>
+      </div>
+      <div class="pane" data-view="week" hidden>
+        <div class="between"><h3>Jobs this week</h3><p class="small">Goal: 12 jobs</p></div>
+        <div class="jobrow">
+          <p class="jobtext"><span class="big" data-wk></span> <span class="small">jobs done</span></p>
+          <button type="button" class="main" data-back>See today<svg width="20" height="20" aria-hidden="true"><use href="#bento-arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tile tap harv" aria-label="Harvest">
+      <button type="button" data-harv aria-pressed="false">
+        <span class="between"><span class="t" data-htitle>Picked this week</span><span class="more" data-hmore>See last week</span></span>
+        <svg class="chart tall" data-chart role="img"></svg>
+        <svg class="chart flat" data-flat role="img"></svg>
+      </button>
+    </section>
+  </div>
+  <p class="status" aria-live="polite" data-live>Tap a name after you water it.</p>
+</div>
+</div>
+
+<script>(function(){
+var root = document.getElementById("look-bento");
+function $(s){ return root.querySelector(s); }
+function $$(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+var live = $("[data-live]"), view = "today", last = false, extraJobs = 0;
+function say(t){ live.textContent = t; }
+
+var rows = $$(".row");
+function water(){
+  var n = rows.filter(function(r){ return r.getAttribute("aria-pressed") === "true"; }).length;
+  $("[data-count]").textContent = n + " of " + rows.length + " watered";
+  $("[data-bar]").style.transform = "scaleX(" + (n / rows.length) + ")";
+  $("[data-all]").textContent = n === rows.length ? "All watered. Nice work!" : (rows.length - n) + " left to do";
+  return n;
+}
+rows.forEach(function(r){
+  r.addEventListener("click", function(){
+    var on = r.getAttribute("aria-pressed") !== "true";
+    r.setAttribute("aria-pressed", on);
+    var n = water();
+    say(r.textContent.trim() + (on ? " watered. " : " not watered. ") + n + " of " + rows.length + " done.");
+  });
+});
+
+var jobs = [["Pull weeds in the herb bed","About 10 minutes"],["Tie up the tomato vines","About 15 minutes"],["Turn the compost pile","About 5 minutes"],["Pick the ripe beans","About 10 minutes"]];
+var job = 0;
+function showJob(){
+  var over = job >= jobs.length;
+  $("[data-jobn]").textContent = over ? "4 of 4 done" : "Job " + (job + 1) + " of " + jobs.length;
+  $("[data-job]").textContent = over ? "All jobs done" : jobs[job][0];
+  $("[data-jobtime]").textContent = over ? "Sit down and enjoy the garden." : jobs[job][1];
+  $("[data-done]").hidden = over;
+  $("[data-again]").hidden = !over;
+  $$("[data-pips] i").forEach(function(p, i){ p.className = i < job ? "on" : ""; });
+  $("[data-wk]").textContent = 5 + job + extraJobs;
+}
+$("[data-done]").addEventListener("click", function(){
+  var done = jobs[job][0]; job++; showJob();
+  say("Done: " + done + ". " + (job < jobs.length ? "Next: " + jobs[job][0] + "." : "That was the last job."));
+  if (job >= jobs.length) $("[data-again]").focus();
+});
+$("[data-again]").addEventListener("click", function(){ job = 0; showJob(); say("Jobs started over."); $("[data-done]").focus(); });
+
+var plant = $("[data-plant]");
+plant.addEventListener("click", function(){
+  var on = plant.getAttribute("aria-pressed") !== "true";
+  plant.setAttribute("aria-pressed", on);
+  $("[data-art]").hidden = on;
+  $("[data-tip]").hidden = !on;
+  $("[data-more]").textContent = on ? "See drawing" : "Care tips";
+  say(on ? "Showing sunflower care tips." : "Showing the sunflower drawing.");
+});
+
+var names = ["Tomatoes","Beans","Peppers","Basil"];
+var weeks = [[12,8,5,3],[7,10,2,4]];
+var dayShort = ["Sat","Sun","Mon","Tue","Wed","Thu","Fri"];
+var daily = [[6,3,4,2,7,1,5],[4,5,2,3,6,1,2]];
+function chart(){
+  var svg = $("[data-chart]"), labels, vals, i, x, h, out = "", max;
+  if (view === "week") { labels = ["S","S","M","T","W","T","F"]; vals = daily[last ? 1 : 0]; }
+  else { labels = names; vals = weeks[last ? 1 : 0]; }
+  max = Math.max.apply(null, vals);
+  var w = 100 / vals.length;
+  for (i = 0; i < vals.length; i++) {
+    x = (i * w + w / 2);
+    h = Math.round(vals[i] / max * 64);
+    out += '<rect x="' + (x - w * 0.28) + '%" y="' + (86 - h) + '" width="' + (w * 0.56) + '%" height="' + h + '" rx="6"/>';
+    out += '<text class="v" x="' + x + '%" y="' + (80 - h) + '">' + vals[i] + '</text>';
+    out += '<text x="' + x + '%" y="108">' + labels[i] + '</text>';
+  }
+  out += '<line x1="0" x2="100%" y1="86.5" y2="86.5"/>';
+  svg.innerHTML = out;
+  var flat = $("[data-flat]"), side = "", y;
+  for (i = 0; i < vals.length; i++) {
+    y = i * 30;
+    h = Math.max(vals[i] / max * 40, 1);
+    side += '<text x="0" y="' + (y + 19) + '">' + (view === "week" ? dayShort[i] : labels[i]) + '</text>';
+    side += '<rect x="88" y="' + (y + 4) + '" width="' + h + '%" height="20" rx="6"/>';
+    side += '<svg x="' + h + '%" y="' + y + '" overflow="visible"><text class="v" x="96" y="19">' + vals[i] + '</text></svg>';
+  }
+  flat.innerHTML = side;
+  flat.style.height = (vals.length * 30) + "px";
+  var when = last ? "last week" : "this week";
+  $("[data-htitle]").textContent = (view === "week" ? "Picked each day, " : "Picked ") + when;
+  $("[data-hmore]").textContent = last ? "See this week" : "See last week";
+  var words = vals.map(function(v, k){ return (view === "week" ? dayShort[k] : labels[k]) + " " + v; }).join(", ");
+  svg.setAttribute("aria-label", words);
+  flat.setAttribute("aria-label", words);
+}
+$("[data-harv]").addEventListener("click", function(){
+  last = !last;
+  this.setAttribute("aria-pressed", last);
+  chart();
+  say("Showing the harvest from " + (last ? "last" : "this") + " week.");
+});
+
+var days = [["Sat",72,"sun","Saturday: sunny","Good day to water everything."],["Sun",75,"sun","Sunday: hot","Check the pots at noon."],["Mon",68,"cloud","Monday: cloudy","Water the beds in the morning."],["Tue",63,"rain","Tuesday: rain","No watering. The rain does it."],["Wed",66,"cloud","Wednesday: cool","Water the pots only."],["Thu",70,"sun","Thursday: sunny","Feed the tomatoes."],["Fri",74,"sun","Friday: warm","Water the beds and pick beans."]];
+var box = $(".days");
+days.forEach(function(d, i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "day"; b.setAttribute("aria-pressed", i === 0);
+  b.setAttribute("aria-label", d[3] + ", " + d[1] + " degrees");
+  b.innerHTML = '<span>' + d[0] + '</span><svg width="28" height="28" aria-hidden="true"><use href="#bento-' + d[2] + '"/></svg><b>' + d[1] + '&deg;</b><span class="dot"><svg width="18" height="18" aria-hidden="true"><use href="#bento-check"/></svg></span>';
+  b.addEventListener("click", function(){ pickDay(i, true); });
+  box.appendChild(b);
+});
+function pickDay(i, talk){
+  $$(".day").forEach(function(b, k){ b.setAttribute("aria-pressed", k === i); });
+  $("[data-dname]").textContent = days[i][3];
+  $("[data-dnote]").textContent = days[i][4];
+  if (talk) say(days[i][3] + ". " + days[i][4]);
+}
+
+function go(v){
+  view = v;
+  $$("[data-view]").forEach(function(p){ p.hidden = p.getAttribute("data-view") !== v; });
+  $$("[data-go]").forEach(function(b){
+    if (b.getAttribute("data-go") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  chart();
+  say(v === "week" ? "Showing the week. Tap a day." : "Showing today.");
+}
+$$("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-go")); }); });
+$("[data-back]").addEventListener("click", function(){ go("today"); $('[data-go="today"]').focus(); });
+
+water(); showJob(); pickDay(0); chart();
+})();</script>
+</div>
+
+<div class="wholepane" data-look="material" hidden>
+<!-- ── Tonal Material: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Tonal Material */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-material{overflow-wrap:normal;box-sizing:content-box}
+#look-material :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-material{container-type:inline-size;--bg:#fef7ff;--c:#f3edf7;--ch:#ece6f0;--ink:#1c1b1f;--muted:#49454f;--outline:#79747e;--outv:#cac4d0;--pri:#6750a4;--onpri:#ffffff;--pric:#eaddff;--onpric:#21005d;--sec:#e8def8;--onsec:#1d192b;--ter:#7d5260;--onter:#ffffff;--terc:#ffd8e4;--onterc:#31111d;--inv:#322f35;--oninv:#f5eff7;--invpri:#d0bcff;--ease:cubic-bezier(.2,0,0,1);
+  display:block;background:var(--bg);color:var(--ink);border-radius:28px;overflow:hidden;font-family:Roboto,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:19px;line-height:1.35;text-align:left}
+@media (prefers-color-scheme:dark){#look-material{--bg:#141218;--c:#211f26;--ch:#2b2930;--ink:#e6e0e9;--muted:#cac4d0;--outline:#938f99;--outv:#49454f;--pri:#d0bcff;--onpri:#381e72;--pric:#4f378b;--onpric:#eaddff;--sec:#4a4458;--onsec:#e8def8;--ter:#efb8c8;--onter:#492532;--terc:#633b48;--onterc:#ffd8e4;--inv:#e6e0e9;--oninv:#322f35;--invpri:#4f378b}}
+#look-material *,#look-material *::before,#look-material *::after{box-sizing:border-box}
+#look-material [hidden]{display:none !important}
+#look-material h2,#look-material h3,#look-material p,#look-material ul{margin:0;padding:0}
+#look-material ul{list-style:none}
+#look-material svg{display:block;flex:none}
+#look-material button{position:relative;font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;min-height:48px;min-width:48px}
+#look-material button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+#look-material button:hover::after{opacity:.08}
+#look-material button:active::after{opacity:.14}
+#look-material button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+/* top app bar */
+#look-material .bar{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--bg)}
+#look-material .logo{width:48px;height:48px;border-radius:18px 18px 18px 6px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;flex:none}
+#look-material h2{flex:1;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#look-material .avatar{width:48px;height:48px;border-radius:50%;background:var(--terc);color:var(--onterc);display:grid;place-items:center;flex:none;font-weight:700}
+/* screens */
+#look-material .screens{padding:0 20px 8px}
+#look-material .today{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px 20px;align-items:start}
+#look-material .listcol{grid-column:2;grid-row:1 / span 2;min-width:0}
+#look-material .upnext{grid-column:1;background:var(--terc);color:var(--onterc);border-radius:28px 28px 28px 8px;padding:20px 24px}
+#look-material .upnext .lbl{font-size:16px;font-weight:700}
+#look-material .upnext .what{font-size:24px;font-weight:800;line-height:1.2;margin:6px 0 2px}
+#look-material .upnext .when{font-size:16px}
+#look-material .hero{background:var(--pric);color:var(--onpric);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;min-height:250px}
+#look-material .hero p{position:relative}
+#look-material .hero .lbl{font-size:19px;font-weight:700}
+#look-material .hero .num{font-size:88px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+#look-material .hero .num small{font-size:28px;font-weight:700;letter-spacing:0}
+#look-material .hero .msg{font-size:19px;margin-top:auto}
+#look-material .blob{position:absolute;right:10px;top:10px;width:112px;height:112px;color:var(--pri);opacity:.18}
+#look-material .prog{display:flex;gap:4px;height:12px;position:relative}
+#look-material .prog i{flex:1;border-radius:99px;background:var(--bg);border:1px solid var(--pri);transition:background-color .25s var(--ease)}
+#look-material .prog i.on{background:var(--pri)}
+#look-material .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#look-material .chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;border-radius:999px;border:1px solid var(--outline);font-size:17px;font-weight:600;transition:background-color .25s var(--ease),border-radius .3s var(--ease)}
+#look-material .chip svg{display:none}
+#look-material .chip[aria-pressed="true"]{background:var(--sec);color:var(--onsec);border-color:var(--sec);border-radius:14px}
+#look-material .chip[aria-pressed="true"] svg{display:block}
+#look-material .list{display:flex;flex-direction:column;gap:4px}
+#look-material .task{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 14px;text-align:left;background:var(--c);border-radius:6px}
+#look-material .list li.first .task{border-top-left-radius:24px;border-top-right-radius:24px}
+#look-material .list li.final .task{border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+#look-material .shape{width:48px;height:48px;display:grid;place-items:center;flex:none;transition:border-radius .3s var(--ease),background-color .25s var(--ease)}
+#look-material .feed .shape,#look-material .shape.feed{background:var(--terc);color:var(--onterc);border-radius:50%}
+#look-material .walk .shape,#look-material .shape.walk{background:var(--pric);color:var(--onpric);border-radius:14px}
+#look-material .play .shape,#look-material .shape.play{background:var(--sec);color:var(--onsec);border-radius:24px 8px}
+#look-material .task .body{flex:1;min-width:0;overflow-wrap:break-word}
+#look-material .task .tt{display:block;font-size:19px;font-weight:600}
+#look-material .task .tm{display:block;font-size:16px;color:var(--muted)}
+#look-material .sw{width:52px;height:32px;border-radius:99px;border:2px solid var(--outline);background:var(--ch);position:relative;flex:none;transition:background-color .25s var(--ease),border-color .25s var(--ease)}
+#look-material .sw i{position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);display:grid;place-items:center;color:transparent;transition:transform .3s var(--ease)}
+#look-material .sw i svg{width:16px;height:16px}
+#look-material .task[aria-checked="true"] .sw{background:var(--pri);border-color:var(--pri)}
+#look-material .task[aria-checked="true"] .sw i{background:var(--onpri);color:var(--pri);transform:translate(20px,0) scale(1.5)}
+#look-material .task[aria-checked="true"] .sw i svg{width:12px;height:12px}
+#look-material .task[aria-checked="true"] .tt{text-decoration:line-through;color:var(--muted)}
+#look-material .task[aria-checked="true"] .shape{background:var(--pri);color:var(--onpri);border-radius:50%}
+#look-material .empty{background:var(--c);border-radius:24px;padding:24px;text-align:center;color:var(--muted)}
+/* dock: snackbar and FAB share one row so nothing is covered */
+#look-material .dock{display:flex;align-items:center;gap:12px;padding:8px 20px 14px;min-height:88px}
+#look-material .snackwrap{flex:1;min-width:0}
+#look-material .snack{display:flex;align-items:center;gap:8px;max-width:460px;min-height:56px;padding:4px 8px 4px 16px;border-radius:12px;background:var(--inv);color:var(--oninv);font-size:16px;animation:material-up .25s var(--ease)}
+#look-material .snack span{flex:1;min-width:0;overflow-wrap:break-word}
+#look-material .undo{padding:0 14px;border-radius:999px;color:var(--invpri);font-weight:700;font-size:17px;flex:none}
+#look-material .fab{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;min-height:64px;min-width:64px;padding:0 24px;border-radius:999px;background:var(--ter);color:var(--onter);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:border-radius .3s var(--ease)}
+#look-material .fab:active{border-radius:18px}
+@keyframes material-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* bottom navigation */
+#look-material .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--c);padding:10px 8px 12px}
+#look-material .nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:60px;border-radius:16px;font-size:16px;font-weight:500;color:var(--muted)}
+#look-material .nav .pill{width:64px;height:32px;border-radius:99px;display:grid;place-items:center;transition:background-color .3s var(--ease)}
+#look-material .nav button[aria-current="page"]{color:var(--ink);font-weight:800}
+#look-material .nav button[aria-current="page"] .pill{background:var(--sec);color:var(--onsec)}
+/* second screens */
+#look-material h3{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
+#look-material .pets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#look-material .pet{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:100%;height:100%;padding:22px;border-radius:28px;background:var(--c);text-align:left}
+#look-material .pet .face{width:96px;height:96px;display:grid;place-items:center}
+#look-material .pet b{font-size:28px;font-weight:800;line-height:1.1}
+#look-material .pet span{display:block}
+#look-material .pet .about{color:var(--muted);font-size:16px}
+#look-material .pet .left{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;margin-top:auto}
+#look-material .p1 .face{background:var(--pric);color:var(--onpric);border-radius:50% 50% 50% 14px}
+#look-material .p2 .face{background:var(--terc);color:var(--onterc);border-radius:30px}
+#look-material .p3 .face{background:var(--sec);color:var(--onsec);border-radius:50%}
+#look-material .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#look-material .card{background:var(--c);border-radius:28px;padding:22px}
+#look-material .card.t{background:var(--terc);color:var(--onterc)}
+#look-material .card .huge{font-size:72px;font-weight:800;line-height:1;letter-spacing:-.04em}
+#look-material .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;text-align:center;font-size:16px}
+#look-material .week .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+#look-material .week i{display:block;width:100%;max-width:34px;border-radius:99px;background:var(--pri);min-height:10px}
+#look-material .week .now i{background:var(--ter)}
+#look-material .week .now span{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@container (max-width:760px){
+  #look-material .today{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}
+  #look-material .listcol{grid-column:auto;grid-row:auto}
+  #look-material .upnext{display:none}
+  #look-material .hero{min-height:0}
+}
+@container (max-width:560px){
+  #look-material .bar{padding:12px}
+  #look-material h2{font-size:28px}
+  #look-material .screens{padding:0 10px 4px}
+  #look-material .hero{padding:18px;gap:10px}
+  #look-material .hero .num{font-size:64px}
+  #look-material .chips{gap:6px}
+  #look-material .chip{flex:1 1 auto;padding:0 10px;gap:4px}
+  #look-material .task{gap:10px;padding:10px}
+  #look-material .pets,#look-material .stats{grid-template-columns:minmax(0,1fr)}
+  #look-material .dock{padding:8px 10px 10px;gap:8px;min-height:82px}
+  #look-material .snack{padding:4px 4px 4px 12px;gap:2px}
+  #look-material .undo{padding:0 8px}
+  /* the extended FAB shrinks to a round one while the snackbar needs the room */
+  #look-material .dock.busy .fab{padding:0}
+  #look-material .dock.busy .fab .word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@container (max-width:300px){
+  #look-material .shape{width:36px;height:36px}
+  #look-material .task{gap:8px;padding:10px 8px}
+  #look-material .task .tt{font-size:17px}
+  #look-material h2{font-size:24px}
+  #look-material .logo{width:40px;height:40px}
+  #look-material .avatar{display:none}
+  #look-material .fab{min-width:56px;min-height:56px;padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  #look-material *,#look-material *::after{transition:none !important;animation:none !important}
+}
+</style>
+
+<div class="look-app" id="look-material">
+<svg style="display:none" aria-hidden="true">
+  <symbol id="material-paw" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.8" rx="2.2" ry="2.8"/><ellipse cx="14.6" cy="5.8" rx="2.2" ry="2.8"/><ellipse cx="18.4" cy="10.2" rx="2.2" ry="2.8"/><path d="M12.2 11.5c3.4 0 6 3.6 6 6.200 0 2.3-2 2.800-3.500 2.3-1-.3-1.6-.6-2.500-.6s-1.5.3-2.500.6c-1.5.5-3.500 0-3.500-2.300 0-2.6 2.600-6.200 6-6.200z"/></symbol>
+  <symbol id="material-feed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18l-2.500 7.500h-13z"/><path d="M8 8c0-1.500 1-2 1-3.500M12 8c0-1.500 1-2 1-3.500M16 8c0-1.500 1-2 1-3.500"/></symbol>
+  <symbol id="material-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.500" r="1.800"/><path d="M11 21l2-6-2.500-3 1-4.500 3 2.500 3.500 1M8 12l1-3.500 2.500-1M13.500 15l3 6"/></symbol>
+  <symbol id="material-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.500 5.800c4 2.700 4 9.700 0 12.400M18.500 5.800c-4 2.700-4 9.700 0 12.400"/></symbol>
+  <symbol id="material-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
+  <symbol id="material-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="material-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></symbol>
+  <symbol id="material-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol>
+  <symbol id="material-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-7 11-7 15 0-4 7-11 7-15 0z"/><path d="M18 12l3.500-4v8z"/><path d="M7.500 11h.01" stroke-width="2.600"/></symbol>
+  <symbol id="material-dog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6c2-2 8-2 10 0l1 7c0 4-3 7-6 7s-6-3-6-7z"/><path d="M7 6L4 5c-2 3-1.500 7 1.500 8M17 6l3-1c2 3 1.500 7-1.500 8"/><path d="M9.500 11h.01M14.500 11h.01" stroke-width="2.600"/><path d="M10.500 15h3L12 16.500z"/></symbol>
+  <symbol id="material-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V4l5 3.500h4L19 4v7c1 5-2.500 9-7 9s-8-4-7-9z"/><path d="M9 12.500h.01M15 12.500h.01" stroke-width="2.600"/><path d="M11 16h2l-1 1zM2.500 15l4 .5M21.500 15l-4 .5"/></symbol>
+</svg>
+
+<header class="bar">
+  <span class="logo" aria-hidden="true"><svg width="28" height="28"><use href="#material-paw"/></svg></span>
+  <h2>Pet Pals</h2>
+  <span class="avatar" role="img" aria-label="Your family">JO</span>
+</header>
+
+<div class="screens">
+  <div class="today" data-screen="today">
+    <section class="hero" aria-label="Progress today">
+      <svg class="blob" viewBox="0 0 24 24" aria-hidden="true"><use href="#material-paw"/></svg>
+      <p class="lbl">Sunday, May 4</p>
+      <p class="num" data-num></p>
+      <div class="prog" data-prog aria-hidden="true"></div>
+      <p class="msg" data-msg></p>
+    </section>
+    <section class="upnext" aria-label="Next up">
+      <p class="lbl">Next up</p>
+      <p class="what" data-nextwhat></p>
+      <p class="when" data-nextwhen></p>
+    </section>
+    <div class="listcol">
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true"><svg width="18" height="18" aria-hidden="true"><use href="#material-check"/></svg>All</button>
+        <button type="button" class="chip" data-filter="feed" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#material-check"/></svg>Feed</button>
+        <button type="button" class="chip" data-filter="walk" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#material-check"/></svg>Walk</button>
+        <button type="button" class="chip" data-filter="play" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#material-check"/></svg>Play</button>
+      </div>
+      <ul class="list" data-list></ul>
+      <p class="empty" data-empty hidden>Nothing here yet. Tap Add task.</p>
+    </div>
+  </div>
+
+  <div data-screen="pets" hidden>
+    <h3>Your pets</h3>
+    <ul class="pets">
+      <li><button type="button" class="pet p1" data-pet="Biscuit"><span class="face"><svg width="60" height="60" aria-hidden="true"><use href="#material-dog"/></svg></span><b>Biscuit</b><span class="about">Dog, 3 years old</span><span class="left" data-left></span></button></li>
+      <li><button type="button" class="pet p2" data-pet="Mochi"><span class="face"><svg width="60" height="60" aria-hidden="true"><use href="#material-cat"/></svg></span><b>Mochi</b><span class="about">Cat, 5 years old</span><span class="left" data-left></span></button></li>
+      <li><button type="button" class="pet p3" data-pet="Pickle"><span class="face"><svg width="60" height="60" aria-hidden="true"><use href="#material-fish"/></svg></span><b>Pickle</b><span class="about">Fish, 1 year old</span><span class="left" data-left></span></button></li>
+    </ul>
+  </div>
+
+  <div data-screen="stats" hidden>
+    <h3>This week</h3>
+    <div class="stats">
+      <div class="card"><p>Tasks done each day</p><div class="week" data-week role="img"></div></div>
+      <div class="card t"><p>Done this week</p><p class="huge" data-total></p><p>6 days in a row with a walk. Great job!</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="dock" data-dock>
+  <div class="snackwrap" aria-live="polite" data-live></div>
+  <button type="button" class="fab" data-fab><svg width="26" height="26" aria-hidden="true"><use href="#material-plus"/></svg><span class="word">Add task</span></button>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <button type="button" data-go="today" aria-current="page"><span class="pill"><svg width="24" height="24" aria-hidden="true"><use href="#material-today"/></svg></span>Today</button>
+  <button type="button" data-go="pets"><span class="pill"><svg width="24" height="24" aria-hidden="true"><use href="#material-paw"/></svg></span>Pets</button>
+  <button type="button" data-go="stats"><span class="pill"><svg width="24" height="24" aria-hidden="true"><use href="#material-chart"/></svg></span>Stats</button>
+</nav>
+</div>
+
+<script>(function(){
+var root = document.getElementById("look-material");
+function $(s){ return root.querySelector(s); }
+function $$(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+var list = $("[data-list]"), live = $("[data-live]"), dock = $("[data-dock]"), fab = $("[data-fab]");
+var filter = "all", timer = 0, undo = null, nextId = 0;
+var tasks = [];
+function make(kind, title, time, pet, done){ return {id: ++nextId, kind: kind, title: title, time: time, pet: pet, done: done}; }
+tasks.push(make("feed","Feed Biscuit","7:30 AM","Biscuit",true));
+tasks.push(make("walk","Walk Biscuit","8:00 AM","Biscuit",false));
+tasks.push(make("feed","Feed Mochi","12:00 PM","Mochi",false));
+tasks.push(make("play","Feather toy with Mochi","4:00 PM","Mochi",false));
+tasks.push(make("feed","Feed Pickle","6:00 PM","Pickle",false));
+var ideas = [["walk","Evening walk","7:00 PM","Biscuit"],["play","Fetch in the yard","5:00 PM","Biscuit"],["feed","Fresh water for all","3:00 PM","all"]];
+
+function hideSnack(){ clearTimeout(timer); live.innerHTML = ""; dock.classList.remove("busy"); undo = null; }
+function wait(){ clearTimeout(timer); timer = setTimeout(function(){ if (live.contains(document.activeElement)) wait(); else hideSnack(); }, 6000); }
+function snack(text, back){
+  hideSnack();
+  undo = back || null;
+  var d = document.createElement("div"); d.className = "snack";
+  var s = document.createElement("span"); s.textContent = text; d.appendChild(s);
+  if (back) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "undo"; b.textContent = "Undo";
+    b.addEventListener("click", function(){ var f = undo; hideSnack(); f(); });
+    d.appendChild(b);
+  }
+  live.appendChild(d);
+  dock.classList.add("busy");
+  wait();
+}
+
+function counts(){
+  var done = tasks.filter(function(t){ return t.done; }).length;
+  $("[data-num]").innerHTML = done + ' <small>of ' + tasks.length + ' done</small>';
+  var p = "", i;
+  for (i = 0; i < tasks.length; i++) p += '<i class="' + (i < done ? "on" : "") + '"></i>';
+  $("[data-prog]").innerHTML = p;
+  $("[data-msg]").textContent = done === tasks.length ? "All done. Happy pets!" : (tasks.length - done) + " to go. You can do it.";
+  var up = tasks.filter(function(t){ return !t.done; })[0];
+  $("[data-nextwhat]").textContent = up ? up.title : "Nothing left";
+  $("[data-nextwhen]").textContent = up ? up.time : "Time for a nap.";
+  $$("[data-pet]").forEach(function(c){
+    var n = tasks.filter(function(t){ return !t.done && t.pet === c.getAttribute("data-pet"); }).length;
+    c.querySelector("[data-left]").textContent = n ? n + (n === 1 ? " task left" : " tasks left") : "All done today";
+  });
+  var vals = [4,5,3,5,4,5,done], names = ["M","T","W","T","F","S","S"], full = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], out = "", total = 0;
+  var max = Math.max.apply(null, vals);
+  vals.forEach(function(v, k){
+    total += v;
+    out += '<div class="col' + (k === 6 ? " now" : "") + '"><b>' + v + '</b><i style="height:' + Math.round(v / max * 110) + 'px"></i><span>' + names[k] + '</span></div>';
+  });
+  $("[data-week]").innerHTML = out;
+  $("[data-week]").setAttribute("aria-label", vals.map(function(v, k){ return full[k] + " " + v; }).join(", "));
+  $("[data-total]").textContent = total;
+}
+function row(t){
+  var li = document.createElement("li"); li.setAttribute("data-id", t.id);
+  var b = document.createElement("button"); b.type = "button"; b.className = "task " + t.kind; b.setAttribute("role", "switch");
+  b.innerHTML = '<span class="shape"><svg width="26" height="26" aria-hidden="true"><use data-icon/></svg></span><span class="body"><span class="tt"></span><span class="tm"></span></span><span class="sw" aria-hidden="true"><i><svg><use href="#material-check"/></svg></i></span>';
+  b.querySelector(".tt").textContent = t.title;
+  b.addEventListener("click", function(){
+    var was = t.done; t.done = !was; paint();
+    if (t.done) snack("Done: " + t.title, function(){ t.done = false; paint(); snack("Undone: " + t.title); focusTask(t.id); });
+    else snack("Not done: " + t.title);
+  });
+  li.appendChild(b); list.appendChild(li);
+}
+function focusTask(id){ var b = list.querySelector('li[data-id="' + id + '"] button'); if (b) b.focus(); }
+function paint(){
+  var shown = [];
+  tasks.forEach(function(t){
+    var li = list.querySelector('li[data-id="' + t.id + '"]'), b = li.firstChild;
+    b.setAttribute("aria-checked", t.done);
+    b.querySelector("[data-icon]").setAttribute("href", "#material-" + (t.done ? "check" : t.kind));
+    b.querySelector(".tm").textContent = t.time + (t.done ? " \u00b7 Done" : "");
+    li.hidden = filter !== "all" && filter !== t.kind;
+    li.className = "";
+    if (!li.hidden) shown.push(li);
+  });
+  if (shown.length) { shown[0].className += " first"; shown[shown.length - 1].className += " final"; }
+  $("[data-empty]").hidden = shown.length > 0;
+  counts();
+}
+function setFilter(f){
+  filter = f;
+  $$("[data-filter]").forEach(function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-filter") === f); });
+  paint();
+}
+function go(v){
+  $$("[data-screen]").forEach(function(s){ s.hidden = s.getAttribute("data-screen") !== v; });
+  $$("[data-go]").forEach(function(b){
+    if (b.getAttribute("data-go") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+$$("[data-filter]").forEach(function(c){
+  c.addEventListener("click", function(){
+    var f = c.getAttribute("data-filter"); setFilter(f);
+    snack(f === "all" ? "Showing all tasks" : "Showing " + c.textContent.trim().toLowerCase() + " tasks");
+  });
+});
+$$("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ hideSnack(); go(b.getAttribute("data-go")); }); });
+$$("[data-pet]").forEach(function(c){
+  c.addEventListener("click", function(){
+    var n = c.getAttribute("data-pet");
+    var next = tasks.filter(function(t){ return !t.done && t.pet === n; })[0];
+    snack(next ? n + " is next: " + next.title + ", " + next.time : n + " is all set for today");
+  });
+});
+fab.addEventListener("click", function(){
+  go("today");
+  var idea = ideas.filter(function(i){ return !tasks.some(function(t){ return t.title === i[1]; }); })[0];
+  if (!idea) { snack("No more task ideas today"); return; }
+  var t = make(idea[0], idea[1], idea[2], idea[3], false);
+  tasks.push(t); row(t); setFilter("all");
+  snack("Added: " + t.title, function(){
+    tasks.splice(tasks.indexOf(t), 1);
+    list.removeChild(list.querySelector('li[data-id="' + t.id + '"]'));
+    paint(); snack("Removed: " + t.title); fab.focus();
+  });
+});
+tasks.forEach(row);
+paint();
+})();</script>
+</div>
+
+<div class="wholepane" data-look="glass" hidden>
+<!-- ── Night Glass: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Night Glass */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-glass{overflow-wrap:normal;box-sizing:content-box}
+#look-glass :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-glass{container-type:inline-size;position:relative;isolation:isolate;color-scheme:dark;overflow:clip;background:#070a1c;color:#f5f7ff;border-radius:24px;font:400 19px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;text-align:left;letter-spacing:normal;-webkit-text-size-adjust:100%}
+#look-glass *,#look-glass *::before,#look-glass *::after{box-sizing:border-box}
+#look-glass h2,#look-glass h3,#look-glass p,#look-glass ul,#look-glass li{margin:0;padding:0;max-width:none}
+#look-glass ul{list-style:none}
+#look-glass h2,#look-glass h3{font-family:"Avenir Next",Avenir,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.15;color:#f5f7ff;text-align:left}
+#look-glass h2{font-size:30px}
+#look-glass button{appearance:none;-webkit-appearance:none;margin:0;font:600 19px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:normal;color:#f5f7ff;background:transparent;border:1px solid rgba(255,255,255,.55);border-radius:999px;min-height:48px;padding:10px 20px;cursor:pointer;text-align:center;touch-action:manipulation;transition:background-color .2s,border-color .2s,transform .2s;scroll-margin-bottom:100px}
+#look-glass button:active{transform:scale(.97)}
+#look-glass button:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
+#look-glass [hidden]{display:none!important}
+#look-glass svg{display:block;flex:none}
+
+/* aurora behind everything */
+#look-glass .g-sky{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
+#look-glass .g-au{position:absolute;border-radius:50%;animation:glass-drift 12s ease-in-out infinite alternate}
+#look-glass .g-au1{width:78%;height:620px;left:-22%;top:-190px;background:radial-gradient(closest-side,rgba(0,128,255,.85),rgba(0,128,255,0))}
+#look-glass .g-au2{width:70%;height:600px;right:-18%;top:-90px;background:radial-gradient(closest-side,rgba(139,0,255,.9),rgba(139,0,255,0));animation-delay:-4s}
+#look-glass .g-au3{width:72%;height:520px;left:14%;bottom:-200px;background:radial-gradient(closest-side,rgba(32,178,170,.9),rgba(32,178,170,0));animation-delay:-8s}
+#look-glass .g-au4{width:46%;height:380px;right:-8%;bottom:-90px;background:radial-gradient(closest-side,rgba(255,20,147,.6),rgba(255,20,147,0));animation-delay:-2s}
+#look-glass .g-dust{position:absolute;left:0;top:0;right:0;bottom:0;opacity:.5;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 130px 90px,#dfe8ff,transparent),radial-gradient(1.5px 1.5px at 90px 170px,#fff,transparent),radial-gradient(1px 1px at 190px 40px,#fff,transparent);background-size:230px 210px}
+@keyframes glass-drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(9%,6%,0) scale(1.15)}}
+
+#look-glass .g-wrap{position:relative;z-index:1;padding:20px 20px 14px}
+#look-glass .g-glass{background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 55%),rgba(11,15,40,.58);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px rgba(2,4,20,.38)}
+
+#look-glass .g-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#look-glass .g-brand{display:flex;align-items:center;gap:12px}
+#look-glass .g-mark{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#8cf0e4}
+#look-glass .g-count{display:flex;align-items:center;gap:10px;border-radius:999px;padding:6px 18px 6px 8px;font-weight:600;font-variant-numeric:tabular-nums}
+#look-glass .g-ring circle{fill:none;stroke-width:5}
+#look-glass .g-ring .g-track{stroke:rgba(255,255,255,.22)}
+#look-glass .g-ring .g-fill{stroke:#8cf0e4;stroke-linecap:round;transition:stroke-dashoffset .3s}
+
+#look-glass .g-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:12px 24px;border-radius:28px;padding:16px 28px 16px 16px}
+#look-glass .g-chart{width:100%;height:300px}
+#look-glass .g-chart.g-in{animation:glass-in .25s ease-out}
+@keyframes glass-in{from{opacity:.2}to{opacity:1}}
+#look-glass .g-season{display:flex;align-items:center;gap:8px;font-size:17px;color:#dbe4ff}
+#look-glass .g-hero h3{font-size:42px;margin:4px 0 6px}
+#look-glass .g-fact{font-size:20px;color:#f5f7ff;min-height:3em}
+#look-glass .g-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#look-glass .g-acts button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#look-glass button.g-primary{background:#8cf0e4;border:2px solid #8cf0e4;color:#04161d;font-weight:700;min-height:52px;padding:12px 28px}
+#look-glass button.g-primary[aria-pressed="true"]{background:rgba(140,240,228,.14);color:#f5f7ff}
+#look-glass .g-acts button[aria-pressed="true"] .g-off,#look-glass .g-acts button[aria-pressed="false"] .g-on{display:none}
+#look-glass button.g-soft[aria-pressed="true"]{background:rgba(255,255,255,.18);border:2px solid #fff;padding:9px 19px}
+#look-glass .g-say{font-size:17px;color:#dbe4ff;min-height:1.5em;margin-top:10px}
+
+#look-glass .g-picks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+#look-glass .g-picks button{border-color:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:20px;padding:10px 4px 8px;min-height:128px}
+#look-glass .g-picks button[aria-pressed="true"]{border:3px solid #fff;padding:8px 2px 6px;background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.04)),rgba(11,15,40,.62);box-shadow:0 0 22px rgba(140,240,228,.45)}
+#look-glass .g-mini{width:78px;height:58px}
+#look-glass .g-name{font-size:17px;white-space:nowrap}
+#look-glass .g-state{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:400;color:#dbe4ff}
+#look-glass .g-state.g-yes{color:#a6fbef;font-weight:700}
+
+#look-glass .g-panel{border-radius:28px;padding:22px 24px;min-height:452px}
+#look-glass .g-panel h3{font-size:30px;margin-bottom:4px}
+#look-glass .g-lead{color:#dbe4ff;margin-bottom:14px}
+#look-glass .g-list{display:grid;gap:10px;margin-bottom:16px}
+#look-glass .g-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background:rgba(255,255,255,.04)}
+#look-glass .g-row-t{flex:1 1 140px;min-width:0;line-height:1.3}
+#look-glass .g-row-t b{display:block;font-size:20px}
+#look-glass .g-row-t span{font-size:17px;color:#dbe4ff}
+#look-glass .g-row-b{display:flex;gap:8px;flex-wrap:wrap}
+#look-glass .g-tip{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:18px;padding:12px 16px;min-height:60px;font-weight:400}
+#look-glass .g-tip[aria-pressed="true"]{background:rgba(140,240,228,.14);border:2px solid #8cf0e4;padding:11px 15px}
+#look-glass .g-box{width:28px;height:28px;border:2px solid rgba(255,255,255,.75);border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+#look-glass .g-tip[aria-pressed="true"] .g-box{background:#8cf0e4;border-color:#8cf0e4;color:#04161d}
+#look-glass .g-tip[aria-pressed="false"] .g-box svg{visibility:hidden}
+#look-glass .g-empty{border:2px dashed rgba(255,255,255,.55);border-radius:18px;padding:28px 20px;text-align:center;margin-bottom:16px}
+
+#look-glass .g-dock{position:-webkit-sticky;position:sticky;bottom:10px;z-index:3;display:flex;gap:6px;width:-webkit-fit-content;width:fit-content;max-width:100%;margin:16px auto 0;padding:6px;border-radius:999px;background:rgba(11,15,40,.78)}
+#look-glass .g-dock button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:128px;min-height:52px;border:2px solid transparent;padding:8px 18px;font-weight:500}
+#look-glass .g-dock button[aria-current="page"]{border-color:#fff;background:rgba(255,255,255,.16);font-weight:700}
+
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+#look-glass .g-glass{background:#131938}
+}
+@container (max-width:760px){
+#look-glass .g-picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+#look-glass .g-hero{grid-template-columns:minmax(0,1fr);padding:12px 18px 18px}
+#look-glass .g-chart{height:260px}
+#look-glass .g-fact{min-height:0}
+}
+@container (max-width:560px){
+#look-glass .g-wrap{padding:14px 10px 10px}
+#look-glass h2{font-size:26px}
+#look-glass .g-hero h3{font-size:34px}
+#look-glass .g-chart{height:220px}
+#look-glass .g-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#look-glass .g-panel{padding:18px 12px;min-height:420px}
+#look-glass .g-acts button{flex:1 1 130px}
+#look-glass .g-dock{width:100%}
+#look-glass .g-dock button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px 4px;font-size:16px;border-radius:999px}
+}
+@media (prefers-reduced-motion:reduce){
+#look-glass .g-au,#look-glass .g-chart.g-in{animation:none}
+#look-glass button,#look-glass .g-ring .g-fill{transition:none}
+#look-glass button:active{transform:none}
+}
+</style>
+<div class="look-app" id="look-glass">
+<svg style="display:none" aria-hidden="true">
+<symbol id="glass-logo" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.4z"/></symbol>
+<symbol id="glass-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="glass-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+<symbol id="glass-mark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
+<symbol id="glass-marked" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
+<symbol id="glass-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="glass-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1 .8 1.7h6c0-.7.2-1.2.8-1.7A6.5 6.5 0 0 0 12 2.5z"/></g></symbol>
+</svg>
+<div class="g-sky" aria-hidden="true"><div class="g-au g-au1"></div><div class="g-au g-au2"></div><div class="g-au g-au3"></div><div class="g-au g-au4"></div><div class="g-dust"></div></div>
+<div class="g-wrap">
+  <div class="g-head">
+    <div class="g-brand"><span class="g-mark g-glass" aria-hidden="true"><svg width="28" height="28"><use href="#glass-logo"/></svg></span><h2>Star Finder</h2></div>
+    <div class="g-count g-glass"><svg class="g-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle class="g-track" cx="20" cy="20" r="16"/><circle class="g-fill" cx="20" cy="20" r="16" stroke-dasharray="100.53" stroke-dashoffset="67" transform="rotate(-90 20 20)"/></svg><span class="g-countxt">2 of 6 seen</span></div>
+  </div>
+
+  <div data-screen="sky">
+    <div class="g-hero g-glass">
+      <svg class="g-chart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+      <div>
+        <p class="g-season"><svg width="20" height="20" aria-hidden="true"><use href="#glass-moon"/></svg><span></span></p>
+        <h3 class="g-title"></h3>
+        <p class="g-fact"></p>
+        <div class="g-acts">
+          <button type="button" class="g-primary" data-act="seen" aria-pressed="false"><svg class="g-off" width="22" height="22" aria-hidden="true"><use href="#glass-eye"/></svg><svg class="g-on" width="22" height="22" aria-hidden="true"><use href="#glass-check"/></svg>Seen it</button>
+          <button type="button" class="g-soft" data-act="save" aria-pressed="false"><svg class="g-off" width="22" height="22" aria-hidden="true"><use href="#glass-mark"/></svg><svg class="g-on" width="22" height="22" aria-hidden="true"><use href="#glass-marked"/></svg>Save</button>
+        </div>
+        <p class="g-say" aria-live="polite">Pick a star picture below.</p>
+      </div>
+    </div>
+    <div class="g-picks" role="group" aria-label="Pick a star picture"></div>
+  </div>
+
+  <div data-screen="saved" hidden>
+    <div class="g-panel g-glass">
+      <h3 tabindex="-1">Saved</h3>
+      <p class="g-lead g-savedlead" aria-live="polite"></p>
+      <ul class="g-list g-savedlist"></ul>
+      <div class="g-empty">Nothing saved yet. Tap Save on a star picture to keep it here.</div>
+      <div class="g-acts"><button type="button" class="g-primary" data-go="sky">Go to the sky</button></div>
+    </div>
+  </div>
+
+  <div data-screen="tips" hidden>
+    <div class="g-panel g-glass">
+      <h3 tabindex="-1">Before you look up</h3>
+      <p class="g-lead g-tiplead" aria-live="polite">0 of 3 ready</p>
+      <ul class="g-list">
+        <li><button type="button" class="g-tip" aria-pressed="false"><span class="g-box" aria-hidden="true"><svg width="20" height="20"><use href="#glass-check"/></svg></span>Turn off bright lights near you.</button></li>
+        <li><button type="button" class="g-tip" aria-pressed="false"><span class="g-box" aria-hidden="true"><svg width="20" height="20"><use href="#glass-check"/></svg></span>Give your eyes 20 minutes in the dark.</button></li>
+        <li><button type="button" class="g-tip" aria-pressed="false"><span class="g-box" aria-hidden="true"><svg width="20" height="20"><use href="#glass-check"/></svg></span>Find an open spot with a wide sky.</button></li>
+      </ul>
+      <div class="g-acts"><button type="button" class="g-primary" data-go="sky">I'm ready</button></div>
+    </div>
+  </div>
+
+  <nav class="g-dock g-glass" aria-label="Star Finder">
+    <button type="button" data-go="sky" aria-current="page"><svg width="22" height="22" aria-hidden="true"><use href="#glass-logo"/></svg><span>Sky</span></button>
+    <button type="button" data-go="saved"><svg width="22" height="22" aria-hidden="true"><use href="#glass-mark"/></svg><span>Saved</span></button>
+    <button type="button" data-go="tips"><svg width="22" height="22" aria-hidden="true"><use href="#glass-bulb"/></svg><span>Tips</span></button>
+  </nav>
+</div>
+</div>
+<script>(function(){
+var root = document.getElementById("look-glass");
+if (!root) return;
+function q(s){ return root.querySelector(s); }
+function qa(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+var SKY = [
+ {name:"Orion", season:"Best in winter", fact:"Three stars in a row make the hunter's belt.",
+  stars:[[130,70,7,"#ffc09a"],[260,80,5],[195,32,3],[170,162,5],[196,150,5],[222,139,4],[150,262,4],[284,245,7,"#bfe0ff"]],
+  lines:[[2,0],[2,1],[0,3],[1,5],[3,4],[4,5],[3,6],[5,7]], seen:false, saved:false},
+ {name:"Big Dipper", season:"Best in spring", fact:"Part of the Great Bear. Two stars in its cup point to the North Star.",
+  stars:[[40,178,6],[104,126,5],[162,128,6],[220,146,3],[346,112,6],[338,200,5],[236,212,5]],
+  lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]], seen:true, saved:false},
+ {name:"Cassiopeia", season:"Best in fall", fact:"Five stars in a W shape, across the North Star from the Big Dipper.",
+  stars:[[45,92,5],[122,200,6],[200,135,6],[278,197,5],[355,70,4]],
+  lines:[[0,1],[1,2],[2,3],[3,4]], seen:true, saved:false},
+ {name:"Leo", season:"Best in spring", fact:"A backward question mark makes the lion's head and mane.",
+  stars:[[290,224,7,"#bfe0ff"],[282,170,4],[248,130,6],[262,82,4],[308,58,3],[342,88,5],[128,126,5],[134,198,4],[44,188,6]],
+  lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,8],[8,7],[7,0],[6,7]], seen:false, saved:true},
+ {name:"Scorpius", season:"Best in summer", fact:"A red star named Antares marks the scorpion's heart.",
+  stars:[[312,30,4],[330,66,5],[324,108,4],[250,104,8,"#ffc09a"],[222,138,4],[192,178,5],[184,218,4],[178,252,4],[136,268,4],[90,258,5],[68,226,4],[84,202,4],[110,190,6]],
+  lines:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12]], seen:false, saved:false},
+ {name:"Cygnus", season:"Best in summer", fact:"The swan is also called the Northern Cross. Deneb is its tail.",
+  stars:[[262,36,7,"#bfe0ff"],[206,114,6],[166,180,3],[112,264,5],[112,72,4],[66,36,3],[292,178,5],[346,236,4]],
+  lines:[[0,1],[1,2],[2,3],[5,4],[4,1],[1,6],[6,7]], seen:false, saved:false}
+];
+var cur = 0;
+function lines(c, w){
+  return c.lines.map(function(l){
+    var a = c.stars[l[0]], b = c.stars[l[1]];
+    return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#a9cbff" stroke-width="'+w+'" stroke-linecap="round" opacity=".85"/>';
+  }).join("");
+}
+function chart(c){
+  return lines(c, 2) + c.stars.map(function(s){
+    var col = s[3] || "#ffffff";
+    return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*2.6)+'" fill="'+col+'" opacity=".16"/><circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="'+col+'"/>';
+  }).join("");
+}
+function mini(c){
+  return '<svg class="g-mini" viewBox="10 0 380 300" aria-hidden="true">' + lines(c, 7) + c.stars.map(function(s){
+    return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*2.1)+'" fill="'+(s[3]||"#ffffff")+'"/>';
+  }).join("") + '</svg>';
+}
+var picks = q(".g-picks");
+SKY.forEach(function(c, i){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "g-glass"; b.setAttribute("data-i", i);
+  b.innerHTML = mini(c) + '<span class="g-name">'+c.name+'</span><span class="g-state"></span>';
+  picks.appendChild(b);
+});
+function seenCount(){ return SKY.filter(function(c){ return c.seen; }).length; }
+function paint(){
+  var c = SKY[cur], n = seenCount();
+  q(".g-title").textContent = c.name;
+  q(".g-fact").textContent = c.fact;
+  q(".g-season span").textContent = c.season;
+  q('[data-act="seen"]').setAttribute("aria-pressed", c.seen);
+  q('[data-act="save"]').setAttribute("aria-pressed", c.saved);
+  qa(".g-picks button").forEach(function(b, i){
+    b.setAttribute("aria-pressed", i === cur);
+    var s = b.querySelector(".g-state");
+    s.className = "g-state" + (SKY[i].seen ? " g-yes" : "");
+    s.innerHTML = SKY[i].seen ? '<svg width="16" height="16" aria-hidden="true"><use href="#glass-check"/></svg>Seen' : 'Not yet';
+  });
+  q(".g-countxt").textContent = n + " of 6 seen";
+  q(".g-ring .g-fill").setAttribute("stroke-dashoffset", (100.53 * (1 - n / 6)).toFixed(2));
+  q(".g-ring .g-fill").style.visibility = n ? "visible" : "hidden";
+}
+function drawChart(){
+  var c = SKY[cur], svg = q(".g-chart");
+  svg.innerHTML = chart(c);
+  svg.setAttribute("aria-label", c.name + ": " + c.stars.length + " stars joined by lines");
+  svg.setAttribute("class", "g-chart");
+  void svg.getBoundingClientRect();
+  svg.setAttribute("class", "g-chart g-in");
+}
+function say(t){ q(".g-say").textContent = t; }
+function paintSaved(){
+  var list = SKY.map(function(c, i){ return {c:c, i:i}; }).filter(function(x){ return x.c.saved; });
+  q(".g-savedlist").innerHTML = list.map(function(x){
+    return '<li class="g-row">' + mini(x.c) + '<span class="g-row-t"><b>'+x.c.name+'</b><span>'+x.c.season+'</span></span><span class="g-row-b"><button type="button" data-show="'+x.i+'" aria-label="Show '+x.c.name+'">Show</button><button type="button" data-drop="'+x.i+'" aria-label="Remove '+x.c.name+'">Remove</button></span></li>';
+  }).join("");
+  q(".g-empty").hidden = list.length > 0;
+  q(".g-savedlead").textContent = list.length === 1 ? "1 star picture saved" : list.length + " star pictures saved";
+}
+function go(name, focus){
+  qa("[data-screen]").forEach(function(s){ s.hidden = s.getAttribute("data-screen") !== name; });
+  qa(".g-dock button").forEach(function(b){
+    if (b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (name === "saved") paintSaved();
+  if (focus) { var h = q('[data-screen="'+name+'"] h3'); if (h) { h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); } }
+}
+root.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (!b || !root.contains(b)) return;
+  var c = SKY[cur];
+  if (b.hasAttribute("data-i")) {
+    cur = +b.getAttribute("data-i"); paint(); drawChart(); say("Showing " + SKY[cur].name + ".");
+  } else if (b.getAttribute("data-act") === "seen") {
+    c.seen = !c.seen; paint();
+    var n = seenCount();
+    say(c.seen ? (n === 6 ? "All 6 seen. Great looking!" : c.name + " seen. " + n + " of 6.") : c.name + " unmarked. " + n + " of 6.");
+  } else if (b.getAttribute("data-act") === "save") {
+    c.saved = !c.saved; paint(); say(c.saved ? c.name + " saved." : c.name + " removed from Saved.");
+  } else if (b.hasAttribute("data-go")) {
+    go(b.getAttribute("data-go"), !b.parentNode.classList.contains("g-dock"));
+  } else if (b.hasAttribute("data-show")) {
+    cur = +b.getAttribute("data-show"); paint(); drawChart(); go("sky", true); say("Showing " + SKY[cur].name + ".");
+  } else if (b.hasAttribute("data-drop")) {
+    SKY[+b.getAttribute("data-drop")].saved = false; paint(); paintSaved();
+    var h = q('[data-screen="saved"] h3'); h.focus({preventScroll:true});
+  } else if (b.classList.contains("g-tip")) {
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+    q(".g-tiplead").textContent = qa('.g-tip[aria-pressed="true"]').length + " of 3 ready";
+  }
+});
+paint(); drawChart();
+})();</script>
+</div>
+
+<div class="wholepane" data-look="bauhaus" hidden>
+<!-- ── Bauhaus Blocks: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Bauhaus Blocks */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-bauhaus{overflow-wrap:normal;box-sizing:content-box}
+#look-bauhaus :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-bauhaus{--bg:#f0f0f0;--paper:#ffffff;--ink:#121212;--line:#121212;--shadow:#121212;--muted:#e0e0e0;--dim:#474747;--red:#d02020;--blue:#1040c0;--yellow:#f0c020;--white:#ffffff;--ring:#1040c0;--dot:#c4c4c4;
+container-type:inline-size;color-scheme:light;background:var(--bg);color:var(--ink);font:500 19px/1.45 Futura,"Century Gothic","Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;text-align:left;letter-spacing:normal;-webkit-text-size-adjust:100%}
+@media (prefers-color-scheme:dark){
+#look-bauhaus{--bg:#141414;--paper:#1f1f1f;--ink:#f2efe8;--line:#f2efe8;--shadow:#8d8a84;--muted:#2e2e2e;--dim:#c9c6bf;--red:#c92626;--blue:#2752cc;--yellow:#e8b81c;--white:#e6e3dc;--ring:#f0c020;--dot:#3a3a3a;color-scheme:dark}
+}
+#look-bauhaus *,#look-bauhaus *::before,#look-bauhaus *::after{box-sizing:border-box}
+#look-bauhaus h2,#look-bauhaus h3,#look-bauhaus p,#look-bauhaus ol,#look-bauhaus ul,#look-bauhaus li{margin:0;padding:0;max-width:none}
+#look-bauhaus ol,#look-bauhaus ul{list-style:none}
+#look-bauhaus h2,#look-bauhaus h3{font-family:Futura,"Century Gothic","Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+#look-bauhaus svg{display:block;flex:none}
+#look-bauhaus [hidden]{display:none!important}
+#look-bauhaus button{appearance:none;-webkit-appearance:none;margin:0;font:800 19px/1.15 Futura,"Century Gothic","Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;text-transform:uppercase;letter-spacing:0;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:0;min-height:48px;min-width:48px;padding:10px 16px;box-shadow:4px 4px 0 var(--shadow);cursor:pointer;transition:none;touch-action:manipulation;text-align:center}
+#look-bauhaus button:active{transform:translate(4px,4px);box-shadow:none}
+#look-bauhaus button:focus-visible,#look-bauhaus h3:focus-visible{outline:4px solid var(--ring);outline-offset:5px}
+#look-bauhaus button.b-pill{border-radius:9999px;padding:12px 34px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#look-bauhaus button.b-go{background:var(--red);color:#fff}
+#look-bauhaus button[aria-disabled="true"]{cursor:default}
+#look-bauhaus button.b-go[aria-disabled="true"]{background:var(--muted);color:var(--dim);box-shadow:none;transform:none}
+
+#look-bauhaus .b-frame{border:2px solid var(--line)}
+#look-bauhaus .b-head{display:grid;grid-template-columns:168px minmax(0,1fr) 200px;border-bottom:2px solid var(--line)}
+#look-bauhaus .b-logo{background:var(--yellow);color:#121212;display:flex;align-items:center;justify-content:center;border-right:2px solid var(--line);min-height:92px}
+#look-bauhaus .b-name{display:flex;align-items:center;padding:12px 24px}
+#look-bauhaus .b-name h2{font-size:46px}
+#look-bauhaus .b-score{background:var(--blue);color:#fff;border-left:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;text-transform:uppercase;font-weight:800;padding:8px}
+#look-bauhaus .b-score span{font-size:17px;letter-spacing:.06em}
+#look-bauhaus .b-score b{font-size:38px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+
+#look-bauhaus .b-body{display:grid;grid-template-columns:168px minmax(0,1fr)}
+#look-bauhaus .b-menu{border-right:2px solid var(--line);display:flex;flex-direction:column;gap:18px;padding:20px 18px 18px 16px;background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:14px 14px}
+#look-bauhaus .b-tab{width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
+#look-bauhaus .b-tab[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--line)}
+#look-bauhaus .b-tab i{display:block;width:34px;height:6px;background:transparent}
+#look-bauhaus .b-tab[aria-current="page"] i{background:var(--yellow)}
+#look-bauhaus .b-art{margin-top:auto;align-self:center}
+#look-bauhaus .b-main{padding:20px 26px 24px 22px;min-width:0;min-height:520px}
+
+#look-bauhaus .b-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);margin-bottom:20px;background:var(--paper)}
+#look-bauhaus .b-steps li{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-weight:900;text-transform:uppercase;border-left:2px solid var(--line);margin:0}
+#look-bauhaus .b-steps li:first-child{border-left:0}
+#look-bauhaus .b-steps li.b-now{background:var(--yellow);color:#121212}
+#look-bauhaus .b-steps li.b-ok{background:var(--blue);color:#fff}
+#look-bauhaus .b-steps li.b-no{background:var(--red);color:#fff}
+#look-bauhaus .b-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#look-bauhaus .b-kick{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
+#look-bauhaus .b-q{font-size:36px;min-height:2em;display:flex;align-items:center}
+#look-bauhaus .b-answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px;padding-right:4px}
+#look-bauhaus .b-answers button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;min-height:216px;padding:56px 6px 16px}
+#look-bauhaus .b-answers button.b-c0{background:var(--red);color:#fff}
+#look-bauhaus .b-answers button.b-c1{background:var(--blue);color:#fff}
+#look-bauhaus .b-answers button.b-c2{background:var(--yellow);color:#121212}
+#look-bauhaus .b-answers button.b-c3{background:var(--white);color:#121212}
+#look-bauhaus .b-answers button.b-off:active{transform:none;box-shadow:4px 4px 0 var(--shadow)}
+#look-bauhaus .b-answers button.b-picked,#look-bauhaus .b-answers button.b-picked:active{transform:translate(4px,4px);box-shadow:none}
+#look-bauhaus .b-shape{width:96px;height:96px;fill:currentColor}
+#look-bauhaus .b-tag{position:absolute;left:8px;right:8px;top:8px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;background:#fff;color:#121212;border:2px solid #121212;font-size:17px;font-weight:900;white-space:nowrap}
+#look-bauhaus .b-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding-right:4px}
+#look-bauhaus .b-say{font-weight:800;flex:1 1 240px}
+
+#look-bauhaus .b-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);border:2px solid var(--line);box-shadow:4px 4px 0 var(--shadow);margin-right:4px;background:var(--paper)}
+#look-bauhaus .b-big{background:var(--yellow);color:#121212;border-right:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 8px;min-height:300px;font-weight:900;text-transform:uppercase}
+#look-bauhaus .b-big b{font-size:104px;font-size:clamp(64px,12cqw,104px);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+#look-bauhaus .b-endtxt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:26px}
+#look-bauhaus .b-endtxt h3{font-size:38px}
+
+#look-bauhaus .b-h{font-size:36px;margin-bottom:16px}
+#look-bauhaus .b-best{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--red);color:#fff;border:2px solid var(--line);padding:12px 18px;font-weight:900;text-transform:uppercase;margin-right:4px}
+#look-bauhaus .b-best b{font-size:30px}
+#look-bauhaus .b-rounds{margin:14px 4px 0 0}
+#look-bauhaus .b-rounds li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border:2px solid var(--line);background:var(--paper);padding:12px 16px;margin:0 0 -2px}
+#look-bauhaus .b-rounds li>b{min-width:110px;text-transform:uppercase;font-weight:900}
+#look-bauhaus .b-marks{display:flex;gap:4px}
+#look-bauhaus .b-marks span{width:28px;height:28px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--blue);color:#fff}
+#look-bauhaus .b-marks span.b-miss{background:var(--paper);color:var(--ink)}
+#look-bauhaus .b-rounds li>em{margin-left:auto;font-style:normal;font-weight:800}
+#look-bauhaus .b-empty{border:2px dashed var(--line);padding:34px 18px;text-align:center;font-weight:800;margin-right:4px}
+
+@container (max-width:860px){
+#look-bauhaus .b-answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#look-bauhaus .b-answers button{min-height:190px}
+}
+@container (max-width:560px){
+#look-bauhaus .b-head{grid-template-columns:76px minmax(0,1fr) 96px}
+#look-bauhaus .b-logo svg{width:60px;height:24px}
+#look-bauhaus .b-logo{min-height:84px}
+#look-bauhaus .b-name{padding:8px 10px}
+#look-bauhaus .b-name h2{font-size:28px}
+#look-bauhaus .b-score b{font-size:28px}
+#look-bauhaus .b-body{grid-template-columns:minmax(0,1fr)}
+#look-bauhaus .b-menu{flex-direction:row;border-right:0;border-bottom:2px solid var(--line);padding:12px 14px 14px 10px;gap:14px}
+#look-bauhaus .b-tab{flex:1 1 0;aspect-ratio:auto;min-height:88px;gap:6px}
+#look-bauhaus .b-art{display:none}
+#look-bauhaus .b-main{padding:14px 8px 18px 10px}
+#look-bauhaus .b-q,#look-bauhaus .b-h,#look-bauhaus .b-endtxt h3{font-size:27px}
+#look-bauhaus .b-answers{gap:12px}
+#look-bauhaus .b-answers button{min-height:168px;font-size:17px;padding:52px 2px 12px}
+#look-bauhaus .b-shape{width:68px;height:68px}
+#look-bauhaus .b-tag{left:4px;right:4px;top:4px;font-size:16px;gap:4px}
+#look-bauhaus .b-foot .b-pill{width:100%}
+#look-bauhaus .b-say{flex-basis:100%}
+#look-bauhaus .b-end{grid-template-columns:minmax(0,1fr)}
+#look-bauhaus .b-big{border-right:0;border-bottom:2px solid var(--line);min-height:200px}
+#look-bauhaus .b-big b{font-size:80px}
+#look-bauhaus .b-endtxt{padding:18px 16px}
+#look-bauhaus .b-endtxt .b-pill{width:100%}
+#look-bauhaus .b-rounds li>b{min-width:100%}
+}
+@container (max-width:290px){
+#look-bauhaus .b-answers{grid-template-columns:minmax(0,1fr)}
+#look-bauhaus .b-answers button{min-height:148px}
+}
+</style>
+<div class="look-app" id="look-bauhaus">
+<svg style="display:none" aria-hidden="true">
+<symbol id="bauhaus-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" d="M4 12.5l5.5 5.5L20 6.5"/></symbol>
+<symbol id="bauhaus-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="bauhaus-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l15 9-15 9z"/></symbol>
+<symbol id="bauhaus-bars" viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h5v9H3zM9.5 3h5v18h-5zM16 8h5v13h-5z"/></symbol>
+</svg>
+<div class="b-frame">
+  <div class="b-head">
+    <div class="b-logo" aria-hidden="true"><svg width="120" height="48" viewBox="0 0 120 48"><circle cx="20" cy="24" r="18" fill="#d02020" stroke="#121212" stroke-width="2"/><rect x="43" y="7" width="34" height="34" fill="#1040c0" stroke="#121212" stroke-width="2"/><path d="M101 6l18 35H83z" fill="#121212"/></svg></div>
+    <div class="b-name"><h2>Shape Quiz</h2></div>
+    <div class="b-score"><span>Score</span><b class="b-scoretxt">0 / 5</b></div>
+  </div>
+  <div class="b-body">
+    <nav class="b-menu" aria-label="Shape Quiz">
+      <button type="button" class="b-tab" data-go="quiz" aria-current="page"><svg width="30" height="30" aria-hidden="true"><use href="#bauhaus-play"/></svg>Quiz<i aria-hidden="true"></i></button>
+      <button type="button" class="b-tab" data-go="scores"><svg width="30" height="30" aria-hidden="true"><use href="#bauhaus-bars"/></svg>Scores<i aria-hidden="true"></i></button>
+      <svg class="b-art" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><rect x="1" y="55" width="54" height="54" fill="#1040c0"/><circle cx="82" cy="82" r="27" fill="#d02020"/><path d="M55 1l27 54H28z" fill="#f0c020"/></svg>
+    </nav>
+    <div class="b-main">
+      <div data-screen="quiz">
+        <ol class="b-steps" aria-label="Progress"></ol>
+        <div class="b-play">
+          <p class="b-kick"></p>
+          <h3 class="b-q" tabindex="-1"></h3>
+          <div class="b-answers" role="group" aria-label="Answers"></div>
+          <div class="b-foot">
+            <p class="b-say" aria-live="polite"></p>
+            <button type="button" class="b-pill b-go b-next" aria-disabled="true">Next</button>
+          </div>
+        </div>
+        <div class="b-done" hidden>
+          <div class="b-end">
+            <div class="b-big"><b class="b-final">0/5</b><span>Right</span></div>
+            <div class="b-endtxt">
+              <h3 tabindex="-1" class="b-cheer"></h3>
+              <p class="b-endsay" aria-live="polite"></p>
+              <button type="button" class="b-pill b-go b-again">Play again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-screen="scores" hidden>
+        <h3 class="b-h" tabindex="-1">Your scores</h3>
+        <div class="b-best"><span>Best round</span><b></b></div>
+        <ul class="b-rounds"></ul>
+        <div class="b-empty">No rounds yet. Play one.</div>
+        <div class="b-foot">
+          <p class="b-say b-scoresay" aria-live="polite"></p>
+          <button type="button" class="b-pill b-clear">Clear scores</button>
+          <button type="button" class="b-pill b-go" data-go="quiz">Back to quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script>(function(){
+var root = document.getElementById("look-bauhaus");
+if (!root) return;
+function q(s){ return root.querySelector(s); }
+function qa(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+var SHAPES = {
+  Triangle:'<path d="M50 8L96 90H4z"/>',
+  Square:'<rect x="12" y="12" width="76" height="76"/>',
+  Rectangle:'<rect x="2" y="26" width="96" height="48"/>',
+  Rhombus:'<path d="M30 18H98L70 82H2z"/>',
+  Circle:'<circle cx="50" cy="50" r="44"/>',
+  Pentagon:'<path d="M50 4L97 38 79 94H21L3 38z"/>',
+  Hexagon:'<path d="M26 8h48l24 42-24 42H26L2 50z"/>'
+};
+var QS = [
+  {q:"Which shape has 3 sides?", a:["Square","Triangle","Circle","Hexagon"], c:1, why:"A triangle has 3 sides."},
+  {q:"Which shape has no corners?", a:["Triangle","Pentagon","Circle","Square"], c:2, why:"A circle has no corners."},
+  {q:"Which shape has 6 sides?", a:["Hexagon","Circle","Pentagon","Triangle"], c:0, why:"A hexagon has 6 sides."},
+  {q:"Which has 4 equal sides and 4 square corners?", a:["Rectangle","Rhombus","Triangle","Square"], c:3, why:"A square has both."},
+  {q:"Which shape has 5 sides?", a:["Hexagon","Pentagon","Square","Circle"], c:1, why:"A pentagon has 5 sides."}
+];
+var at = 0, picked = -1, done = [], finished = false;
+var rounds = [{n:1, marks:[1,0,1,1,0]}, {n:2, marks:[1,1,1,0,1]}], nextRound = 3, backup = null;
+function icon(id, s){ return '<svg width="'+s+'" height="'+s+'" aria-hidden="true"><use href="#bauhaus-'+id+'"/></svg>'; }
+function sum(m){ return m.reduce(function(t,x){ return t+x; }, 0); }
+function steps(){
+  var h = "";
+  for (var i = 0; i < 5; i++) {
+    var cls = "", inner = String(i+1), word = "Question " + (i+1) + ", not yet";
+    if (i < done.length) {
+      cls = done[i] ? "b-ok" : "b-no"; inner = (i+1) + icon(done[i] ? "check" : "x", 20);
+      word = "Question " + (i+1) + (done[i] ? ", right" : ", missed");
+    } else if (i === at && !finished) { cls = "b-now"; word = "Question " + (i+1) + ", now"; inner = icon("play", 16) + (i+1); }
+    h += '<li class="'+cls+'"'+(cls === "b-now" ? ' aria-current="step"' : '')+'><span aria-hidden="true" style="display:flex;align-items:center;gap:6px">'+inner+'</span><span class="b-sr">'+word+'</span></li>';
+  }
+  q(".b-steps").innerHTML = h;
+  q(".b-scoretxt").textContent = sum(done) + " / 5";
+}
+function ask(){
+  var Q = QS[at];
+  picked = -1;
+  q(".b-kick").textContent = "Question " + (at+1) + " of 5";
+  q(".b-q").textContent = Q.q;
+  q(".b-answers").innerHTML = Q.a.map(function(name, i){
+    return '<button type="button" class="b-c'+i+'" data-a="'+i+'"><svg class="b-shape" viewBox="0 0 100 100" aria-hidden="true">'+SHAPES[name]+'</svg><span>'+name+'</span></button>';
+  }).join("");
+  q(".b-say").textContent = "Tap a block.";
+  var n = q(".b-next");
+  n.setAttribute("aria-disabled", "true");
+  n.textContent = at === 4 ? "See score" : "Next";
+  steps();
+}
+function answer(i){
+  if (picked > -1) return;
+  picked = i;
+  var Q = QS[at], ok = i === Q.c;
+  done.push(ok ? 1 : 0);
+  qa(".b-answers button").forEach(function(b, j){
+    b.classList.add("b-off");
+    b.setAttribute("aria-disabled", "true");
+    var tag = "";
+    if (j === i) { b.classList.add("b-picked"); tag = ok ? icon("check",20)+"Right" : icon("x",20)+"Not it"; }
+    else if (j === Q.c) tag = icon("check",20)+"Answer";
+    if (tag) b.insertAdjacentHTML("afterbegin", '<span class="b-tag">'+tag+'</span>');
+  });
+  q(".b-say").textContent = (ok ? "Right. " : "Not it. ") + Q.why;
+  q(".b-next").setAttribute("aria-disabled", "false");
+  steps();
+}
+function end(){
+  finished = true;
+  var s = sum(done);
+  rounds.push({n:nextRound++, marks:done.slice()});
+  backup = null;
+  q(".b-final").textContent = s + "/5";
+  q(".b-cheer").textContent = s === 5 ? "All five!" : s >= 3 ? "Nice work" : "Good try";
+  q(".b-endsay").textContent = "You got " + s + " of 5. This round is saved in Scores.";
+  q(".b-play").hidden = true; q(".b-done").hidden = false;
+  steps();
+  q(".b-cheer").focus({preventScroll:true});
+}
+function scores(){
+  var best = rounds.reduce(function(m, r){ return Math.max(m, sum(r.marks)); }, 0);
+  q(".b-best b").textContent = rounds.length ? best + " of 5" : "None";
+  q(".b-rounds").innerHTML = rounds.slice().reverse().map(function(r){
+    return '<li><b>Round '+r.n+'</b><span class="b-marks" aria-hidden="true">'+r.marks.map(function(m){
+      return '<span class="'+(m ? "" : "b-miss")+'">'+icon(m ? "check" : "x", 18)+'</span>';
+    }).join("")+'</span><em>'+sum(r.marks)+' of 5</em></li>';
+  }).join("");
+  q(".b-empty").hidden = rounds.length > 0;
+  var c = q(".b-clear");
+  c.textContent = backup ? "Undo" : "Clear scores";
+  c.hidden = !rounds.length && !backup;
+}
+function go(name){
+  qa("[data-screen]").forEach(function(s){ s.hidden = s.getAttribute("data-screen") !== name; });
+  qa(".b-tab").forEach(function(b){
+    if (b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (name === "scores") { q(".b-scoresay").textContent = ""; scores(); }
+}
+root.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null;
+  if (!b || !root.contains(b)) return;
+  if (b.hasAttribute("data-a")) answer(+b.getAttribute("data-a"));
+  else if (b.classList.contains("b-next")) {
+    if (picked < 0) { q(".b-say").textContent = "Tap a block first."; return; }
+    if (at === 4) end(); else { at++; ask(); q(".b-q").focus({preventScroll:true}); }
+  } else if (b.classList.contains("b-again")) {
+    at = 0; done = []; finished = false;
+    q(".b-done").hidden = true; q(".b-play").hidden = false;
+    ask(); q(".b-q").focus({preventScroll:true});
+  } else if (b.classList.contains("b-clear")) {
+    if (backup) { rounds = backup; backup = null; scores(); q(".b-scoresay").textContent = "Scores are back."; }
+    else { backup = rounds; rounds = []; scores(); q(".b-scoresay").textContent = "Scores cleared."; }
+  } else if (b.hasAttribute("data-go")) {
+    var fromTab = b.classList.contains("b-tab");
+    go(b.getAttribute("data-go"));
+    if (!fromTab) q(finished ? ".b-cheer" : ".b-q").focus({preventScroll:true});
+  }
+});
+ask();
+})();</script>
+</div>
+
+<div class="wholepane" data-look="sketch" hidden>
+<!-- ── Sketchbook: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Sketchbook */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-sketch{overflow-wrap:normal;box-sizing:content-box}
+#look-sketch :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-sketch{container-type:inline-size;--paper:#FDFBF7;--dot:#d8d1c3;--card:#FFFFFF;--ink:#2D2D2D;--muted:#4F4A44;--blue:#2D5DA1;--red:#B4232A;--marker:#FF4D4D;--note:#FFF9C4;--noteink:#2D2D2D;--old:#E5E0D8;--tape:rgba(205,188,146,.62);--drop:#2D2D2D;--btn:#C02A30;--btnink:#FFFFFF;--got:#FFF9C4;--gotink:#2D2D2D;--sk-ink:#2D2D2D;--sk-eye:#222222;--sk-crow:#45454F;--sk-crow2:#2F2F37;--sk-mask:#2D2D2D;
+  display:block;color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE","Comic Neue","Segoe UI",system-ui,sans-serif;font-size:20px;line-height:1.45;text-align:left}
+@media (prefers-color-scheme:dark){#look-sketch{--paper:#222A2D;--dot:rgba(255,255,255,.09);--card:#2C363A;--ink:#F1EFE6;--muted:#C9CEC6;--blue:#A9CBFF;--red:#FFABA2;--marker:#FF8A80;--note:#EBDD8A;--noteink:#25220F;--old:#3A464B;--tape:rgba(232,226,190,.30);--drop:#0B1012;--btn:#FF9F95;--btnink:#2A0F0C;--got:#273B52;--gotink:#F1EFE6;--sk-ink:#F1EFE6;--sk-eye:#14181A;--sk-crow:#646F7A;--sk-crow2:#515B66;--sk-mask:#20262A}}
+#look-sketch *{box-sizing:border-box}
+#look-sketch [hidden]{display:none!important}
+#look-sketch h2,#look-sketch h3,#look-sketch p,#look-sketch ul,#look-sketch ol{margin:0;padding:0}
+#look-sketch ul,#look-sketch ol{list-style:none}
+#look-sketch button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#look-sketch button:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+#look-sketch .page{background-color:var(--paper);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.7px);background-size:22px 22px;border:3px solid var(--ink);border-radius:18px 8px 22px 10px;padding:18px 24px 26px;overflow:hidden}
+#look-sketch .hand,#look-sketch .name,#look-sketch .tab,#look-sketch .bname,#look-sketch h3,#look-sketch .main,#look-sketch .count,#look-sketch .flag{font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Comic Neue","Marker Felt",casual,cursive;font-weight:700}
+#look-sketch .top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#look-sketch .mark{flex:none;width:58px;height:58px;display:grid;place-items:center;background:var(--note);color:var(--noteink);border:3px solid var(--ink);border-radius:50% 44% 52% 46%/46% 52% 44% 50%;transform:rotate(-4deg)}
+#look-sketch .mark svg{width:40px;height:40px}
+#look-sketch .name{position:relative;font-size:34px;line-height:1.2;padding-bottom:10px;min-width:0}
+#look-sketch .scrib{position:absolute;left:-4px;bottom:-2px;width:calc(100% + 8px);height:14px;color:var(--marker)}
+#look-sketch .tabs{display:flex;gap:14px;padding:0 14px;position:relative;z-index:1;align-items:flex-end}
+#look-sketch .tab{position:relative;min-height:54px;min-width:118px;padding:12px 18px 8px;background:var(--old);border:3px solid var(--ink);border-bottom-width:3px;border-radius:14px 20px 0 0/18px 14px 0 0;font-size:21px;margin-bottom:0;transform:rotate(-1deg)}
+#look-sketch .tab:nth-child(2){transform:rotate(1deg);border-radius:20px 12px 0 0}
+#look-sketch .tab::before{content:"";position:absolute;left:50%;top:-10px;width:46px;height:17px;margin-left:-23px;background:var(--tape);transform:rotate(-5deg)}
+#look-sketch .tab:nth-child(2)::before{transform:rotate(4deg)}
+#look-sketch .tab[aria-current="page"]{background:var(--card);border-bottom-color:var(--card);min-height:62px;margin-bottom:-3px;transform:none;text-decoration:underline wavy var(--marker) 2px;text-underline-offset:7px}
+#look-sketch .sheet{background:var(--card);border:3px solid var(--ink);border-radius:12px 22px 14px 26px/24px 12px 22px 14px;box-shadow:6px 6px 0 var(--drop);padding:26px 22px;min-height:482px}
+#look-sketch .hunt{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;align-items:start}
+#look-sketch .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+#look-sketch .board li{display:flex}
+#look-sketch .card{position:relative;width:100%;min-height:208px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:20px 8px 10px;background:var(--card);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--drop);transition:transform .18s,box-shadow .18s}
+#look-sketch .card:active{translate:4px 4px;box-shadow:0 0 0 var(--drop)}
+#look-sketch .c1{border-radius:15px 25px 20px 10px;transform:rotate(-1deg)}
+#look-sketch .c2{border-radius:24px 10px 16px 28px;transform:rotate(.8deg)}
+#look-sketch .c3{border-radius:10px 20px 30px 14px;transform:rotate(-.6deg)}
+#look-sketch .c4{border-radius:22px 14px 10px 24px;transform:rotate(1deg)}
+#look-sketch .c5{border-radius:12px 30px 14px 22px;transform:rotate(-.9deg)}
+#look-sketch .c6{border-radius:28px 12px 22px 12px;transform:rotate(.6deg)}
+#look-sketch .card.got{background:var(--got);color:var(--gotink)}
+#look-sketch .card.next{border-style:dashed;border-color:var(--blue);border-width:4px}
+#look-sketch .tape{position:absolute;top:-12px;left:50%;width:70px;height:23px;margin-left:-35px;background:var(--tape);pointer-events:none}
+#look-sketch .tape.a{transform:rotate(-6deg)}
+#look-sketch .tape.b{transform:rotate(5deg)}
+#look-sketch .tape.c{transform:rotate(-2deg);width:56px;margin-left:-28px}
+#look-sketch .tack{position:absolute;top:-10px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--marker);border:3px solid var(--ink);box-shadow:2px 3px 0 rgba(0,0,0,.25);pointer-events:none}
+#look-sketch .flag{display:none;position:absolute;top:6px;left:8px;align-items:center;gap:2px;color:var(--blue);font-size:18px;transform:rotate(-6deg)}
+#look-sketch .flag svg{width:22px;height:18px}
+#look-sketch .card.next .flag{display:flex}
+#look-sketch .card.next .tape,#look-sketch .card.next .tack{display:none}
+#look-sketch .bird{width:100%;max-width:142px;height:96px}
+#look-sketch .bname{font-size:22px;line-height:1.25}
+#look-sketch .state{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:6px;min-height:34px;font-size:19px;color:var(--muted)}
+#look-sketch .ck{display:none;width:36px;height:30px;color:var(--red);flex:none}
+#look-sketch .got .state{color:var(--gotink);font-weight:700;font-size:21px}
+#look-sketch .got .ck{display:block}
+#look-sketch .fresh .ck path{stroke-dasharray:90;animation:sketch-draw .3s ease-out}
+@keyframes sketch-draw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+#look-sketch .jiggle{animation:sketch-jiggle .3s ease-in-out}
+@keyframes sketch-jiggle{0%,100%{rotate:0deg}25%{rotate:-2.5deg}50%{rotate:2.5deg}75%{rotate:-2deg}}
+#look-sketch .side{display:flex;flex-direction:column;gap:18px;min-width:0}
+#look-sketch .note{position:relative;background:var(--note);color:var(--noteink);padding:24px 16px 16px;text-align:center;transform:rotate(1.2deg);border-radius:3px 3px 26px 4px/3px 3px 12px 4px;box-shadow:3px 5px 0 rgba(0,0,0,.22);border:2px solid var(--sk-mask)}
+#look-sketch .count{font-size:23px;line-height:1.3}
+#look-sketch .count b{font-size:52px;display:block;line-height:1.1}
+#look-sketch .tally{display:block;width:150px;height:36px;margin:6px auto}
+#look-sketch .nexttxt{font-size:19px}
+#look-sketch .btn{min-height:56px;width:100%;padding:8px 14px;border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:4px 4px 0 var(--drop);background:var(--card);transition:translate .15s,box-shadow .15s}
+#look-sketch .btn:active:not(:disabled){translate:4px 4px;box-shadow:0 0 0 var(--drop)}
+#look-sketch .btn:disabled{cursor:default;border-style:dashed;box-shadow:none;color:var(--muted)}
+#look-sketch .main{background:var(--btn);color:var(--btnink);min-height:68px;font-size:27px}
+#look-sketch .undo{display:flex;align-items:center;justify-content:center;gap:8px}
+#look-sketch .undo svg{width:28px;height:24px}
+#look-sketch .say{min-height:88px;font-size:19px;border-left:4px solid var(--blue);border-radius:6px 2px 8px 3px;padding:4px 0 4px 12px}
+#look-sketch h3{font-size:27px;line-height:1.3;margin-bottom:10px}
+#look-sketch .lines{max-width:640px;margin:0 auto}
+#look-sketch .found li{display:flex;align-items:center;gap:14px;min-height:64px;border-bottom:2px dashed var(--muted)}
+#look-sketch .found svg{width:76px;height:52px;flex:none}
+#look-sketch .found .num{width:38px;height:38px;flex:none;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50% 46% 52% 44%}
+#look-sketch .found b{font-size:22px}
+#look-sketch .left{margin-top:16px;color:var(--muted)}
+#look-sketch .empty{text-align:center;padding:34px 0}
+#look-sketch .empty svg{width:170px;height:118px;opacity:.9}
+#look-sketch .empty p{margin:8px 0 20px}
+#look-sketch .empty .btn{max-width:280px}
+#look-sketch .tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:22px}
+#look-sketch .tip{position:relative;background:var(--note);color:var(--noteink);padding:30px 18px 24px;border:2px solid var(--sk-mask);box-shadow:4px 5px 0 rgba(0,0,0,.22);transform:rotate(-1deg);border-radius:4px 4px 28px 4px/4px 4px 14px 4px}
+#look-sketch .tip:nth-child(2){transform:rotate(1deg);border-radius:4px 4px 4px 26px}
+#look-sketch .tip h3{font-size:24px}
+@container (max-width:780px){
+  #look-sketch .hunt{grid-template-columns:minmax(0,1fr)}
+  #look-sketch .side{order:-1}
+  #look-sketch .say{min-height:58px}
+  #look-sketch .tips{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:560px){
+  #look-sketch .page{padding:14px 10px 18px}
+  #look-sketch .name{font-size:25px}
+  #look-sketch .mark{width:48px;height:48px}
+  #look-sketch .mark svg{width:32px;height:32px}
+  #look-sketch .tabs{gap:6px;padding:0 6px}
+  #look-sketch .tab{min-width:0;flex:1;padding:12px 2px 8px;font-size:19px}
+  #look-sketch .sheet{padding:22px 12px}
+  #look-sketch .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  #look-sketch .card{min-height:186px;padding-left:4px;padding-right:4px}
+  #look-sketch .bird{height:80px}
+  #look-sketch .note{display:grid;grid-template-columns:1fr;padding:18px 10px 12px}
+  #look-sketch .count b{display:inline;font-size:36px}
+  #look-sketch .state{font-size:18px}
+  #look-sketch .ck{width:28px;height:24px}
+  #look-sketch .got .state{font-size:19px}
+}
+@container (max-width:270px){
+  #look-sketch .board{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){#look-sketch *{animation:none!important;transition:none!important}}
+</style>
+<div class="look-app" id="look-sketch">
+  <svg style="display:none" aria-hidden="true"><symbol id="sketch-robin" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38C29 23 49 17 58 28C73 30 92 38 113 31C106 44 99 51 89 54C80 68 58 73 45 64C35 58 31 50 30 38Z" fill="#a98f7a"/><path d="M32 40C42 38 56 43 63 52C68 62 60 69 52 68C40 65 33 55 32 40Z" fill="#f07c3e"/><path d="M57 39C72 37 87 43 99 43C91 57 68 60 57 39Z" fill="#86705f"/><path d="M68 49q11 3 20-2" fill="none"/><path d="M31 33L17 38L31 42Z" fill="#f4c542"/><circle cx="42" cy="32" r="3" style="fill:var(--sk-eye)" stroke="none"/><circle cx="41.1" cy="31" r="1" fill="#fff" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol><symbol id="sketch-sparrow" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M35 45C32 28 50 22 61 32C74 33 86 40 108 28C104 43 98 51 89 55C81 70 54 73 43 63C37 58 36 52 35 45Z" fill="#dcc29a"/><path d="M36 37C38 24 55 22 61 32C52 30 44 32 36 37Z" fill="#9a5a32"/><path d="M57 41C72 37 86 43 94 51C82 62 64 59 57 41Z" fill="#b9824e"/><path d="M66 46l12 6M72 43l12 7M64 52l9 4" fill="none"/><path d="M36 39L22 44L36 50Z" fill="#e8a93e"/><path d="M38 52q5 9 11 4" fill="none"/><circle cx="46" cy="39" r="3" style="fill:var(--sk-eye)" stroke="none"/><circle cx="45.1" cy="38" r="1" fill="#fff" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol><symbol id="sketch-crow" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 34C28 18 50 14 59 27C78 30 98 44 117 58L98 57L104 64C96 63 91 61 87 59C76 71 52 71 42 60C36 52 31 44 29 34Z" style="fill:var(--sk-crow)"/><path d="M56 37C76 36 94 46 105 56C86 62 66 57 56 37Z" style="fill:var(--sk-crow2)"/><path d="M31 25C22 25 12 30 7 36C16 36 24 38 31 40Z" style="fill:var(--sk-crow2)"/><circle cx="42" cy="29" r="4" fill="#fff"/><circle cx="41" cy="29" r="2" fill="#222" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol><symbol id="sketch-jay" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 37C32 27 39 22 46 22L63 5L61 25C74 31 85 40 92 47L117 65L103 71L84 59C74 70 52 71 42 61C35 54 32 46 32 37Z" fill="#6c9ce0"/><path d="M34 46C45 46 59 53 63 67C50 70 36 61 34 46Z" fill="#f4f6fa"/><path d="M34 42C40 52 54 50 59 36" fill="none" stroke-width="3.5"/><path d="M58 40C72 40 84 46 90 54C78 62 64 57 58 40Z" fill="#4a7cc6"/><path d="M70 44l-4 11M78 48l-4 10M98 54l-6 8M106 59l-5 8" fill="none"/><path d="M33 31L18 36L33 40Z" fill="#555c66"/><circle cx="43" cy="32" r="3" style="fill:var(--sk-eye)" stroke="none"/><circle cx="42.1" cy="31" r="1" fill="#fff" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol><symbol id="sketch-cardinal" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M35 34C35 28 39 24 44 22L59 3L61 25C74 31 82 39 87 47L114 66L101 72L81 60C71 71 50 71 42 61C36 53 35 44 35 34Z" fill="#e8564b"/><path d="M58 40C72 41 82 48 87 56C74 64 62 57 58 40Z" fill="#bd3a33"/><path d="M35 31C43 26 52 29 51 36C50 44 41 47 36 43Z" style="fill:var(--sk-mask)"/><path d="M36 31L20 38L37 44Z" fill="#f4a22d"/><circle cx="44" cy="34" r="2.6" fill="#fff" stroke="none"/><circle cx="43.4" cy="34" r="1.3" fill="#222" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol><symbol id="sketch-pigeon" viewBox="0 0 122 84"><g style="stroke:var(--sk-ink)" stroke="#2D2D2D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M31 29C31 16 48 14 51 28C53 35 57 36 65 36C83 36 97 46 117 51L101 61L89 59C79 73 52 73 40 61C31 52 35 41 31 29Z" fill="#b3bdc8"/><path d="M34 36C40 43 49 41 52 32C57 40 51 51 40 50Z" fill="#6fa39a"/><path d="M61 43C76 41 91 48 101 54C86 64 68 59 61 43Z" fill="#8e9aa8"/><path d="M74 48l-4 9M84 50l-4 9" fill="none" stroke-width="4"/><path d="M31 25L20 30L32 33Z" fill="#777f89"/><circle cx="40" cy="25" r="3.6" fill="#f3a53c"/><circle cx="39.5" cy="25" r="1.7" fill="#222" stroke="none"/><path d="M55 67l-3 11m0 0l-7 1m7-1l4 2M70 66l2 12m0 0l-7 1m7-1l5 1" fill="none"/></g></symbol>
+    <symbol id="sketch-check" viewBox="0 0 44 36"><path d="M5 20c4 3 7 7 10 11C21 19 30 9 40 4M8 19c3 3 6 6 8 9" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></symbol>
+    <symbol id="sketch-arrow" viewBox="0 0 26 20"><path d="M3 4c3 8 9 11 18 10M15 8l7 6-8 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="sketch-undo" viewBox="0 0 28 24"><path d="M9 4L3 10l7 5M4 10c8-2 20-3 21 5 0 4-4 6-8 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div class="page">
+    <header class="top">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 17c0-9 13-12 16-3 5 1 10 4 15 1-2 9-7 9-9 10-4 9-20 7-21-2L2 19zM17 30l-2 7M24 29l2 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="15" r="2" fill="currentColor"/></svg></span>
+      <h2 class="name">Backyard Bird Hunt<svg class="scrib" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C60 3 120 12 180 6s90-2 117-1M20 14c70-5 150-1 250-6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></h2>
+    </header>
+    <nav class="tabs" aria-label="Sketchbook pages">
+      <button type="button" class="tab" data-go="hunt" aria-current="page">Hunt</button>
+      <button type="button" class="tab" data-go="list">My list</button>
+      <button type="button" class="tab" data-go="tips">Tips</button>
+    </nav>
+    <div class="sheet">
+      <section class="hunt" data-screen="hunt" aria-label="Hunt">
+        <ul class="board">
+          <li><button type="button" class="card c1" data-bird="robin">
+            <span class="tape a" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-robin"/></svg>
+            <span class="bname">Robin</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+          <li><button type="button" class="card c2" data-bird="sparrow">
+            <span class="tack" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-sparrow"/></svg>
+            <span class="bname">Sparrow</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+          <li><button type="button" class="card c3" data-bird="crow">
+            <span class="tape b" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-crow"/></svg>
+            <span class="bname">Crow</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+          <li><button type="button" class="card c4" data-bird="jay">
+            <span class="tape c" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-jay"/></svg>
+            <span class="bname">Blue Jay</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+          <li><button type="button" class="card c5" data-bird="cardinal">
+            <span class="tape a" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-cardinal"/></svg>
+            <span class="bname">Cardinal</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+          <li><button type="button" class="card c6" data-bird="pigeon">
+            <span class="tack" aria-hidden="true"></span>
+            <span class="flag"><svg aria-hidden="true"><use href="#sketch-arrow"/></svg>Next</span>
+            <svg class="bird" aria-hidden="true"><use href="#sketch-pigeon"/></svg>
+            <span class="bname">Pigeon</span>
+            <span class="state"><svg class="ck" aria-hidden="true"><use href="#sketch-check"/></svg><span class="word">Not yet</span></span>
+          </button></li>
+        </ul>
+        <div class="side">
+          <div class="note">
+            <p class="count"><b data-count>3</b> of 6 spotted</p>
+            <svg class="tally" viewBox="0 0 150 36" aria-hidden="true" data-tally></svg>
+            <p class="nexttxt" data-nexttxt>Look for the Sparrow.</p>
+          </div>
+          <button type="button" class="btn main" data-saw>I saw one!</button>
+          <button type="button" class="btn undo" data-undo><svg aria-hidden="true"><use href="#sketch-undo"/></svg>Undo last</button>
+          <p class="say" aria-live="polite" data-say>Tap a bird card when you see that bird.</p>
+        </div>
+      </section>
+      <section data-screen="list" hidden aria-label="My list">
+        <div class="lines">
+          <div data-has>
+            <h3>Birds I have seen</h3>
+            <ol class="found" data-found></ol>
+            <p class="left" data-left></p>
+          </div>
+          <div class="empty" data-empty hidden>
+            <svg aria-hidden="true"><use href="#sketch-sparrow"/></svg>
+            <h3>No birds yet</h3>
+            <p>Peek out a window and look in the trees.</p>
+            <button type="button" class="btn main" data-back>Start looking</button>
+          </div>
+        </div>
+      </section>
+      <section data-screen="tips" hidden aria-label="Tips">
+        <h3>How to spot more birds</h3>
+        <ul class="tips">
+          <li class="tip"><span class="tape a" aria-hidden="true"></span><h3>Hold still</h3><p>Sit quietly for five minutes. Birds come closer.</p></li>
+          <li class="tip"><span class="tack" aria-hidden="true"></span><h3>Go early</h3><p>Morning is busy. Birds are hungry and loud then.</p></li>
+          <li class="tip"><span class="tape b" aria-hidden="true"></span><h3>Listen first</h3><p>Hear a chirp? Turn to the sound, then look.</p></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+<script>(function(){
+  var root = document.getElementById("look-sketch");
+  var order = ["robin","sparrow","crow","jay","cardinal","pigeon"];
+  var names = {robin:"Robin",sparrow:"Sparrow",crow:"Crow",jay:"Blue Jay",cardinal:"Cardinal",pigeon:"Pigeon"};
+  var seen = ["robin","crow","pigeon"];
+  function q(s){ return root.querySelector(s); }
+  function all(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  function say(t){ q("[data-say]").textContent = t; }
+  function card(id){ return q('.card[data-bird="' + id + '"]'); }
+  function nextBird(){
+    for (var i = 0; i < order.length; i++) if (seen.indexOf(order[i]) < 0) return order[i];
+    return null;
+  }
+  function jiggle(el){ el.classList.remove("jiggle"); void el.offsetWidth; el.classList.add("jiggle"); }
+  function tally(n){
+    var d = "";
+    for (var i = 0; i < 6; i++) {
+      var x = 8 + i * 24;
+      d += '<path d="M' + x + ' 9q9-3 17 1q2 8 0 17q-9 2-17 0q-2-9 0-18z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>';
+      if (i < n) d += '<path d="M' + (x + 3) + ' 18l6 7q6-13 14-21" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>';
+    }
+    q("[data-tally]").innerHTML = d;
+  }
+  function render(fresh){
+    var next = nextBird();
+    order.forEach(function(id){
+      var c = card(id), got = seen.indexOf(id) >= 0;
+      c.classList.toggle("got", got);
+      c.classList.toggle("next", id === next);
+      c.classList.toggle("fresh", id === fresh);
+      c.querySelector(".word").textContent = got ? "Spotted!" : "Not yet";
+    });
+    q("[data-count]").textContent = seen.length;
+    tally(seen.length);
+    q("[data-nexttxt]").textContent = next ? "Look for the " + names[next] + "." : "Every bird is found!";
+    q("[data-saw]").textContent = next ? "I saw one!" : "New hunt";
+    q("[data-undo]").disabled = seen.length === 0;
+    var list = q("[data-found]");
+    list.innerHTML = seen.map(function(id, i){
+      return '<li><span class="num">' + (i + 1) + '</span><svg aria-hidden="true"><use href="#sketch-' + id + '"/></svg><b class="hand">' + names[id] + '</b></li>';
+    }).join("");
+    var missing = order.filter(function(id){ return seen.indexOf(id) < 0; }).map(function(id){ return names[id]; });
+    q("[data-left]").textContent = missing.length ? "Still looking for: " + missing.join(", ") + "." : "All done. Your page is full!";
+    q("[data-has]").hidden = seen.length === 0;
+    q("[data-empty]").hidden = seen.length > 0;
+  }
+  function spot(id){
+    if (seen.indexOf(id) >= 0) {
+      jiggle(card(id));
+      say("The " + names[id] + " is already on your list. Undo takes back your last bird.");
+      return;
+    }
+    seen.push(id);
+    render(id);
+    say(seen.length === order.length ? "All 6 spotted! What a great hunt." : "Spotted! The " + names[id] + " is on your list.");
+  }
+  function go(name){
+    all("[data-screen]").forEach(function(s){ s.hidden = s.getAttribute("data-screen") !== name; });
+    all("[data-go]").forEach(function(b){
+      if (b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  all("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-go")); }); });
+  all(".card").forEach(function(c){
+    c.addEventListener("click", function(){ spot(c.getAttribute("data-bird")); });
+    c.addEventListener("animationend", function(e){ if (e.animationName === "sketch-jiggle") c.classList.remove("jiggle"); });
+  });
+  q("[data-saw]").addEventListener("click", function(){
+    var n = nextBird();
+    if (n) { spot(n); return; }
+    seen = []; render(); say("A new page. Tap a bird when you see it.");
+  });
+  q("[data-undo]").addEventListener("click", function(){
+    var id = seen.pop();
+    if (!id) return;
+    render();
+    say("Took back the " + names[id] + ".");
+    if (q("[data-undo]").disabled) q("[data-saw]").focus();
+  });
+  q("[data-back]").addEventListener("click", function(){ go("hunt"); q('[data-go="hunt"]').focus(); });
+  render();
+})();</script>
+</div>
+
+<div class="wholepane" data-look="wood" hidden>
+<!-- ── Game Table: its style, sample and script ── -->
+<style>
+/* WHOLE APP: Game Table */
+/* Keeps this page's own styles out of the sample; an app built in this look does not need these two rules. */
+#look-wood{overflow-wrap:normal;box-sizing:content-box}
+#look-wood :where(h2,h3,p,ul,ol,li,header,footer,button,.card,.num,.say,.meter,.wrap,.big){display:revert;width:revert;height:revert;min-height:revert;max-width:revert;margin:revert;padding:revert;border:revert;border-radius:revert;background:revert;color:revert;font:revert;letter-spacing:revert;text-align:revert;text-wrap:revert;align-items:revert;gap:revert;cursor:revert;opacity:revert}
+#look-wood{container-type:inline-size;--ink:#FFF3DC;--soft:#F2DFC0;--ivory1:#FFFCF3;--ivory2:#EFDFB8;--ivoryedge:#A8865A;--tileink:#2B1A0D;--brassink:#2A1A03;--plaque:#241609;--gold:#F6D98E;--focus:#FFF1A8;--dim:1;
+  --wood:linear-gradient(90deg,#5A341A 0%,#69401F 11%,#56311A 22%,#6C4424 33%,#5E371C 45%,#694121 56%,#53301A 68%,#673F20 79%,#59341B 90%,#633C1E 100%);
+  --felt:radial-gradient(ellipse 90% 80% at 50% 22%,#21704A 0%,#1F6B47 18%,#1D6643 34%,#1B603F 48%,#19593B 60%,#175237 72%,#154B32 84%,#13442D 100%);
+  --rack:linear-gradient(180deg,#7A4B25 0%,#8A582C 9%,#7C4B26 20%,#6E411F 34%,#7A4A25 48%,#6A3E1E 62%,#754724 74%,#5F381B 88%,#4C2B13 100%);
+  --brass:linear-gradient(180deg,#FFF0B8 0%,#F5DC8E 12%,#E9C96F 26%,#DDB854 40%,#D3AC48 52%,#E3C266 62%,#EDD07A 72%,#D9B250 82%,#C49A38 92%,#B48A2C 100%);
+  --tabwood:linear-gradient(180deg,#7A4B26 0%,#70431F 14%,#673D1C 30%,#6E421F 46%,#633A1B 62%,#6A3F1D 76%,#5A3418 90%,#533015 100%);
+  display:block;color:var(--ink);font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif;font-size:19px;line-height:1.45;text-align:left}
+@media (prefers-color-scheme:dark){#look-wood{--ink:#F7E8C9;--soft:#E3CDA5;--ivory1:#F3E7C9;--ivory2:#D9C497;--ivoryedge:#7C5F3A;--plaque:#150C04;--gold:#EBCB7C;
+  --wood:linear-gradient(90deg,#2A170B 0%,#341E0F 11%,#27150A 22%,#382112 33%,#2D190C 45%,#351F10 56%,#241309 68%,#321D0F 79%,#2A170B 90%,#2F1B0D 100%);
+  --felt:radial-gradient(ellipse 90% 80% at 50% 22%,#154A33 0%,#134530 18%,#12402C 34%,#103B29 48%,#0F3625 60%,#0D3121 72%,#0C2C1E 84%,#0A271B 100%);
+  --rack:linear-gradient(180deg,#4F2F17 0%,#5A371B 9%,#503018 20%,#462913 34%,#4F2F17 48%,#432712 62%,#4A2C15 74%,#3B220F 88%,#2E1A0B 100%);
+  --brass:linear-gradient(180deg,#EBD594 0%,#DEC176 12%,#D0B05C 26%,#C4A046 40%,#BA963C 52%,#C8A854 62%,#D3B566 72%,#BF9C42 82%,#AB862F 92%,#A07C28 100%);
+  --tabwood:linear-gradient(180deg,#4A2C15 0%,#432713 14%,#3D2310 30%,#422713 46%,#392010 62%,#3E2411 76%,#331D0D 90%,#2F1A0B 100%)}}
+#look-wood *{box-sizing:border-box}
+#look-wood [hidden]{display:none!important}
+#look-wood h2,#look-wood h3,#look-wood p,#look-wood ul,#look-wood ol{margin:0;padding:0}
+#look-wood ul,#look-wood ol{list-style:none}
+#look-wood button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#look-wood button:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+#look-wood .table{position:relative;border-radius:22px;padding:18px 22px 22px;background-color:#5E371C;
+  background-image:repeating-linear-gradient(179deg,transparent 0 6px,rgba(22,8,0,.20) 6px 7px,transparent 7px 12px,rgba(255,214,160,.05) 12px 14px),repeating-linear-gradient(182deg,transparent 0 27px,rgba(20,8,0,.18) 27px 30px,transparent 30px 47px),radial-gradient(ellipse 34% 9% at 22% 12%,rgba(30,10,0,.35),transparent 70%),radial-gradient(ellipse 30% 7% at 78% 93%,rgba(30,10,0,.35),transparent 70%),var(--wood);
+  box-shadow:inset 0 2px 0 rgba(255,226,180,.35),inset 0 -5px 8px rgba(0,0,0,.45),inset 0 0 0 2px rgba(20,8,0,.55),0 8px 18px rgba(30,14,2,.35)}
+#look-wood .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+#look-wood .mark{flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:11px;color:var(--brassink);background:var(--brass);box-shadow:inset 0 1px 0 #fff6cf,inset 0 -2px 3px rgba(80,50,0,.5),0 3px 5px rgba(0,0,0,.45)}
+#look-wood .mark svg{width:38px;height:38px}
+#look-wood .name{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.55);margin-right:auto}
+#look-wood .plaque{position:relative;display:flex;align-items:center;gap:20px;padding:8px 30px;border-radius:8px;background:var(--plaque);color:var(--gold);border:4px solid #C9A24C;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 2px 0 rgba(255,226,180,.25),0 4px 8px rgba(0,0,0,.4)}
+#look-wood .plaque::before,#look-wood .plaque::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bb,#8d6a22);left:10px}
+#look-wood .plaque::after{left:auto;right:10px}
+#look-wood .stat{display:block;text-align:center;font-size:16px;line-height:1.25;text-shadow:0 -1px 0 #000}
+#look-wood .stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#look-wood .tabs{display:flex;gap:8px;padding:0 18px;align-items:flex-end;position:relative;z-index:1}
+#look-wood .tab{min-height:50px;min-width:56px;padding:8px 22px;border:0;border-radius:12px 12px 0 0;background:var(--tabwood);color:var(--ink);font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.8);box-shadow:inset 0 2px 0 rgba(255,222,170,.4),inset 0 0 0 1px rgba(20,8,0,.6),0 -2px 5px rgba(0,0,0,.25)}
+#look-wood .tab[aria-current="page"]{min-height:60px;background:linear-gradient(180deg,#21704A,#21704A);box-shadow:inset 0 5px 0 #E6C261,inset 0 0 0 1px rgba(0,0,0,.45),0 -3px 7px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){#look-wood .tab[aria-current="page"]{background:#154A33}}
+#look-wood .felt{position:relative;border-radius:16px;padding:22px 18px 24px;min-height:452px;background-color:#1C6241;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),radial-gradient(rgba(255,255,255,.05) .8px,transparent 1.4px),var(--felt);background-size:auto,auto,7px 7px,auto;
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.35),0 1px 0 rgba(255,226,180,.3)}
+#look-wood .play{display:flex;flex-direction:column;align-items:center;gap:16px}
+#look-wood .hint{text-align:center}
+#look-wood .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#look-wood .slot{display:flex;align-items:center;justify-content:center;width:76px;height:86px;border-radius:12px;background:rgba(0,0,0,.24);border:3px dashed #B9D8C3;box-shadow:inset 0 4px 8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.14)}
+#look-wood .slot.full{border-style:solid;border-color:transparent}
+#look-wood .say{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;max-width:620px;padding:8px 18px;border-radius:30px;background:rgba(0,0,0,.34);box-shadow:inset 0 2px 5px rgba(0,0,0,.4);text-align:center}
+#look-wood .say svg{width:28px;height:28px;flex:none}
+#look-wood .say.good{color:#FFF1A8;font-weight:700}
+#look-wood .rack{display:flex;justify-content:center;gap:10px;padding:14px 18px 20px;border-radius:12px;background-color:#74461F;
+  background-image:repeating-linear-gradient(180deg,transparent 0 5px,rgba(25,10,0,.18) 5px 6px,transparent 6px 11px),var(--rack);
+  box-shadow:inset 0 2px 0 rgba(255,224,176,.45),inset 0 -10px 0 rgba(40,18,4,.55),inset 0 -12px 0 rgba(255,214,160,.25),0 3px 2px rgba(0,0,0,.35),0 12px 18px rgba(0,0,0,.45)}
+#look-wood .holder{display:flex;width:68px;height:78px;border-radius:10px;background:rgba(20,8,0,.28);box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
+#look-wood .tile{position:relative;width:68px;height:78px;flex:none;padding:0;border:0;border-radius:10px;color:var(--tileink);
+  background:linear-gradient(160deg,var(--ivory1) 0%,var(--ivory1) 22%,#F8EDCE 40%,var(--ivory2) 78%,var(--ivory2) 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 2px rgba(120,85,35,.35),inset -2px 0 2px rgba(120,85,35,.2),0 5px 0 var(--ivoryedge),0 6px 2px rgba(50,25,5,.55),0 11px 12px rgba(0,0,0,.4);transition:transform .3s,box-shadow .3s}
+@media (prefers-color-scheme:dark){#look-wood .tile{background:linear-gradient(160deg,var(--ivory1) 0%,var(--ivory1) 22%,#E8D8B0 40%,var(--ivory2) 78%,var(--ivory2) 100%)}}
+#look-wood .tile:active{transform:translateY(4px) scale(.95);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 var(--ivoryedge),0 2px 3px rgba(0,0,0,.4);transition-duration:.08s}
+#look-wood .tile.drop{animation:wood-drop .3s ease-out}
+@keyframes wood-drop{from{transform:translateY(-12px) scale(1.06)}to{transform:none}}
+#look-wood .ltr{display:block;font-size:40px;font-weight:700;line-height:1;margin-top:-8px}
+#look-wood .pt{position:absolute;right:7px;bottom:3px;font-size:16px;line-height:1.1;font-weight:700}
+#look-wood .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px}
+#look-wood .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;min-width:130px;padding:8px 24px;border:0;border-radius:12px;font-weight:700;background:var(--tabwood);color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.8);
+  box-shadow:inset 0 2px 0 rgba(255,222,170,.4),inset 0 0 0 2px #E0C08C,0 4px 0 #2A1608,0 8px 10px rgba(0,0,0,.4);transition:transform .3s,box-shadow .3s}
+#look-wood .btn svg{width:26px;height:26px}
+#look-wood .btn.brass{min-width:230px;font-size:23px;background:var(--brass);color:var(--brassink);text-shadow:0 1px 0 rgba(255,244,200,.8);box-shadow:inset 0 2px 0 #FFF7D6,inset 0 -2px 3px rgba(90,60,0,.45),inset 0 0 0 2px #8C6A1E,0 5px 0 #6D5015,0 10px 12px rgba(0,0,0,.45)}
+#look-wood .btn:active{transform:translateY(4px) scale(.97);box-shadow:inset 0 2px 5px rgba(0,0,0,.4),inset 0 0 0 2px #8C6A1E,0 1px 0 #2A1608;transition-duration:.08s}
+#look-wood h3{font-size:27px;line-height:1.3;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-bottom:12px}
+#look-wood .center{text-align:center}
+#look-wood .pips{display:flex;justify-content:center;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+#look-wood .pips i{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.35);border:3px solid #B9D8C3}
+#look-wood .pips i.on{border-color:#8C6A1E;background:radial-gradient(circle at 35% 30%,#FFF4C2 0%,#E9C96F 45%,#A57E28 100%)}
+#look-wood .found{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+#look-wood .found li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.28);box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}
+#look-wood .mini{display:flex;gap:3px}
+#look-wood .mini span{display:grid;place-items:center;width:32px;height:38px;border-radius:5px;background:linear-gradient(160deg,var(--ivory1),var(--ivory2));color:var(--tileink);font-weight:700;font-size:21px;box-shadow:0 3px 0 var(--ivoryedge),0 4px 5px rgba(0,0,0,.4)}
+#look-wood .empty{text-align:center;padding:20px 0}
+#look-wood .empty p{margin-bottom:22px}
+#look-wood .steps{display:grid;gap:14px;max-width:600px;margin:0 auto}
+#look-wood .steps li{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:10px;background:rgba(0,0,0,.28)}
+#look-wood .steps .n{flex:none;display:grid;place-items:center;width:46px;height:52px;border-radius:8px;background:linear-gradient(160deg,var(--ivory1),var(--ivory2));color:var(--tileink);font-weight:700;font-size:26px;box-shadow:0 4px 0 var(--ivoryedge),0 6px 7px rgba(0,0,0,.4)}
+@container (max-width:680px){
+  #look-wood .name{font-size:28px}
+  #look-wood .plaque{width:100%;justify-content:space-around}
+  #look-wood .rack{display:grid;grid-template-columns:repeat(4,minmax(0,60px));justify-items:center;gap:14px 8px}
+  #look-wood .holder,#look-wood .tile{width:58px;height:68px}
+  #look-wood .holder{width:58px}
+  #look-wood .slot{width:54px;height:64px}
+  #look-wood .slots{gap:5px}
+  #look-wood .slot .tile{width:50px;height:60px}
+  #look-wood .ltr{font-size:32px}
+}
+@container (max-width:560px){
+  #look-wood .table{padding:12px 8px 12px;border-radius:16px}
+  #look-wood .tabs{gap:4px;padding:0 4px}
+  #look-wood .tab{flex:1 1 auto;padding:6px 4px;font-size:17px;line-height:1.2}
+  #look-wood .felt{padding:18px 6px 20px}
+  #look-wood .rack{padding:12px 10px 18px}
+  #look-wood .btn.brass{width:100%;max-width:300px}
+  #look-wood .btn{min-width:118px;padding:8px 14px}
+  #look-wood .say{border-radius:16px;padding:8px 12px}
+  #look-wood .found{grid-template-columns:minmax(0,1fr)}
+  #look-wood .found li{flex-wrap:wrap}
+  #look-wood .pips{gap:5px}
+  #look-wood .pips i{width:20px;height:20px}
+}
+@container (max-width:300px){
+  #look-wood .slots{max-width:172px}
+  #look-wood .rack{grid-template-columns:repeat(3,minmax(0,60px))}
+}
+@media (prefers-reduced-motion:reduce){#look-wood *{animation:none!important;transition:none!important}}
+</style>
+<div class="look-app" id="look-wood">
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="wood-ok" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="wood-no" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M9.5 9.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="wood-info" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 13v7M14 8v.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+    <symbol id="wood-shuffle" viewBox="0 0 28 28"><path d="M3 8h4c6 0 8 12 14 12h4M3 20h4c6 0 8-12 14-12h4M21 4l4 4-4 4M21 16l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="wood-back" viewBox="0 0 28 28"><path d="M11 6l-7 7 7 7M5 13h12c5 0 7 3 7 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div class="table">
+    <header class="top">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 38 38"><rect x="4" y="3" width="30" height="31" rx="5" fill="#FFF8E4" stroke="currentColor" stroke-width="2.5"/><path d="M10 12l4.5 15 4.5-11 4.5 11 4.500-15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 class="name">Word Tiles</h2>
+      <p class="plaque"><span class="stat">Score<b data-score>0</b></span><span class="stat">Words found<b><span data-count>0</span> of 10</b></span></p>
+    </header>
+    <nav class="tabs" aria-label="Table sides">
+      <button type="button" class="tab" data-go="play" aria-current="page">Play</button>
+      <button type="button" class="tab" data-go="words">Words found</button>
+      <button type="button" class="tab" data-go="how">How to play</button>
+    </nav>
+    <div class="felt">
+      <section class="play" data-screen="play" aria-label="Play">
+        <p class="hint">Tap tiles to spell a word with 3 to 5 letters.</p>
+        <div class="slots" role="group" aria-label="Your word"><span class="slot" data-slot="0"></span><span class="slot" data-slot="1"></span><span class="slot" data-slot="2"></span><span class="slot" data-slot="3"></span><span class="slot" data-slot="4"></span></div>
+        <p class="say" aria-live="polite"><svg aria-hidden="true"><use data-sayicon href="#wood-info"/></svg><span data-say>Your word goes in the boxes.</span></p>
+        <div class="rack" role="group" aria-label="Your letters">
+            <span class="holder"><button type="button" class="tile" data-t="0" aria-label="S, 1 point, add to word"><span class="ltr">S</span><span class="pt">1</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="1" aria-label="T, 1 point, add to word"><span class="ltr">T</span><span class="pt">1</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="2" aria-label="A, 1 point, add to word"><span class="ltr">A</span><span class="pt">1</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="3" aria-label="R, 1 point, add to word"><span class="ltr">R</span><span class="pt">1</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="4" aria-label="E, 1 point, add to word"><span class="ltr">E</span><span class="pt">1</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="5" aria-label="P, 3 points, add to word"><span class="ltr">P</span><span class="pt">3</span></button></span>
+            <span class="holder"><button type="button" class="tile" data-t="6" aria-label="L, 1 point, add to word"><span class="ltr">L</span><span class="pt">1</span></button></span>
+        </div>
+        <div class="row"><button type="button" class="btn brass" data-check>Check word</button></div>
+        <div class="row">
+          <button type="button" class="btn" data-shuffle><svg aria-hidden="true"><use href="#wood-shuffle"/></svg>Shuffle</button>
+          <button type="button" class="btn" data-clear><svg aria-hidden="true"><use href="#wood-back"/></svg>Clear</button>
+        </div>
+      </section>
+      <section data-screen="words" hidden aria-label="Words found">
+        <div data-has hidden>
+          <h3>Words found</h3>
+          <p class="center" data-progress></p>
+          <div class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <ul class="found" data-found></ul>
+          <div class="row" style="margin-top:22px"><button type="button" class="btn" data-again>Start over</button></div>
+        </div>
+        <div class="empty" data-empty>
+          <h3>No words yet</h3>
+          <p>Build your first word on the table.</p>
+          <button type="button" class="btn brass" data-back>Go to the table</button>
+        </div>
+      </section>
+      <section data-screen="how" hidden aria-label="How to play">
+        <h3>How to play</h3>
+        <ol class="steps">
+          <li><span class="n">1</span>Tap tiles to put letters in the boxes.</li>
+          <li><span class="n">2</span>Tap a tile in a box to send it back.</li>
+          <li><span class="n">3</span>Tap Check word. Find 10 words to win.</li>
+          <li><span class="n">P</span>P is worth 3 points. Other tiles are worth 1.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>
+<script>(function(){
+  var root = document.getElementById("look-wood");
+  var WORDS = ("ale ape apt are art ate ear eat era lap lea let pal pat pea pet rap rat sap sat sea set spa tap tar tea " +
+    "earl east seat seal sale slap slat pale peal plea leap lest lets late tale teal rate tear tare star arts rats tape pate peat pert " +
+    "rapt trap tarp part pats taps past spat pets pest step sept reap pare pear apes peas ears sear eats teas salt last pals laps alps " +
+    "spar rasp raps pars " +
+    "pearl slate stale steal least tales teals plate pleat petal leapt paste spate tapes peats spare spear pears reaps parse stare tears " +
+    "rates aster tares leaps pales peals pleas lapse sepal paler alert alter later slept spelt plats parts sprat strap traps tarps").split(" ");
+  var GOAL = 10;
+  function q(s){ return root.querySelector(s); }
+  function all(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); }
+  var tiles = all(".tile"), holders = all(".holder"), slots = all(".slot");
+  var word = [], found = [], score = 0;
+  var home = tiles.map(function(t, i){ return i; });
+  function idx(t){ return +t.getAttribute("data-t"); }
+  function letter(t){ return t.querySelector(".ltr").textContent; }
+  function points(t){ return +t.querySelector(".pt").textContent; }
+  function say(text, kind){
+    q("[data-say]").textContent = text;
+    q("[data-sayicon]").setAttribute("href", "#wood-" + (kind || "info"));
+    q(".say").classList.toggle("good", kind === "ok");
+  }
+  function drop(t){ t.classList.remove("drop"); void t.offsetWidth; t.classList.add("drop"); }
+  function place(){
+    tiles.forEach(function(t, i){
+      var at = word.indexOf(t), dest = at >= 0 ? slots[at] : holders[home[i]];
+      var name = letter(t) + ", " + points(t) + (points(t) > 1 ? " points, " : " point, ");
+      t.setAttribute("aria-label", name + (at >= 0 ? "send back" : "add to word"));
+      if (t.parentNode !== dest) dest.appendChild(t);
+    });
+    slots.forEach(function(s, i){ s.classList.toggle("full", i < word.length); });
+  }
+  function rackTiles(){
+    return holders.map(function(h){ return h.firstElementChild; }).filter(Boolean);
+  }
+  function tap(t){
+    var at = word.indexOf(t);
+    if (at >= 0) {
+      word.splice(at, 1);
+      place(); drop(t); t.focus();
+      say(word.length ? "Sent " + letter(t) + " back." : "Your word goes in the boxes.");
+      return;
+    }
+    if (word.length >= slots.length) { say("All 5 boxes are full. Tap Check word.", "no"); return; }
+    word.push(t);
+    place(); drop(t);
+    var rest = rackTiles();
+    if (word.length < slots.length && rest.length) rest[0].focus(); else q("[data-check]").focus();
+    say("Your word: " + word.map(letter).join(""));
+  }
+  function score_(){
+    q("[data-score]").textContent = score;
+    q("[data-count]").textContent = found.length;
+    q("[data-has]").hidden = found.length === 0;
+    q("[data-empty]").hidden = found.length > 0;
+    q("[data-progress]").textContent = found.length >= GOAL
+      ? "Goal met! " + found.length + " words, " + score + " points."
+      : found.length + " of " + GOAL + " words. " + score + " points.";
+    all(".pips i").forEach(function(p, i){ p.classList.toggle("on", i < found.length); });
+    q("[data-found]").innerHTML = found.map(function(f){
+      return '<li><span class="mini" aria-hidden="true">' + f.w.split("").map(function(c){ return "<span>" + c + "</span>"; }).join("") +
+        "</span><span>" + f.w.charAt(0) + f.w.slice(1).toLowerCase() + ", " + f.p + " points</span></li>";
+    }).join("");
+  }
+  function check(){
+    var w = word.map(letter).join(""), low = w.toLowerCase();
+    if (w.length < 3) { say("Use at least 3 tiles.", "no"); return; }
+    if (found.some(function(f){ return f.w === w; })) { say("You already found " + w + ". Try a new word.", "no"); return; }
+    if (WORDS.indexOf(low) < 0) { say(w + " is not in the word list. Try again.", "no"); return; }
+    var p = word.reduce(function(n, t){ return n + points(t); }, 0);
+    found.push({w: w, p: p}); score += p; word = [];
+    place(); tiles.forEach(drop); score_();
+    say(found.length === GOAL ? w + "! That is 10 words. You win!" : "Yes! " + w + " is worth " + p + " points.", "ok");
+  }
+  function go(name){
+    all("[data-screen]").forEach(function(s){ s.hidden = s.getAttribute("data-screen") !== name; });
+    all("[data-go]").forEach(function(b){
+      if (b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  all("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-go")); }); });
+  tiles.forEach(function(t){ t.addEventListener("click", function(){ tap(t); }); });
+  q("[data-check]").addEventListener("click", check);
+  q("[data-clear]").addEventListener("click", function(){ word = []; place(); say("Boxes cleared."); });
+  q("[data-shuffle]").addEventListener("click", function(){
+    var old = home.slice(), i, j, tmp;
+    for (i = home.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = home[i]; home[i] = home[j]; home[j] = tmp; }
+    if (old.join() === home.join()) home.push(home.shift());
+    place(); rackTiles().forEach(drop);
+    say("Tiles shuffled.");
+  });
+  q("[data-back]").addEventListener("click", function(){ go("play"); q('[data-go="play"]').focus(); });
+  q("[data-again]").addEventListener("click", function(){
+    found = []; score = 0; word = []; place(); score_(); say("A new game. Your word goes in the boxes."); go("play"); q('[data-go="play"]').focus();
+  });
+  score_();
+})();</script>
+</div>
+
+    <div class="btns wholebtns"><button type="button" class="main" id="copyWhole">Copy this look</button></div>
+    <p class="status" id="wholeSt" role="status"></p>
+    <textarea id="wholeText" rows="8" readonly aria-label="This look" hidden></textarea>
+  </section>
+
   <section class="card rules" aria-labelledby="hRules" style="margin-top:18px">
     <h2 id="hRules">Rules for Claude</h2>
     <p>The teacher picked one option from each row below. Build the app with those four picks. The full code is at <a href="https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html"><code>raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html</code></a>: copy only the commented blocks for the picks, under <code>.app</code>, and the icon set. Call the look by its picks, like "Notebook with Chunky shapes". Use your own content for the app, not the fruits and planets here.</p>
@@ -545,6 +2480,67 @@
         <li id="rule-menu-tabs"><strong>Tabs on top.</strong> A row of tabs with an icon and a word each. The open tab is filled, bold and underlined.</li>
         <li id="rule-menu-side"><strong>Side menu.</strong> A menu down the left side, with an icon and a word for each item. On a phone it moves to the top.</li>
         <li id="rule-menu-tiles"><strong>Home tiles.</strong> A home screen of big tiles, each with an icon, a word and one line about it. Each opens a screen with a Back button.</li>
+    </ul>
+    <h3>Whole app looks</h3>
+    <p>If the teacher picked a whole app look, use it instead of the four rows. The Every app rules still apply, except that where they differ, the look's own text size and light/dark rule win (Night Glass is always dark).</p>
+    <ul>
+      <li id="rule-whole-bento"><strong>Bento Board.</strong> Calm, tidy tiles of different sizes.<br>
+        Style family: Bento Box Grid.<br>
+        Fonts: -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif. Body 19px, nothing under 16px, headings bold and slightly tight.<br>
+        Light: page <code>#f5f5f7</code>, tile <code>#ffffff</code>, text <code>#1d1d1f</code>, muted <code>#55565c</code>, divider <code>#dedfe3</code>, control line <code>#7b7e86</code>, accent <code>#1d7441</code>, on accent <code>#ffffff</code>, soft accent <code>#e4f3e9</code>, warm art <code>#b96d00</code>.<br>
+        Dark: page <code>#0e100f</code>, tile <code>#1c1f1d</code>, text <code>#f2f4f2</code>, muted <code>#b6bcb7</code>, divider <code>#343a36</code>, control line <code>#868e88</code>, accent <code>#63d68e</code>, on accent <code>#07210f</code>, soft <code>#1f3a2a</code>, warm art <code>#ffc24d</code>.<br>
+        Shape: tiles 24px corners, no border, shadow 0 4px 6px rgba(0,0,0,.05); buttons fully round. 16px gaps, 18px inside tiles.<br>
+        Layout: header with square logo and segmented control (the menu). Under it, four columns with varied spans: one 2x2, two 1x2, two 2x1. Two columns when narrower, one on phones.<br>
+        Parts: round check rows (checked: filled circle, check, struck text), thin progress bar, step pips, labeled bar charts (sideways on phones), tall pill day picker (picked: filled, check).<br>
+        One filled button per screen. Show counts, say each action in a live line, and write a done message when finished.<br>
+        Only clickable tiles grow to 1.02 on hover. Motion 150-250ms, off with reduced motion. Focus: 3px accent ring.<br>
+        Use your own content.</li>
+      <li id="rule-whole-material"><strong>Tonal Material.</strong> Friendly phone app, soft color layers, bold shapes.<br>
+        Style family: Material 3 Expressive (Mobile).<br>
+        Fonts: Roboto,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif. Body 19px, minimum 16px, extra-bold headlines and huge numbers.<br>
+        Light/dark: page <code>#fef7ff/#141218</code>, container <code>#f3edf7/#211f26</code>, high <code>#ece6f0/#2b2930</code>, text <code>#1c1b1f/#e6e0e9</code>, muted <code>#49454f/#cac4d0</code>, outline <code>#79747e/#938f99</code>, primary <code>#6750a4/#d0bcff</code>, on primary <code>#ffffff/#381e72</code>, primary container <code>#eaddff/#4f378b</code> (text <code>#21005d/#eaddff</code>), secondary <code>#e8def8/#4a4458</code> (text <code>#1d192b/#e8def8</code>), tertiary <code>#7d5260/#efb8c8</code> (text <code>#ffffff/#492532</code>), tertiary container <code>#ffd8e4/#633b48</code> (text <code>#31111d/#ffd8e4</code>), snackbar <code>#322f35/#e6e0e9</code> (text <code>#f5eff7/#322f35</code>, action <code>#d0bcff/#4f378b</code>).<br>
+        Shapes: 28px cards, pill buttons, 12px snackbar. List groups: 24px outer corners, 6px inner, 4px gaps. Icons sit in circle, rounded square or leaf shapes by type. 2px switch lines. Only the floating button has a shadow.<br>
+        Layout: top app bar, progress card beside the list (stacked on phones), filter chips, bottom navigation with pill indicator. Tertiary "Add" floating button, lower right.<br>
+        States: chip picked fills, squares off and shows a check. Done row: switch on with check, check icon, struck title, word "Done". Snackbar with Undo for 6 seconds; button shrinks to an icon on phones. Empty list says what to tap.<br>
+        Press: 8% hover, 14% pressed overlay. Easing cubic-bezier(.2,0,0,1), 200-300ms, off with reduced motion. Focus: 3px primary ring.<br>
+        Use your own content.</li>
+      <li id="rule-whole-glass"><strong>Night Glass.</strong> Frosted panels floating over a slow northern-lights sky. Always dark.<br>
+        Style family: Glassmorphism over Aurora UI.<br>
+        Fonts: body <code>-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif</code>, 19px. Headings <code>"Avenir Next", Avenir, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif</code>, weight 600.<br>
+        Colors: base <code>#070A1C</code>. Glows <code>#0080FF</code>, <code>#8B00FF</code>, <code>#20B2AA</code>, <code>#FF1493</code>. Text <code>#F5F7FF</code>, soft text <code>#DBE4FF</code>. Accent <code>#8CF0E4</code> with <code>#04161D</code> text; done word <code>#A6FBEF</code>. Drawing lines <code>#A9CBFF</code>; highlights <code>#FFC09A</code>, <code>#BFE0FF</code>. Focus <code>#FFE08A</code>.<br>
+        Glass: <code>#0B0F28</code> at 58% plus a white sheen fading 11% to 2%, blur 16px, 1px white border at 24% (50% on clickable cards), soft shadow. Without backdrop blur, use solid <code>#131938</code>.<br>
+        Shape: radius 28px big panels, 20px tiles, full pills for buttons. Spacing 10, 14, 20px.<br>
+        Layout: header with logo and a progress ring; one large hero panel (picture left, words right); a row of small picker tiles, six across, then three, then two; a floating glass dock at the bottom with three places.<br>
+        States: one filled accent button per screen; once on, it turns outlined with a check. Picked tile: 3px white border and glow. Done: check plus word. Dock current: white 2px outline. Checklist rows fill their box with a check. Empty: dashed box and one sentence. A short live line confirms each action.<br>
+        Press shrinks to 97%. Glows drift over 12 seconds; reduced motion stops all movement. Focus ring 3px. Targets 48px or more.<br>
+        Use your own content.</li>
+      <li id="rule-whole-bauhaus"><strong>Bauhaus Blocks.</strong> A bold poster you can press.<br>
+        Style family: Bauhaus.<br>
+        Fonts: <code>Futura, "Century Gothic", "Avenir Next", Avenir, "Trebuchet MS", system-ui, sans-serif</code>. Body 19px weight 500. Headings and buttons uppercase, weight 800 to 900, tight.<br>
+        Light: page <code>#F0F0F0</code>, surface <code>#FFFFFF</code>, text, lines and shadow <code>#121212</code>, muted <code>#E0E0E0</code>, soft text <code>#474747</code>, red <code>#D02020</code>, blue <code>#1040C0</code>, yellow <code>#F0C020</code>, focus <code>#1040C0</code>, dots <code>#C4C4C4</code>.<br>
+        Dark: page <code>#141414</code>, surface <code>#1F1F1F</code>, text and lines <code>#F2EFE8</code>, shadow <code>#8D8A84</code>, muted <code>#2E2E2E</code>, soft text <code>#C9C6BF</code>, red <code>#C92626</code>, blue <code>#2752CC</code>, yellow <code>#E8B81C</code>, white block <code>#E6E3DC</code>, focus <code>#F0C020</code>, dots <code>#3A3A3A</code>.<br>
+        White text on red and blue; <code>#121212</code> on yellow and white.<br>
+        Shape: 2px lines everywhere. Blocks have square corners; main and secondary actions are full pills. Hard shadow 4px 4px, no blur. Only circles, squares, triangles as decoration.<br>
+        Layout: a header cut into color blocks (shape logo, title, score); a left column of two big square tabs over a dot grid; main area with a five-part progress strip, huge question, four color blocks across (two by two when narrow). On phones the tabs sit side by side.<br>
+        States: press moves 4px into the shadow, instantly, no hover effects. Current tab is filled dark with a yellow bar. Progress parts show number plus check or cross. Picked block shows a white label with icon and word; the right one is labelled too. Disabled button is flat muted grey. End: giant score and a Play again pill. Empty: dashed box.<br>
+        Focus ring 4px. Targets 48px or more. No animation.<br>
+        Use your own content.</li>
+      <li id="rule-whole-sketch"><strong>Sketchbook.</strong> A friendly notebook pinboard, drawn by hand.<br>
+        Style family: Sketch Hand-Drawn.<br>
+        Fonts: headings, tabs and main button, bold: "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS","Comic Neue","Marker Felt",casual,cursive. Body 20px: "Comic Sans MS","Chalkboard SE","Comic Neue","Segoe UI",system-ui,sans-serif.<br>
+        Colors, light / dark: paper <code>#FDFBF7</code> / <code>#222A2D</code> with a 22px dot grid <code>#D8D1C3</code> / white 9%; cards <code>#FFFFFF</code> / <code>#2C363A</code>; ink <code>#2D2D2D</code> / <code>#F1EFE6</code>; muted <code>#4F4A44</code> / <code>#C9CEC6</code>; blue pen <code>#2D5DA1</code> / <code>#A9CBFF</code>; check <code>#B4232A</code> / <code>#FFABA2</code>; marker <code>#FF4D4D</code> / <code>#FF8A80</code>; post-it <code>#FFF9C4</code> / <code>#EBDD8A</code> (its text <code>#2D2D2D</code> / <code>#25220F</code>); done card <code>#FFF9C4</code> / <code>#273B52</code>; main button <code>#C02A30</code> with white / <code>#FF9F95</code> with <code>#2A0F0C</code>.<br>
+        Shape: 3px ink borders; every corner a different radius (10 to 30px); hard offset shadows 4px 4px, no blur; cards tilt up to 1 degree. Gaps 18 to 26px. Add tape strips, tacks and a marker scribble under the app name. Draw small SVG doodles.<br>
+        Layout: taped notebook tabs on top; the current tab is taller, joins the page and has a wavy underline. Page: card pinboard (3 columns, 2 on phones) beside a post-it tally with tick boxes, then main button, Undo and message. On phones the tally comes first.<br>
+        States: pressing moves the button onto its shadow. Next item: dashed blue border plus the word "Next". Done: tinted card, drawn check and a word. Wrong tap: one 2-degree jiggle and a kind message. Empty: doodle, one line, one button. All done: say so and offer a fresh start. Motion 150 to 300ms, none with reduced motion. Focus ring 4px blue.<br>
+        Use your own content.</li>
+      <li id="rule-whole-wood"><strong>Game Table.</strong> A real wooden table with felt, ivory tiles and brass.<br>
+        Style family: Skeuomorphism.<br>
+        Fonts: Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif. Body 19px.<br>
+        Colors, light / dark: walnut <code>#5A341A</code> to <code>#6C4424</code> / <code>#27150A</code> to <code>#382112</code>, ten gradient stops plus thin repeating grain lines; felt <code>#21704A</code> to <code>#13442D</code> / <code>#154A33</code> to <code>#0A271B</code> with fine crosshatch noise; text on wood and felt <code>#FFF3DC</code> / <code>#F7E8C9</code>; ivory <code>#FFFCF3</code> to <code>#EFDFB8</code> / <code>#F3E7C9</code> to <code>#D9C497</code> with text <code>#2B1A0D</code>, edge <code>#A8865A</code> / <code>#7C5F3A</code>; brass <code>#FFF0B8</code> to <code>#B48A2C</code> / <code>#EBD594</code> to <code>#A07C28</code> with text <code>#2A1A03</code>; plaque <code>#241609</code> / <code>#150C04</code>, gold text <code>#F6D98E</code> / <code>#EBCB7C</code>, rim <code>#C9A24C</code>; focus <code>#FFF1A8</code>.<br>
+        Shape: corners 8 to 22px; layered shadows (light top edge, dark bottom lip, soft drop). Gaps 10 to 22px.<br>
+        Layout: wooden frame holds a header (brass logo, name, engraved score plaque), three wooden tabs on the table edge, then one felt area. The current tab turns felt green with a brass top bar. Center the play area: pieces to fill, message pill, wooden rack, brass main button, then wooden secondary buttons. Phones: rack wraps to two rows.<br>
+        States: press sinks and shrinks the piece and its shadow (300ms). Empty slots are dashed pockets. Feedback is a dark pill with an icon: info, check (gold bold) or cross, plus words. Progress: brass pips and "3 of 10". Empty: one heading, one line, one brass button. Done: say the goal is met. Focus ring 4px. No motion with reduced motion.<br>
+        Use your own content.</li>
     </ul>
     <h3>Every app</h3>
     <ol>
@@ -615,7 +2611,7 @@
     if(pick("menu") !== "tiles") app.classList.remove("at-home");
     say(""); status();
   }
-  document.querySelectorAll('.chips input').forEach(function(r){
+  document.querySelectorAll('.pickwrap .chips input').forEach(function(r){
     r.addEventListener("change", function(){
       if(r.name === "menu" && r.value === "tiles") app.classList.add("at-home");
       else if(r.name !== "menu") app.classList.remove("at-home");
@@ -683,7 +2679,7 @@
   var copyBtn = document.getElementById("copyPicks"), st = document.getElementById("copySt");
   var copyText = document.getElementById("copyText");
   // New picks make the text in the box out of date.
-  document.querySelectorAll('.chips input').forEach(function(r){
+  document.querySelectorAll('.pickwrap .chips input').forEach(function(r){
     r.addEventListener("change", function(){ if(!copyText.hidden){ copyText.hidden = true; st.textContent = ""; } });
   });
   copyBtn.addEventListener("click", function(){
@@ -696,18 +2692,42 @@
       var li = document.getElementById("rule-" + row + "-" + pick(row));
       if(li) t += "\n- " + li.textContent.replace(/\s+/g, " ").trim();
     });
-    if(!copyBtn.style.minWidth) copyBtn.style.minWidth = copyBtn.offsetWidth + "px";
-    function said(w){ copyBtn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Copy didn't work. Select the text below and copy it."; clearTimeout(copyBtn._t); copyBtn._t = setTimeout(function(){ copyBtn.textContent = "Copy my picks"; }, 1600); }
-    function done(){ copyText.hidden = true; said("Copied"); }
-    // The older way to copy needs the text selected in a box; if it fails too, the box stays.
+    copy(t, copyBtn, "Copy my picks", st, copyText);
+  });
+  // Clipboard first, then the older way, which needs the text selected in a box; if both fail, the box stays.
+  function copy(t, btn, label, st, box){
+    if(!btn.style.minWidth) btn.style.minWidth = btn.offsetWidth + "px";
+    function said(w){ btn.textContent = w; st.textContent = w === "Copied" ? "Copied. Paste it into Claude." : "Copy didn't work. Select the text below and copy it."; clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = label; }, 1600); }
+    function done(){ box.hidden = true; said("Copied"); }
     function fallback(){
-      copyText.value = t; copyText.hidden = false; copyText.focus(); copyText.select(); copyText.scrollTop = 0;
+      box.value = t; box.hidden = false; box.focus(); box.select(); box.scrollTop = 0;
       var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
-      if(ok){ done(); copyBtn.focus(); } else said("Copy failed");
+      if(ok){ done(); btn.focus(); } else said("Copy failed");
     }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
     else fallback();
+  }
+
+  // Whole app looks: show the picked sample only; "Copy this look" copies its rules as text.
+  var wholeBtn = $("copyWhole"), wholeSt = $("wholeSt"), wholeText = $("wholeText");
+  function showWhole(){
+    var v = pick("whole");
+    document.querySelectorAll(".wholepane").forEach(function(p){ p.hidden = p.getAttribute("data-look") !== v; });
+    // the first line of the look's rule is its one-line description
+    $("say-whole").textContent = $("rule-whole-" + v).querySelector("strong").nextSibling.textContent.trim();
+  }
+  document.querySelectorAll('input[name="whole"]').forEach(function(r){
+    r.addEventListener("change", function(){ showWhole(); wholeText.hidden = true; wholeSt.textContent = ""; });
   });
+  wholeBtn.addEventListener("click", function(){
+    var li = $("rule-whole-" + pick("whole")).cloneNode(true);
+    var name = li.querySelector("strong").textContent.replace(/\.$/, "");
+    li.removeChild(li.querySelector("strong"));
+    li.querySelectorAll("br").forEach(function(br){ br.parentNode.replaceChild(document.createTextNode("\u0001"), br); });
+    var rules = li.textContent.split("\u0001").map(function(line){ return line.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    copy("Whole app look: " + name + "\nSample code: https://raw.githubusercontent.com/jhoffmanteacher/teachertools/main/looks.html (copy only the /* WHOLE APP: " + name + " */ block and its sample)\nRules for this look:\n" + rules.join("\n"), wholeBtn, "Copy this look", wholeSt, wholeText);
+  });
+  showWhole();
   show();
 })();
 </script>

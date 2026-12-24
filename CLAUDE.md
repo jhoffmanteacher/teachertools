@@ -161,6 +161,11 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   each of four rows (text and color: Poster Pop, Warm Round, Big Screen, Notebook, Arcade Night, Sticker Pastel; shapes: Sharp, Chunky, Pill, Outline;
   layout: Board, Circle, Cards, Timeline, Zones, Ranked list; menu: Tabs on top, Side menu, Home tiles), sees a live
   sample app, and copies the picks for Claude. Build an App links it.
+- **Whole app looks** (Jonathan asked for these as additional, 2026-12-24): Bento Board, Tonal Material, Night Glass,
+  Bauhaus Blocks, Sketchbook, Game Table. Under the picker, one sample shows at a time and "Copy this look" copies its
+  rules. Each is a `.wholepane` (style marked `/* WHOLE APP: Name */`, sample `#look-<id>`, script, every selector
+  scoped to the sample) with its rule under "Whole app looks" (`li#rule-whole-<id>`, one line per `<br>`); check 12
+  holds the radio, rule and style together. Its first style rules keep this page's CSS out of the sample.
 - The sample app must not look like this site (Jonathan: "these looks still look a whole lot like my webpage"): its
   own fonts (system fonts only) and colors, no step circles, and everyday content (fruits, planets, cities), never
   the site's own tools. Never write the site's name on it: Claude repeats it to teachers as the name of their look.
