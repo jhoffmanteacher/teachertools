@@ -158,10 +158,10 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 ## Design looks for Build an App (Jonathan, 2026-12-06)
 
 - `looks.html` is the look picker, not on the shelf (`PRIVATE_PAGES`). Mix and match: the teacher picks one option in
-  each of four rows (text and color: Poster Pop, Warm Round, Big Screen, Notebook, Arcade Night, Sticker Pastel; shapes: Sharp, Chunky, Pill, Outline;
+  each of four rows (text and color: Notebook, Big Screen; shapes: Sharp, Chunky, Pill, Outline;
   layout: Board, Circle, Cards, Timeline, Zones, Ranked list; menu: Tabs on top, Side menu, Home tiles), sees a live
   sample app, and copies the picks for Claude. Build an App links it.
-- **Whole app looks** (Jonathan asked for these as additional, 2026-12-24): Bento Board, Tonal Material, Night Glass,
+- **Whole app looks** (Jonathan asked for these as additional, 2026-12-24): Bento Board,
   Bauhaus Blocks, Sketchbook, Game Table. Under the picker, one sample shows at a time and "Copy this look" copies its
   rules. Each is a `.wholepane` (style marked `/* WHOLE APP: Name */`, sample `#look-<id>`, script, every selector
   scoped to the sample) with its rule under "Whole app looks" (`li#rule-whole-<id>`, one line per `<br>`); check 12

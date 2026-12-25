@@ -242,7 +242,9 @@ const ROWS = { text: 'TEXT AND COLOR', shape: 'SHAPES', layout: 'LAYOUT', menu: 
 let options = 0;
 for (const [row, label] of Object.entries(ROWS)) {
   const opts = [...looks.matchAll(new RegExp(`<input type="radio" name="${row}" value="([a-z-]+)"[^>]*><span>([^<]+)</span>`, 'g'))];
-  if (looks && opts.length < 3) p12.push(`looks.html: the ${row} row has ${opts.length} options; expected at least 3`);
+  // Jonathan kept two text-and-color options, Notebook and Big Screen (2026-12-25); every other row still needs three.
+  const min = row === 'text' ? 2 : 3;
+  if (looks && opts.length < min) p12.push(`looks.html: the ${row} row has ${opts.length} options; expected at least ${min}`);
   for (const [, id, name] of opts) {
     options++;
     if (!looks.includes(`<li id="rule-${row}-${id}"><strong>${name}.</strong>`)) p12.push(`looks.html: ${row} "${name}" has no rule for Claude (li#rule-${row}-${id})`);
