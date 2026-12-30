@@ -123,7 +123,7 @@
   /* Paper: no sticky jump bar over the first lines, and no buttons. */
   @media print{
     nav.jump{position:static;display:none}
-    .copy,#clearBlanks,.copyfail{display:none}
+    .copy,#clearBlanks,#undoClear,.copyfail{display:none}
   }
   #project{font-size:1.2rem}
   #project .lead{font-weight:700;margin:0 0 8px}
@@ -231,6 +231,7 @@
   <div class="local">
     <p>What you type is saved in this browser only. Leave out student names.</p>
     <button type="button" class="plain" id="clearBlanks">Clear my blanks</button>
+    <button type="button" class="plain" id="undoClear" hidden>Undo</button>
   </div>
   <main id="groups"></main>
   <footer>
@@ -285,23 +286,29 @@
     catch(e){ return false; }
   })();
 
-  var state = { v:1, blanks:{} };
-  if(LS_OK){
+  function readBlanks(raw){
+    var out = {};
     try{
-      var raw = localStorage.getItem(STORE_KEY);
-      if(raw){
-        var got = JSON.parse(raw);
-        if(got && typeof got === "object" && got.blanks && typeof got.blanks === "object"){
-          Object.keys(got.blanks).forEach(function(k){
-            if(typeof got.blanks[k] === "string") state.blanks[k] = got.blanks[k];
-          });
-        }
+      var got = JSON.parse(raw || "null");
+      if(got && typeof got === "object" && got.blanks && typeof got.blanks === "object"){
+        Object.keys(got.blanks).forEach(function(k){
+          if(typeof got.blanks[k] === "string") out[k] = got.blanks[k];
+        });
       }
     }catch(e){ /* a broken saved value is ignored, not fatal */ }
+    return out;
   }
+
+  var seen = null;   // the saved text this tab last read or wrote
+  if(LS_OK){ try{ seen = localStorage.getItem(STORE_KEY); }catch(e){} }
+  var state = { v:1, blanks:readBlanks(seen) };
   function save(){
     if(!LS_OK) return;
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ LS_OK = false; }
+    try{
+      var raw = JSON.stringify(state);
+      localStorage.setItem(STORE_KEY, raw);
+      seen = raw;
+    }catch(e){ LS_OK = false; }
   }
 
   function el(tag, cls, text){
@@ -335,6 +342,8 @@
 
   function onSlotInput(e){
     var s = e.target;
+    s._held = false;
+    dropUndo();
     // Keep the blank as one plain text node: no markup, no stray <br>.
     if(s.children.length){ var t = s.textContent; s.textContent = t; placeCaretAtEnd(s); }
     if(s.textContent === "" && s.innerHTML !== "") s.innerHTML = "";
@@ -355,6 +364,8 @@
   // A blank holding only spaces would show as an empty box with no hint: empty it.
   function onSlotBlur(e){
     var key = e.target.getAttribute("data-key");
+    // Another tab changed this blank while the cursor was in it: show that now.
+    if(e.target._held){ e.target._held = false; e.target.textContent = state.blanks[key] || ""; return; }
     if(e.target.textContent === "" || e.target.textContent.trim() !== "") return;
     document.querySelectorAll('.slot[data-key="' + key + '"]').forEach(function(o){ o.textContent = ""; });
     delete state.blanks[key]; save();
@@ -543,11 +554,53 @@
   var stale = Object.keys(state.blanks).filter(function(k){ return !live[k]; });
   if(stale.length){ stale.forEach(function(k){ delete state.blanks[k]; }); save(); }
 
-  document.getElementById("clearBlanks").addEventListener("click", function(){
+  function fillSlots(){
+    document.querySelectorAll(".slot").forEach(function(s){
+      s._held = false;
+      s.textContent = state.blanks[s.getAttribute("data-key")] || "";
+    });
+  }
+  /* One Undo for Clear, gone with the next change. */
+  var clearBtn = document.getElementById("clearBlanks"), undoBtn = document.getElementById("undoClear");
+  var kept = null;
+  function dropUndo(){ kept = null; undoBtn.hidden = true; }
+  clearBtn.addEventListener("click", function(){
+    if(!Object.keys(state.blanks).length) return;
+    kept = state.blanks;
     state.blanks = {};
-    document.querySelectorAll(".slot").forEach(function(s){ s.textContent = ""; });
-    if(LS_OK){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+    fillSlots();
+    if(LS_OK){ try{ localStorage.removeItem(STORE_KEY); seen = null; }catch(e){} }
+    undoBtn.hidden = false;
   });
+  undoBtn.addEventListener("click", function(){
+    state.blanks = kept;
+    fillSlots(); save();
+    clearBtn.focus();   // first, so focus is never on the hidden Undo
+    dropUndo();
+  });
+
+  /* The same page open in another tab: take in what it saved, so this tab's next save
+     doesn't erase it. Never writes. A missing key means that tab pressed Clear. */
+  function takeSaved(){
+    if(!LS_OK) return;
+    var raw;
+    try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ return; }
+    if(raw === seen) return;
+    seen = raw;
+    state.blanks = readBlanks(raw);
+    dropUndo();
+    document.querySelectorAll(".slot").forEach(function(s){
+      var v = state.blanks[s.getAttribute("data-key")] || "";
+      // Don't change a blank under the teacher's cursor; it catches up when they leave it.
+      s._held = s === document.activeElement && document.hasFocus() && s.textContent !== v;
+      if(!s._held && s.textContent !== v){
+        s.textContent = v;
+        if(s === document.activeElement) placeCaretAtEnd(s);
+      }
+    });
+  }
+  window.addEventListener("storage", function(e){ if(e.key === STORE_KEY || e.key === null) takeSaved(); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") takeSaved(); });
 
   // The jump bar sticks under the top bar, which is sticky only on wider screens.
   function barHeights(){

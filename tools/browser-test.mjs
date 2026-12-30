@@ -23,7 +23,7 @@
 //   - walks (picked by what is on the page, not by file name, so a rebuilt tool still
 //     gets them; EXPECT below says which pages must have which walk):
 //       blanks   type into a blank, press its Copy, check what was copied, reload
-//                (the text must still be there), press Clear, reload (gone)
+//                (the text must still be there), press Clear, Undo (back), Clear, reload (gone)
 //       roster   paste made-up names into the roster box, press the fill/import
 //                button if there is one, check the names show on the page
 //       periods  from fresh storage, upload a made-up CSV (periods 1, 2 and 4,
@@ -313,6 +313,11 @@ const WALKS = {
     if (!cleared) { fail('blanks: no visible Clear button'); return true; }
     await sleep(200);
     if (String(await tt(`(${pick}).textContent`)).trim()) fail('blanks: Clear left text in the blank');
+    const undid = await tt(`(() => { const b = __tt.buttons().find(b => /^undo/i.test(__tt.label(b))); if (!b) return false; b.click(); return true; })()`, true);
+    if (!undid) fail('blanks: no visible Undo after Clear');
+    else if (!String(await tt(`(${pick}).textContent`)).includes(TYPED)) fail('blanks: Undo did not put the typed text back');
+    await tt(`__tt.buttons().find(b => /^clear/i.test(__tt.label(b))).click()`, true);
+    await sleep(200);
     await reload();
     if (String(await tt(`(${pick}).textContent`)).trim()) fail('blanks: after Clear and a reload the text came back');
     return true;
