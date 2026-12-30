@@ -26,6 +26,13 @@
 //                (the text must still be there), press Clear, reload (gone)
 //       roster   paste made-up names into the roster box, press the fill/import
 //                button if there is one, check the names show on the page
+//       periods  from fresh storage, upload a made-up CSV (periods 1, 2 and 4,
+//                with Canvas's "Points Possible" and "Student, Test" rows)
+//                through #rosterFile; the saved data must hold exactly those
+//                three classes, each with its own students
+//       tabs     the same page in two tabs: work in one, then the other (a
+//                typed class, an uploaded one, an added name); all of it must
+//                still be in the saved data
 //   - then types into every empty text box and presses every visible button once
 //     (at most 3 buttons with the same label), checking for errors after each.
 //     print(), confirm()/prompt() (answered OK), file pickers, downloads and the
@@ -51,11 +58,11 @@ const WIDTHS = [{ w: 1440, h: 900, mobile: false }, { w: 390, h: 844, mobile: tr
 // A walk found on a page not listed still runs.
 const EXPECT = {
   'sentence-starters.html': ['blanks'],
-  'seating-chart.html': ['roster'],
-  'phone-pocket-poster.html': ['roster'],
-  'score-sheet.html': ['roster'],
-  'name-picker.html': ['roster'],
-  'group-maker.html': ['roster'],
+  'seating-chart.html': ['roster', 'periods', 'tabs'],
+  'phone-pocket-poster.html': ['roster', 'periods', 'tabs'],
+  'score-sheet.html': ['roster', 'periods', 'tabs'],
+  'name-picker.html': ['roster', 'periods', 'tabs'],
+  'group-maker.html': ['roster', 'periods', 'tabs'],
 };
 const NAMES = ['Reyes, Maria', 'Nguyen, David', 'Ortiz, Sam', 'Patel, Asha'];
 const TYPED = 'Room 12 test';
@@ -140,11 +147,12 @@ const cdp = (m, p) => send(m, p, S);
 
 // What went wrong on the current page. Reset before each page.
 let errors = [], external = new Set(), loaded = false, copied = [];
+const tabs = new Set([S]);      // the page's tab, plus a second one during the tabs walk
 listeners.push(async m => {
-  if (m.sessionId !== S) return;
-  const p = m.params;
+  if (!tabs.has(m.sessionId)) return;
+  const p = m.params, cdp = (method, params) => send(method, params, m.sessionId);
   switch (m.method) {
-    case 'Page.loadEventFired': loaded = true; break;
+    case 'Page.loadEventFired': if (m.sessionId === S) loaded = true; break;
     case 'Runtime.exceptionThrown': {
       const d = p.exceptionDetails;
       errors.push(`uncaught: ${(d.exception && d.exception.description || d.text).split('\n')[0]} (${(d.url || '').replace(BASE, '')}:${d.lineNumber + 1})`);
@@ -176,8 +184,11 @@ listeners.push(async m => {
       break;
   }
 });
-await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Network.enable');
-await cdp('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+async function watch(on) {
+  for (const m of ['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable']) await on(m);
+  await on('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+}
+await watch(cdp);
 await cdp('Page.setInterceptFileChooserDialog', { enabled: true });
 await cdp('Runtime.addBinding', { name: '__ttCopied' });
 // Stubs that keep everything inside the browser and let the test see what was copied.
@@ -198,12 +209,12 @@ async function evaluate(expression, userGesture = false) {
   if (r.exceptionDetails) throw new Error(`in-page script failed: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
   return r.result.value;
 }
-async function go(url) {
+async function go(url, settle = 250) {
   loaded = false;
   await cdp('Page.navigate', { url });
   for (let i = 0; i < 100 && !loaded; i++) await sleep(100);
   if (!loaded) errors.push(`${url.replace(BASE, '')} did not finish loading in 10 s`);
-  await sleep(250);
+  await sleep(settle);
 }
 const reload = () => evaluate('location.href').then(go);
 
@@ -232,6 +243,53 @@ async function focusAndType(selectorCode, text) {
     const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`);
   if (ok) await cdp('Input.insertText', { text });
   return ok;
+}
+
+// ── uploads, saved data and a second tab ──────────────────────────────────────
+// A made-up file through the page's own file input.
+const upload = (on, lines) => on(`(() => { const dt = new DataTransfer();
+  dt.items.add(new File([${JSON.stringify(lines.join('\n'))}], 'roster.csv', { type: 'text/csv' }));
+  const i = document.getElementById('rosterFile'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+// Type one more line at the end of the roster box.
+const addName = (on, name) => on(`(() => { const t = document.getElementById('roster'); t.focus();
+  t.value = (t.value.trim() ? t.value.trim() + '\\n' : '') + ${JSON.stringify(name)}; t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+// The classes this page has saved: [{label, names}], whichever of the two shapes it uses.
+const SAVED = `(() => { for (const k of Object.keys(localStorage)) { if (!k.startsWith('teachertools:')) continue;
+    let d; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+    const list = d && Array.isArray(d.periods) ? d.periods.map(p => [p.label, p.text])
+      : d && d.charts ? Object.entries(d.charts).map(([n, c]) => [n, c && c.roster]) : null;
+    if (list) return list.map(([label, text]) => ({ label: String(label || '').replace(/^period\\s*/i, ''),
+      names: String(text || '').split('\\n').map(l => l.trim()).filter(Boolean).sort() })); }
+  return []; })()`;
+// Waits for the saved data to pass ok(); returns it either way.
+async function savedWhen(on, ok) {
+  let got = [];
+  for (let i = 0; i < 60; i++) { got = await on(SAVED); if (ok(got)) break; await sleep(50); }
+  return got;
+}
+const holds = names => got => names.every(n => got.some(c => c.names.includes(n)));
+async function freshPage() {
+  const url = await evaluate('location.href');
+  await go('about:blank', 0);   // first, so the page's last save can't land after the clearing
+  await cdp('Storage.clearDataForOrigin', { origin: BASE.slice(0, -1), storageTypes: 'all' });
+  await go(url, 0);
+  return url;
+}
+async function secondTab(url) {
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  tabs.add(sessionId);
+  const on = (m, p) => send(m, p, sessionId);
+  await watch(on);
+  await on('Page.navigate', { url });
+  const run = async expression => {
+    const r = await on('Runtime.evaluate', { expression, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(`in-page script failed: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+    return r.result.value;
+  };
+  for (let i = 0; i < 100 && !(await run(`location.href !== 'about:blank' && document.readyState === 'complete'`).catch(() => false)); i++) await sleep(50);
+  return { run, front: () => on('Page.bringToFront'),
+    close: async () => { tabs.delete(sessionId); await send('Target.closeTarget', { targetId }); await cdp('Page.bringToFront'); } };
 }
 
 // ── the walks ─────────────────────────────────────────────────────────────────
@@ -272,6 +330,46 @@ const WALKS = {
     const text = await tt('__tt.pageText()');
     const missing = NAMES.map(n => n.split(', ')[1]).filter(f => !text.includes(f));
     if (missing.length) fail(`roster: ${pressed ? `pressed "${pressed}"` : 'pasted the names (no fill button found)'} but ${missing.length} of ${NAMES.length} names are not on the page (${missing.join(', ')})`);
+    return true;
+  },
+  async periods(fail) {
+    if (!(await evaluate(`!!document.getElementById('rosterFile')`))) return false;
+    await freshPage();
+    const want = { 1: ['Nguyen, David', 'Reyes, Maria'], 2: ['Ortiz, Sam', 'Patel, Asha'], 4: ['Kim, Jordan', 'Lopez, Ana'] };
+    const rows = Object.entries(want).flatMap(([p, names]) => names.map(n => `"${n}",${p}`));
+    await upload(evaluate, ['Student,Period', '"    Points Possible",', '"Student, Test",2', ...rows]);
+    const same = got => got.length === 3 && Object.entries(want).every(([p, names]) =>
+      got.some(c => c.label === p && c.names.join('|') === names.join('|')));
+    const got = await savedWhen(evaluate, same);
+    if (!same(got)) fail(`periods: uploaded periods 1, 2 and 4 (2 students each), but saved ${got.map(c => `"${c.label}" [${c.names.join('; ')}]`).join(', ') || 'nothing'}`);
+    return true;
+  },
+  async tabs(fail) {
+    if (!(await evaluate(`!!document.getElementById('rosterFile')`))) return false;
+    const url = await freshPage();
+    const all = [];
+    const check = async (on, names, what) => {
+      all.push(...names);
+      const got = await savedWhen(on, holds(all));
+      const lost = all.filter(n => !holds([n])(got));
+      if (lost.length) fail(`tabs: after ${what}, the saved data has lost ${lost.join('; ')}`);
+      return !lost.length;
+    };
+    await addName(evaluate, 'Reyes, Maria');
+    if (!(await check(evaluate, ['Reyes, Maria'], 'typing a name in the first tab'))) return true;
+    const b = await secondTab(url);
+    try {
+      await upload(b.run, ['Student,Period', '"Ortiz, Sam",4']);
+      if (!(await check(b.run, ['Ortiz, Sam'], 'uploading a class in the second tab'))) return true;
+      await cdp('Page.bringToFront');
+      await sleep(100);
+      await addName(evaluate, 'Patel, Asha');
+      if (!(await check(evaluate, ['Patel, Asha'], 'typing a name in the first (older) tab'))) return true;
+      await b.front();
+      await sleep(100);
+      await addName(b.run, 'Kim, Jordan');
+      await check(b.run, ['Kim, Jordan'], 'typing a name back in the second tab');
+    } finally { await b.close(); }
     return true;
   },
 };
