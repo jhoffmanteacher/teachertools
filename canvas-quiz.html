@@ -879,13 +879,14 @@
   }
 
   function copyReq(btnId, stId, taId, text){
-    var btn = $(btnId), label = btn.textContent;
+    var btn = $(btnId);
+    btn._label = btn._label || btn.textContent;   // read once: a second press may find "Copied"
     function done(ok){
       if(ok){
         holdWidth(btn);
         btn.textContent = "Copied";
         clearTimeout(btn._t);
-        btn._t = setTimeout(function(){ btn.textContent = label; }, 1600);
+        btn._t = setTimeout(function(){ btn.textContent = btn._label; }, 1600);
       }
       $(stId).textContent = ok ? "Copied. Paste it into Claude or another AI chat." : "Copy didn't work. Open “See the prompt”, select it and copy it.";
     }
