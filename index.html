@@ -302,8 +302,24 @@
     for(var i = 0; i < 4; i++) out.push(qlClean(src[i]));
     return out;
   }
+  function qlRaw(){ try { return localStorage.getItem(QL_KEY); } catch(e){ return null; } }
+  var qlSeen = qlRaw();   // the saved text this tab last read or wrote
   var qlLinks = qlLoad();
-  function qlSave(){ try { localStorage.setItem(QL_KEY, JSON.stringify({ v: 1, links: qlLinks })); } catch(e){} }
+  function qlSave(){
+    try {
+      var raw = JSON.stringify({ v: 1, links: qlLinks });
+      localStorage.setItem(QL_KEY, raw);
+      qlSeen = raw;
+    } catch(e){}
+  }
+  /* Another tab may have saved since: take its links. True if they changed. */
+  function qlReread(){
+    var raw = qlRaw();
+    if(raw === qlSeen) return false;
+    qlSeen = raw;
+    qlLinks = qlLoad();
+    return true;
+  }
 
   var qlList = document.getElementById("ql-list");
   function qlRender(){
@@ -358,6 +374,17 @@
     var tile = qlList.children[qlIdx], el = tile && tile.querySelector("a,button");
     if(el) el.focus();
   }
+  /* Keep up with other tabs, so this tab's next save doesn't erase theirs. An open
+     dialog waits: Save and Remove re-read first and change only their own link. */
+  function qlSync(){
+    if(dlg.hasAttribute("open") || !qlReread()) return;
+    var at = Array.prototype.indexOf.call(qlList.children, document.activeElement && document.activeElement.closest("li"));
+    qlRender();
+    if(at >= 0) qlList.children[at].querySelector("a,button").focus();
+  }
+  window.addEventListener("storage", function(e){ if(e.key === QL_KEY || e.key === null) qlSync(); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") qlSync(); });
+  dlg.addEventListener("close", qlSync);
   /* A tool and a website are either/or: choosing one empties the other. */
   fTool.addEventListener("change", function(){ if(fTool.value){ fName.value = ""; fUrl.value = ""; } fMsg.textContent = ""; });
   [fName, fUrl].forEach(function(f){ f.addEventListener("input", function(){ if(f.value) fTool.value = ""; fMsg.textContent = ""; }); });
@@ -377,10 +404,10 @@
       if(/\s/.test(url) || /^https?:\/\/[^\/]*@/i.test(url) || !/^https?:\/\/[^\/.]+\.[^\/]/i.test(url)){ fMsg.textContent = "That doesn't look like a web address. Try something like classroom.google.com"; fUrl.focus(); return; }
       pick = { label: name, href: url };
     }
-    qlLinks[qlIdx] = pick; qlDone();
+    qlReread(); qlLinks[qlIdx] = pick; qlDone();
   });
   document.getElementById("ql-cancel").addEventListener("click", qlClose);
-  fClear.addEventListener("click", function(){ qlLinks[qlIdx] = null; qlDone(); });
+  fClear.addEventListener("click", function(){ qlReread(); qlLinks[qlIdx] = null; qlDone(); });
   qlRender();
 
   var tools = (typeof TEACHER_TOOLS !== "undefined" && TEACHER_TOOLS) || [];
