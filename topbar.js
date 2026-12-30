@@ -6,12 +6,35 @@
    - on tool pages, the teacher's quick links in the bottom bar, read from the key
      the shelf saves them in. The shelf (its list is #ql-list) draws its own
      editable copy, so there this file leaves the list alone. With no links saved,
-     a tool page shows one "Add quick links" link to the shelf.
+     a tool page shows one "Add quick links" link to the shelf;
+   - --tb-h and --bb-h on <html>: how much of the window each bar covers.
    Nothing here is sent anywhere. */
 (function () {
   var bar = document.querySelector(".topbar");
   if (!bar) return;
   var list = document.querySelector(".botbar .tb-links");
+
+  /* The bars' heights, for anything that sticks or is sized between them: the top bar counts only while it
+     is sticky, a hidden bar is 0. A "barheights" event says they changed. This is the one place that measures. */
+  var foot = document.querySelector(".botbar");
+  function measure() {
+    if (window.matchMedia("print").matches) return;   // the screen's numbers stay put while printing
+    var css = document.documentElement.style;
+    var t = (getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().height : 0) + "px";
+    var b = (foot ? foot.getBoundingClientRect().height : 0) + "px";
+    if (css.getPropertyValue("--tb-h") === t && css.getPropertyValue("--bb-h") === b) return;
+    css.setProperty("--tb-h", t);
+    css.setProperty("--bb-h", b);
+    window.dispatchEvent(new Event("barheights"));
+  }
+  window.addEventListener("resize", measure);
+  if (window.ResizeObserver) {   // wrapping, the clock and links arriving, a projector view hiding a bar
+    var sizes = new ResizeObserver(measure);
+    sizes.observe(bar, { box: "border-box" });
+    if (foot) sizes.observe(foot, { box: "border-box" });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  setTimeout(measure, 0);   // after the clock and links below are in
 
   /* Date and clock */
   var NS = "http://www.w3.org/2000/svg";

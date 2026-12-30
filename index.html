@@ -135,7 +135,13 @@
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   /* ── TOP BAR start ── identical on every page (tools/checks.mjs check 14); own colors, so a page's look never changes it.
-     Top bar: Home, the site name, the date and a clock (topbar.js). Bottom bar (.botbar): the quick links. */
+     Top bar: Home, the site name, the date and a clock (topbar.js). Bottom bar (.botbar): the quick links.
+     --tb-h and --bb-h: the window's height the bars cover, top and bottom (topbar.js measures them; these are its fallbacks). */
+  :root{--tb-h:0px;--bb-h:57px}
+  /* A short page still fills the window, so the bottom bar can sit at its foot. Not on paper: no second page. */
+  @media screen{ body{min-height:100vh;min-height:100dvh} }
+  /* A field reached by Tab, or a jump down the page, never lands under a bar. */
+  html{scroll-padding-top:calc(var(--tb-h) + 15px);scroll-padding-bottom:calc(var(--bb-h) + 15px)}
   .topbar,.botbar{--tb-bg:#fff;--tb-line:#d5dce4;--tb-ink:#17202b;--tb-accent:#1d57b3;--tb-ctl:#7b8794;--tb-muted:#566373;
     display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
     padding:6px max(28px, calc((100% - 1600px) / 2 + 28px));background:var(--tb-bg);
@@ -158,8 +164,8 @@
   .topbar .tb-now .hh{stroke:var(--tb-ink);stroke-width:3.6;stroke-linecap:round}
   .topbar .tb-now .mh{stroke:var(--tb-ink);stroke-width:2.4;stroke-linecap:round}
   .topbar .tb-now .hub{fill:var(--tb-accent)}
-  /* The bottom bar stays at the foot of the window while the page scrolls. */
-  .botbar{position:sticky;bottom:0;z-index:9;margin:24px 0 0;border-top:1px solid var(--tb-line)}
+  /* The bottom bar stays at the foot of the window while the page scrolls (bottom), and on a short page too (top). */
+  .botbar{position:sticky;bottom:0;top:calc(100vh - var(--bb-h));top:calc(100dvh - var(--bb-h));z-index:9;margin:24px 0 0;border-top:1px solid var(--tb-line)}
   .botbar:has(.tb-links:empty){display:none}
   .botbar .tb-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
   .botbar .tb-links li{display:flex;min-width:0;max-width:100%}
@@ -173,10 +179,11 @@
   .topbar a:focus-visible,.botbar a:focus-visible,.botbar button:focus-visible{outline:3px solid var(--tb-accent);outline-offset:2px}
   /* Laptops and desktops: the top bar stays at the top too. Phones: it scrolls away (it is tall there). */
   @media (min-width:521px){
+    :root{--tb-h:57px}
     .topbar{position:sticky;top:0;z-index:9}
-    html{scroll-padding-top:72px}
   }
   @media (max-width:520px){
+    :root{--bb-h:59px}
     .topbar,.botbar{padding:4px 14px 8px;column-gap:14px}
     .topbar{padding-left:112px}
     .topbar a.home{left:14px;top:4px}
