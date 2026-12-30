@@ -554,7 +554,7 @@
                           ("Period 3", "Teacher: ...", "Total students: 28")
      Roster.bringIn(...)  "Bring in a class from another tool" (#otherBox) */
   var Roster = (function(){
-    var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","preferred_name","preferred"];
+    var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","lastfirst","preferred_name","preferred"];
     var PREF_KEYS   = ["preferred_name","preferred","nickname","goes_by"];
     var LAST_KEYS   = ["last_name","lastname","last","surname"];
     var POCKET_KEYS = ["pocket","number","num","no","#","seat","pocket_number"];
@@ -603,8 +603,14 @@
     }
 
     function findHeader(rows){
-      for(var i = 0; i < Math.min(rows.length, 12); i++) if(pick(rows[i], NAME_KEYS)) return i;
+      for(var i = 0; i < Math.min(rows.length, 12); i++) if(pick(rows[i], NAME_KEYS) && !testLine(rows, i)) return i;
       return -1;
+    }
+    // "Student, Test" in a plain list is Canvas's test student. It is a heading
+    // only over a column of scores (a number, or nothing, beside each name).
+    function testLine(rows, i){
+      return rows[i].length === 2 && NOT_A_STUDENT.test(rows[i].join(", ")) &&
+        !rows.some(function(r, j){ return j !== i && r.length === 2 && !LETTER.test(r[1]); });
     }
 
     // A plain list ("Reyes, Maria") read as comma-separated would split the name
@@ -716,6 +722,8 @@
     // title word is a whole word ("Schooler" is a name), and one followed by a
     // comma and a name is a surname ("Teacher, Amy").
     var JUNK = /^(?:page\s+\d|class\s+roster|students?\s*(?::|$)|student\s+(?:name|id)|(?:printed|report|total|roster|teacher|instructor|school|term|date|period|grade)(?![\p{L}\p{M}'’-])(?!\s*,\s*\p{L}))/iu;
+    // Rows a Canvas gradebook export adds, matched as a whole cell: never students.
+    var NOT_A_STUDENT = /^\s*(?:points\s+possible|student\s*,\s*test|test\s+student)\s*$/i;
     // A cell that can only be part of a name: letters (two or more), spaces,
     // ' - . and a bracketed nickname. No digits, commas or @.
     var NAME_CELL = /^(?=.*\p{L}.*\p{L})[\p{L}\p{M}'’.\-\s()]+$/u;
@@ -735,7 +743,7 @@
           // Two name columns with no header row ("Reyes<TAB>Maria") are Last, First.
           if(cells.length >= 2 && NAME_CELL.test(nameCell || "") && NAME_CELL.test(cells[1]) && !JUNK.test(nameCell) && !JUNK.test(cells[1]))
             nameCell = nameCell + ", " + cells[1];
-          if(!nameCell || !LETTER.test(nameCell) || JUNK.test(nameCell)) return;
+          if(!nameCell || !LETTER.test(nameCell) || JUNK.test(nameCell) || NOT_A_STUDENT.test(nameCell)) return;
           var sp = splitLastFirst(nameCell);
           out.push(withPocket(makeStudent(sp.first, sp.last, false), pocket, ""));
         });
@@ -751,8 +759,10 @@
         var raw = cell(r, iName);
         var pref = iPref && iPref.idx !== iName.idx ? cell(r, iPref) : "";
         if(!raw && !pref) return;
-        if(raw && (!LETTER.test(raw) || JUNK.test(raw))) return; // "Total students: 28", "Printed ..."
-        var last = cell(r, iLast), first = raw, whole = FIRST_ONLY.indexOf(iName.key) >= 0;
+        if(raw && (!LETTER.test(raw) || JUNK.test(raw) || NOT_A_STUDENT.test(raw))) return; // "Total students: 28", "Printed ..."
+        // A "LastFirst" cell already holds the last name.
+        var last = iName.key === "lastfirst" ? "" : cell(r, iLast), first = raw, whole = FIRST_ONLY.indexOf(iName.key) >= 0;
+        if(last && NOT_A_STUDENT.test(last + ", " + raw)) return;
         if(!last){
           var sp = splitLastFirst(raw);
           first = sp.first; last = sp.last;
@@ -896,7 +906,7 @@
         var n = groups[0].students.length;
         return "Found " + n + " student" + (n === 1 ? "" : "s") + " in " + fname + ".";
       }
-      var parts = groups.map(function(g){ return nameOf(g.label) + " (" + g.students.length + ")"; });
+      var parts = groups.map(function(g){ return (nameOf(g.label) || "no period") + " (" + g.students.length + ")"; });
       return "Found " + parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] + ".";
     }
 
@@ -1237,7 +1247,7 @@
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
              fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER,
-             isTitle: function(s){ return JUNK.test(String(s || "").trim()); } };
+             isTitle: function(s){ s = String(s || "").trim(); return JUNK.test(s) || NOT_A_STUDENT.test(s); } };
   })();
   /* ===== ROSTER READER: end ===== */
 
@@ -1283,6 +1293,7 @@
     if(s.indexOf("\t") > -1){                         // tab columns
       var t = s.split("\t").map(function(x){return x.trim();}).filter(Boolean);
       s = (t.length >= 2 && nameish(t[0]) && nameish(t[1])) ? t[0] + ", " + t[1] : t[0];
+      if(Roster.isTitle(s)) return null;              // "Points Possible<TAB>10"
     }
     var parts = s.split(",").map(function(x){return x.trim();});
     if(parts.length >= 2 && nameish(parts[0]) && nameish(parts[1])){
