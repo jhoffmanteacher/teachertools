@@ -394,7 +394,7 @@
           <button type="button" class="quiet" id="bClearRoster">Clear names</button>
         </div>
         <p class="hint" id="twice" role="status" hidden></p>
-        <p class="hint" id="upStatus"></p>
+        <p class="hint" id="upStatus" role="status"></p>
         <details class="names" id="names">
           <summary>Edit names and nicknames <span id="namesN"></span></summary>
           <p class="hint">Fix a name, or add the name a student goes by.</p>
@@ -1548,9 +1548,10 @@
     rm.style.width = W + "px"; rm.style.height = H + "px";
     rm.classList.toggle("arranging", arrange);
     var hasItems = room.items.length > 0;
+    var shut = $("picker").hidden;
     $("picker").hidden = !(picking || !hasItems);
     $("roomFit").hidden = !$("picker").hidden;
-    if(!$("picker").hidden) renderPicker();
+    if(!$("picker").hidden) renderPicker(shut);
     if(picked && !itemById(picked)) picked = null;
 
     room.items.forEach(function(it){
@@ -1697,7 +1698,8 @@
       landed = true;
       flush();
       var from = parseInt(e.dataTransfer.getData("text/x-seat"), 10);
-      if(!isNaN(from)) swap(from, id); else if(selBench !== null) place(selBench, id);
+      if(!isNaN(from)) swap(from, id);
+      else if(selBench !== null){ var who = selBench; selBench = null; place(who, id); }
     });
     d.addEventListener("click", function(){ tapSeat(id); });
     d.addEventListener("keydown", function(e){
@@ -2037,17 +2039,30 @@
     if(kind === "blank") s += r(6, 12, 18, 9) + r(92, 62, 12, 5);
     return s + "</g></svg>";
   }
-  var pickN = 24;
-  function renderPicker(){
+  // pickN: the number to start from. pickTyped: what the teacher typed since the
+  // picker opened (null: nothing); once typed, it stops following the roster.
+  var pickN = 24, pickTyped = null;
+  $("picker").addEventListener("input", function(e){
+    if(e.target.id === "pickN") pickTyped = e.target.value;
+  });
+  // opened: it was hidden until now
+  function renderPicker(opened){
     var p = $("picker");
     var first = room.items.length === 0;
     var students = parseRoster($("roster").value).length;
-    if(students && first) pickN = students;
+    if(opened) pickTyped = null;
+    if(students && first && pickTyped === null) pickN = students;
+    // Already drawn: leave it be, so a number being typed keeps its caret.
+    if(!opened && $("pickN") && p.getAttribute("data-first") === String(first)){
+      if(pickTyped === null) $("pickN").value = pickN;
+      return;
+    }
+    p.setAttribute("data-first", String(first));
     p.innerHTML =
       "<h2>" + (first ? "Pick a layout to start" : "Start over with a layout") + "</h2>" +
       "<p>" + (first ? "You can drag every table, chair and shape after." :
         "This replaces the room for every period. Undo brings the old one back.") + "</p>" +
-      '<label class="howmany">How many seats? <input type="number" id="pickN" min="1" max="60" value="' + pickN + '"></label>' +
+      '<label class="howmany">How many seats? <input type="number" id="pickN" min="1" max="60" value="' + (pickTyped === null ? pickN : pickTyped) + '"></label>' +
       '<div class="layouts" id="pickList"></div>' +
       (first ? "" : '<p style="margin-top:16px"><button id="pickCancel">Keep the room I have</button></p>');
     var list = $("pickList");
@@ -2108,7 +2123,8 @@
   function tapSeat(id){
     if(arrange) return;
     flush();
-    if(selBench !== null){ place(selBench, id); selBench = null; return; }
+    // cleared before place redraws, or the next click would move this student
+    if(selBench !== null){ var who = selBench; selBench = null; place(who, id); return; }
     if(selSeat === null){ if(studentAt(id) !== null) selSeat = id; render(); return; }
     if(selSeat === id){ selSeat = null; render(); return; }
     swap(selSeat, id);
@@ -2567,7 +2583,7 @@
     showNames(list);   // the Edit names rows follow every key; the chart waits for a pause
     later();
     if(!$("picker").hidden && room.items.length === 0){
-      if(list.length && $("pickN")) $("pickN").value = list.length;
+      if(list.length && $("pickN") && pickTyped === null) $("pickN").value = list.length;
     }
   });
   $("bPrint").addEventListener("click", function(){ flush(); window.print(); });
@@ -3140,6 +3156,15 @@
     fillPeriodSel();
   }
 
+  // "Class N" not yet used, for students whose file names no period.
+  // without = a period about to be renamed, so it doesn't count.
+  function className(without){
+    var names = Object.keys(charts).filter(function(n){ return n !== without; });
+    var taken = names.map(periodKey), i = names.length + 1;
+    while(taken.indexOf(periodKey("Class " + i)) >= 0) i++;
+    return "Class " + i;
+  }
+
   function importGroups(groups, fname){
     var n = 0;
     groups.forEach(function(g){ n += g.students.length; });
@@ -3157,18 +3182,26 @@
     } else {
       mark("that roster upload", true, true);
       // An empty period on screen takes the first class with no period of its own.
-      var spare = !$("roster").value.trim() && !state.students.length ? current : null;
+      var spare = !$("roster").value.trim() && !state.students.length ? current : null, first = null;
       groups.forEach(function(g){
-        if(spare && !samePeriod(g.label)){ renamePeriod(spare, Roster.periodWord(g.label)); spare = null; }
-        switchPeriod(samePeriod(g.label) || Roster.periodWord(g.label));
+        var to = samePeriod(g.label);
+        if(!to){
+          to = Roster.periodWord(g.label) || className(spare);
+          if(spare){ renamePeriod(spare, to); spare = null; }
+        }
+        if(to === spare) spare = null;   // it holds a class now: never rename it
+        if(first === null) first = to;
+        switchPeriod(to);
         $("roster").value = Roster.tidy(g.students);
         reseat();
       });
-      switchPeriod(samePeriod(groups[0].label) || Roster.periodWord(groups[0].label));
+      switchPeriod(first);
       render();
     }
     $("names").open = true;
-    if(seatCount()) status(Roster.found(groups, fname, Roster.periodWord) +
+    // Several periods always say what was found: with no layout yet, nothing
+    // else on screen shows that more than one came in.
+    if(groups.length > 1 || seatCount()) status(Roster.found(groups, fname, Roster.periodWord) +
       (groups.length > 1 ? " Pick one in the period menu." : " Check the names under Edit names and nicknames."));
   }
 
