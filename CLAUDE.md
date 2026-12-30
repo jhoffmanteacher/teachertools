@@ -154,6 +154,9 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
 - An upload, Clear names and Bring in a class each get one **Undo**. It goes away with the next change.
 - On the seating chart the student list follows the roster box after a short pause. Anything there that reads or
   changes `state.students` or `state.assign` calls `flush()` first.
+- **Two tabs** (`Roster.twoTabs`): each tab saves its whole list of classes, so a tab takes the other's saved data
+  before its next change can erase it. A page calls `wrote()` right after every save, and its `take()` never writes.
+- Canvas's "Points Possible" and "Student, Test" rows are skipped in the reader, so they never become students.
 
 ## Design looks for Build an App (Jonathan, 2026-12-06)
 
