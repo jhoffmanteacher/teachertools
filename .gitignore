@@ -22,3 +22,6 @@ name-picker*.json
 
 # Group Maker backups (Save file) belong on your own machine.
 group-maker*.json
+
+# Score Sheet backups (Save file) belong on your own machine.
+score-sheet*.json

@@ -173,7 +173,7 @@ Firebase project (NOT the guitar-class one: kept apart so nothing here can touch
   own fonts (system fonts only) and colors, no step circles, and everyday content (fruits, planets, cities), never
   the site's own tools. Never write the site's name on it: Claude repeats it to teachers as the name of their look.
 - Each option is a radio button, a visible rule under "Rules for Claude" (`li#rule-<row>-<id>`) and one commented style
-  block under `.app` (`/* SHAPES: Soft */`). `tools/checks.mjs` check 12 fails if one of the three is missing.
+  block under `.app` (`/* SHAPES: Pill */`). `tools/checks.mjs` check 12 fails if one of the three is missing.
 - The Build an App prompts name `looks.html` and its "Rules for Claude" heading: keep both, or change the prompts in
   the same commit (check 12 holds the heading).
 
