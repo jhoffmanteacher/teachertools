@@ -35,6 +35,11 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   setTimeout(measure, 0);   // after the clock and links below are in
+  /* A tall text box half under a bar counts as "on screen" to the browser: after Tab, bring all of it in. */
+  document.addEventListener("keyup", function (e) {
+    var a = document.activeElement;
+    if (e.key === "Tab" && a && a.tagName === "TEXTAREA") a.scrollIntoView({ block: "nearest" });
+  });
 
   /* Date and clock */
   var NS = "http://www.w3.org/2000/svg";

@@ -165,6 +165,9 @@
   @media screen{ body{min-height:100vh;min-height:100dvh} }
   /* A field reached by Tab, or a jump down the page, never lands under a bar. */
   html{scroll-padding-top:calc(var(--tb-h) + 15px);scroll-padding-bottom:calc(var(--bb-h) + 15px)}
+  /* The bars' own links are always in view: cancel that room for them, or Tab would scroll the page. */
+  .topbar a{scroll-margin-top:calc(-15px - var(--tb-h))}
+  .botbar a,.botbar button{scroll-margin-bottom:calc(-15px - var(--bb-h))}
   .topbar,.botbar{--tb-bg:#fff;--tb-line:#d5dce4;--tb-ink:#17202b;--tb-accent:#1d57b3;--tb-ctl:#7b8794;--tb-muted:#566373;
     display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
     padding:6px max(28px, calc((100% - 1600px) / 2 + 28px));background:var(--tb-bg);
