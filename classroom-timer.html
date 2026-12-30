@@ -598,7 +598,8 @@
   }
   function start(t){
     unlockAudio();
-    if(t.mode === "done" || t.left <= 0) t.left = t.total;
+    if(t.mode === "done") reset(t);   // from Time's up, Start is Reset then Start
+    else if(t.left <= 0) t.left = t.total;
     t.endAt = Date.now() + t.left * 1000;
     t.mode = "running";
   }
@@ -613,7 +614,7 @@
     t.q(".in-sec").value = t.set % 60;
   }
   function addMinute(t){
-    if(t.mode === "done"){ t.total = t.left = 60; start(t); return; }
+    if(t.mode === "done"){ t.total = t.left = 60; t.mode = "ready"; start(t); return; }
     t.total = Math.min(MAX_SEC, t.total + 60);
     if(t.mode === "running") t.endAt = Math.min(t.endAt + 60 * 1000, Date.now() + MAX_SEC * 1000);
     else t.left = Math.min(MAX_SEC, t.left + 60);
