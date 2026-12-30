@@ -370,19 +370,23 @@
   function load(){
     try{ var raw = localStorage.getItem(STORE_KEY); if(raw) adopt(JSON.parse(raw)); }catch(e){}
   }
-  var saveTimer = null;
+  var saveTimer = null, tabs = null;
+  function write(){
+    saveTimer = null;
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); tabs.wrote(); }catch(e){}
+  }
   function persist(){
     dropUndo();      // the next change takes away the Undo after an upload, Clear names or bringing in a class
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){ saveTimer = null; try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }, 200);
+    saveTimer = setTimeout(write, 200);
   }
   // A pick made just before the tab closes or reloads would otherwise wait
   // out the 200 ms above and be lost; write it now (as seating-chart.html does).
-  window.addEventListener("pagehide", function(){
+  function saveNow(){
     if(!saveTimer) return;
-    clearTimeout(saveTimer); saveTimer = null;
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
-  });
+    clearTimeout(saveTimer); write();
+  }
+  window.addEventListener("pagehide", saveNow);
   function clampInt(v, lo, hi, dflt){
     var n = parseInt(v, 10);
     if(isNaN(n)) return dflt;
@@ -411,7 +415,9 @@
                           the zone lights up while files are dragged over
      Roster.isTitle(line) true for a title or footer line of a printed roster
                           ("Period 3", "Teacher: ...", "Total students: 28")
-     Roster.bringIn(...)  "Bring in a class from another tool" (#otherBox) */
+     Roster.bringIn(...)  "Bring in a class from another tool" (#otherBox)
+     Roster.twoTabs(o)    the same tool open in two tabs: neither one saves
+                          over the other's classes */
   var Roster = (function(){
     var NAME_KEYS   = ["first_name","firstname","first","name","student","student_name","lastfirst","preferred_name","preferred"];
     var PREF_KEYS   = ["preferred_name","preferred","nickname","goes_by"];
@@ -1102,7 +1108,59 @@
       return refresh;
     }
 
-    return { bringIn: bringIn, read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
+    /* ---- the same tool open in two tabs ----
+       Each tab saves its whole list of classes, so a tab that hadn't seen the
+       other's change would erase it. The tab remembers the text it last read
+       or wrote; when the saved text is something else, it takes that.
+         o.key      this page's storage key
+         o.pending  () -> true while a change waits to be written
+         o.saveNow  writes that change now
+         o.take     (raw) puts the other tab's data on screen and never writes;
+                    returns false for text it can't use
+       Returns {wrote}: call wrote() right after every save. */
+    function twoTabs(o){
+      var seen = null;
+      function stored(){ try{ return localStorage.getItem(o.key); }catch(e){ return null; } }
+      function wrote(){ seen = stored(); }
+      function check(){
+        if(o.pending()) return;
+        var raw = stored();
+        if(raw === null || raw === seen) return;
+        seen = raw;
+        // A box being typed in keeps its caret through the redraw.
+        var el = document.activeElement, at = null, to = null;
+        try{ at = el.selectionStart; to = el.selectionEnd; }catch(e){}
+        if(o.take(raw) === false) return;
+        if(typeof at === "number" && el === document.activeElement) el.setSelectionRange(at, to);
+        document.getElementById("upStatus").textContent = "Updated from your other tab.";
+      }
+      wrote();
+      window.addEventListener("storage", function(e){ if(e.key === o.key) check(); });
+      // Capture: this runs before a page's own "tab is back" work can save.
+      document.addEventListener("visibilitychange", function(){
+        if(document.visibilityState === "visible") check();
+        else if(o.pending()) o.saveNow();
+      }, true);
+      window.addEventListener("pageshow", check);
+      window.addEventListener("focus", check);
+      return { wrote: wrote };
+    }
+    // The other tab's saved classes, or null when the text isn't a class list.
+    function savedData(raw){
+      try{
+        var d = JSON.parse(raw);
+        return d && Array.isArray(d.periods) && d.periods.some(function(p){ return p && typeof p === "object"; }) ? d : null;
+      }catch(e){ return null; }
+    }
+    // The class on screen stays there if it still exists: same place and name,
+    // else the same name anywhere, else the same place.
+    function keptClass(periods, at, label){
+      if(periods[at] && periods[at].label === label) return at;
+      for(var i = 0; i < periods.length; i++) if(periods[i].label === label) return i;
+      return Math.max(0, Math.min(at, periods.length - 1));
+    }
+
+    return { twoTabs: twoTabs, savedData: savedData, keptClass: keptClass, bringIn: bringIn, read: read, split: split, tidy: tidy, editor: editor, hasHeader: hasHeader,
              carry: carry, renamed: renamed, found: found,
              readFile: readFile, readFiles: readFiles, drop: drop,
              fileError: fileError, fixCaps: fixCaps, tidyName: tidyName, periodWord: periodWord, LETTER: LETTER,
@@ -1150,7 +1208,7 @@
   }
 
   /* ---------- drawing ---------- */
-  var spinning = false;
+  var spinning = false, spinTimer = null;
   function periodName(p, i){
     var l = p.label.trim();
     if(!l) return "Class " + (i + 1);
@@ -1283,8 +1341,15 @@
       var j; do{ j = randomIndex(pool.length); }while(j === last && pool.length > 1);
       last = j; el.textContent = pool[j].display;
       i++;
-      setTimeout(tick, 45 + i * i * 2);
+      spinTimer = setTimeout(tick, 45 + i * i * 2);
     })();
+  }
+  // Drops a shuffle part way: nobody is picked.
+  function stopSpin(){
+    if(!spinning) return;
+    clearTimeout(spinTimer);
+    spinning = false;
+    $("picked").setAttribute("aria-live", "polite");
   }
   function toggleAbsent(key){
     newDay();
@@ -1569,8 +1634,26 @@
   });
   Roster.drop($("rosterDrop"), takeFiles);
 
+  /* ---------- the same tool in another tab (the shared Roster.twoTabs) ----------
+     Its saved data comes on screen as Open file would show it, with this tab's
+     class kept. This tab's Undo goes: it is from before that change. A
+     shuffle part way is dropped: its class may have changed. */
+  function takeOtherTab(raw){
+    var d = Roster.savedData(raw);
+    if(!d) return false;
+    stopSpin();
+    var at = state.cur, label = state.periods[at].label;
+    adopt(d);
+    state.cur = Roster.keptClass(state.periods, at, label);
+    dropUndo();
+    deleteArmed = null; $("bDelete").textContent = "Delete class";
+    resetArmed = false; clearTimeout(resetTimer); $("bReset").textContent = "Start over";
+    showPeriod(); readOthers();
+  }
+
   /* ---------- start ---------- */
   load();
+  tabs = Roster.twoTabs({ key: STORE_KEY, pending: function(){ return saveTimer !== null; }, saveNow: saveNow, take: takeOtherTab });
   showPeriod();
   readOthers();
 
