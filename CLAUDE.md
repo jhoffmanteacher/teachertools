@@ -99,6 +99,8 @@ Every page is one of two kinds. Decide which before you lay anything out.
   name picker, group maker, timer, noise meter. Controls on the **left**, the result on the **right** at laptop
   width; stacked on a phone, in the order the teacher uses them.
 - Sentence Frames is a list, not steps: one starter per full-width row.
+- Sticky panels stick at `calc(var(--tb-h) + 12px)`, and heights are worked out between `--tb-h` and `--bb-h`
+  (`topbar.js` measures both).
 
 On every page: the same header (Home link 44px tall, h1, a one-sentence intro), one level of cards (never a card in
 a card), one filled button per step or card, prose no wider than about 70 characters (`max-width:70ch`), control
