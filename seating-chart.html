@@ -235,7 +235,8 @@
     .side{min-width:0}
     .side .cols{grid-template-columns:minmax(0,1fr)}
     .side .toggles .spacer{display:none}
-    .layout>.chart{position:sticky;top:12px;margin:0;max-width:none}
+    .layout>.chart{position:sticky;top:calc(var(--tb-h) + 12px);margin:0;max-width:none}
+    .wrap{padding-bottom:0}   /* so the end of the page does not push the chart under the top bar */
   }
   /* Stacked (the chart under the controls): "Waiting to be seated" moves to
      the end of the panel, right above the chart it is seated into. */
@@ -2403,17 +2404,22 @@
   }
 
   var SIDE_BY_SIDE = window.matchMedia ? window.matchMedia("(min-width:1200px)") : null;
+  // How much of the window the top and bottom bars cover (topbar.js measures them).
+  function barsHeight(){
+    var css = getComputedStyle(document.documentElement);
+    return (parseFloat(css.getPropertyValue("--tb-h")) || 0) + (parseFloat(css.getPropertyValue("--bb-h")) || 0);
+  }
   function fit(k){
     var box = $("roomFit"), rm = $("room"), left = 0;
     if(!k){
       k = (box.clientWidth || W) / (W + 4);
       if(!(k > 0.1)) k = 1;
-      // Beside the controls (D6) the chart sticks to the top of the window:
-      // keep the whole room within the window's height too, centred.
+      // Beside the controls (D6) the chart sticks under the top bar: keep
+      // the whole room between the two bars too, centred.
       var wide = !!(SIDE_BY_SIDE && SIDE_BY_SIDE.matches && box.clientWidth);
       if(wide){
         var chart = $("chart"), extra = chart.offsetHeight - box.offsetHeight;
-        var kh = (window.innerHeight - 24 - extra) / (H + 4);
+        var kh = (window.innerHeight - barsHeight() - 24 - extra) / (H + 4);
         if(kh < k) k = Math.max(0.4, kh);
         left = Math.max(0, Math.floor((box.clientWidth - (W + 4) * k) / 2));
       }
@@ -2429,6 +2435,7 @@
     rm.parentNode.style.setProperty("--room-w", Math.ceil((W + 4) * k) + "px");
   }
   window.addEventListener("resize", function(){ fit(); });
+  window.addEventListener("barheights", function(){ fit(); });
   // The first paint can happen before the name font arrives, in which case
   // every name was measured in the fallback face. Re-fit once it's in.
   if(document.fonts && document.fonts.ready){

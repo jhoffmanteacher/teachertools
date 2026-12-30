@@ -108,7 +108,8 @@
   .herehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px}
   .herehead button{padding:4px 10px;min-height:44px}
 
-  .groupscard{position:sticky;top:12px}
+  .groupscard{position:sticky;top:calc(var(--tb-h) + 12px)}
+  @media (min-width:1001px){ .wrap{padding-bottom:0} }   /* so the end of the page does not push the card under the top bar */
   .groupsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
   #stamp:empty{display:none}
   .groupsbar h2{margin:0}
@@ -146,6 +147,7 @@
   /* Projector view: just the groups, big, filling the screen. */
   body.show .wrap > header, body.show .side, body.show .hidewhenshow{display:none!important}
   body.show .topbar, body.show .botbar{display:none}   /* the site's bars stay off the projector */
+  body.show{min-height:0}   /* fitShow() asks whether the page is taller than the window */
   body.show .wrap{max-width:none;padding:18px 24px}
   body.show .layout{display:block;margin:0}
   body.show .groupscard{position:static;border:0;background:transparent;padding:0;margin:0}
@@ -2034,8 +2036,10 @@
   $("bMake").addEventListener("click", function(){
     makeGroups();
     // On a narrow screen the groups sit below this card: bring them into view.
-    var r = $("hGroups").getBoundingClientRect();
-    if(r.top < 0 || r.top > window.innerHeight - 80) $("hGroups").scrollIntoView({ behavior: "smooth", block: "start" });
+    // The heading and its buttons must show whole, between the two bars.
+    var head = $("hGroups").parentNode, r = head.getBoundingClientRect(), css = getComputedStyle(document.documentElement);
+    var top = parseFloat(css.getPropertyValue("--tb-h")) || 0, foot = parseFloat(css.getPropertyValue("--bb-h")) || 0;
+    if(r.top < top || r.bottom > window.innerHeight - foot) head.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("bShuffle").addEventListener("click", makeGroups);
 
