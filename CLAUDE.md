@@ -8,7 +8,7 @@ package.json. `README.md` is the human guide. This file holds the rules every se
 
 1. **Run the checks:** `node tools/checks.mjs`. Every line has to pass. GitHub runs the same script after each push
    (`.github/workflows/checks.yml`). If a check fails, fix the cause. Never loosen a check to get it green.
-2. **Run the browser test:** `node tools/browser-test.mjs` (about 25 seconds; see "Tests" below). It must end
+2. **Run the browser test:** `node tools/browser-test.mjs` (two to three minutes; see "Tests" below). It must end
    `All N page loads passed`.
 3. **Changed what the teacher sees?** The users are teachers on laptops, desktops and phones.
    Screenshot it in headless Chrome at **1440×900** and **390 wide**, and look at each screenshot. If the tool prints, print it to PDF and look at that too. Check every state
