@@ -37,6 +37,11 @@
 //     (at most 3 buttons with the same label), checking for errors after each.
 //     print(), confirm()/prompt() (answered OK), file pickers, downloads and the
 //     clipboard are stubbed, so nothing leaves the browser.
+//   - then, on a fresh visit to any page with the site's two bars (usage-stats.html too,
+//     along with index.html): the bottom bar's lower edge is within 1px of the window's,
+//     at the top of the page and at its end; and at 1440 wide, scrolled to the middle, no
+//     sticky panel, and no button or heading in one, is under the top bar. Roster pages get a full
+//     class first, and the three pages in PANELS must have a panel that really sticks.
 //
 // Test data is made up. Never point this at a real roster or saved chart file.
 
@@ -405,6 +410,43 @@ async function clickThrough(url, fail) {
   return clicks;
 }
 
+// ── the two bars ──────────────────────────────────────────────────────────────
+const CLASS = Array.from({ length: 36 }, (_, i) => NAMES[i % NAMES.length].replace(',', ` ${i + 1},`));
+const PANELS = ['seating-chart.html', 'group-maker.html', 'phone-pocket-poster.html'];
+async function bars(page, W, fail) {
+  await cdp('Storage.clearDataForOrigin', { origin: BASE.slice(0, -1), storageTypes: 'all' });
+  await go(BASE + page);
+  if (!(await tt(`!!document.querySelector('.topbar')`))) return;   // the look picker has no bars
+  const filled = await tt(`(() => { const t = document.querySelector('textarea#roster'); if (!t) return false;
+    t.value = ${JSON.stringify(CLASS.join('\n'))}; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  // Seating chart: a room, then Fill. Group maker: Make groups.
+  if (filled) for (const sel of ['#pickList button', '#bFill', '#bMake']) {
+    await sleep(400);
+    await tt(`(() => { const b = document.querySelector('${sel}'); if (b && __tt.vis(b)) b.click(); })()`, true);
+  }
+  await sleep(filled ? 600 : 100);
+  const scroll = async part => {
+    await evaluate(`scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * ${part}, behavior: 'instant' })`);
+    await sleep(100);
+  };
+  for (const [part, where] of [[0, 'at the top'], [1, 'at the end']]) {
+    await scroll(part);
+    const off = await tt(`(() => { const b = document.querySelector('.botbar'); return b && __tt.vis(b) ? b.getBoundingClientRect().bottom - innerHeight : null; })()`);
+    if (off === null) fail(`bars: ${page} has no visible bottom bar`);
+    else if (Math.abs(off) > 1) fail(`bars: ${page} ${where}, the bottom bar ends ${Math.round(Math.abs(off))}px ${off < 0 ? 'above' : 'below'} the window's bottom`);
+  }
+  if (W.w !== 1440) return;
+  await scroll(0.5);
+  const got = await tt(`(() => { const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+    const panels = [...document.querySelectorAll('body *')].filter(e => !e.matches('.topbar, .botbar') && getComputedStyle(e).position === 'sticky' && __tt.vis(e));
+    return { stuck: panels.some(p => { const y = p.getBoundingClientRect().top; return y >= 0 && y <= top + 30; }),
+      under: panels.flatMap(p => [p, ...p.querySelectorAll('h1, h2, h3, h4, button, summary, [role=button]')])
+        .filter(e => { const r = e.getBoundingClientRect(); return __tt.vis(e) && r.top < top - 1 && r.bottom > 0; })
+        .map(e => panels.includes(e) ? 'the panel itself' : '"' + __tt.label(e) + '"') }; })()`);
+  if (got.under.length) fail(`bars: ${page} scrolled to the middle, ${got.under.length} sticky things are under the top bar (${got.under.slice(0, 4).join(', ')})`);
+  if (PANELS.includes(page) && !got.stuck) fail(`bars: ${page} scrolled to the middle, no panel is stuck, so nothing was checked`);
+}
+
 // ── run ───────────────────────────────────────────────────────────────────────
 const results = [];
 const linkStatus = new Map();
@@ -450,6 +492,10 @@ for (const page of PAGES) {
     let clicks = 0;
     try { clicks = await clickThrough(url, fail); } catch (e) { fail(`clicking through: ${e.message}`); }
     await sleep(200);
+
+    try {
+      for (const p of page === 'index.html' ? [page, 'usage-stats.html'] : [page]) await bars(p, W, fail);
+    } catch (e) { fail(`bars: ${e.message}`); }
 
     // The same error twice in a row (a 404 seen by two listeners, a repeat) prints once.
     errors.forEach((e, i) => { if (!problems.includes(e) || errors[i - 1] !== e) if (!problems.includes(e)) problems.push(e); });
